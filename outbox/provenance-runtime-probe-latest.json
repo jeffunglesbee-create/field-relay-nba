@@ -1,6 +1,6 @@
 {
   "base": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "checked_at": "2026-12-31T17:05:52.999Z",
+  "checked_at": "2027-01-01T13:37:53.349Z",
   "readings": [
     {
       "path": "/health",
@@ -10,11 +10,11 @@
       "route": "/health",
       "source": "kv:FIELD_JOURNALISM",
       "kind": "store",
-      "servedAt": "2026-12-31T17:05:49.112Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:49.510Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
-      "dataAge": "29122",
-      "dataAt": "2026-12-31T09:00:27.589Z",
+      "dataAge": "16645",
+      "dataAt": "2027-01-01T09:00:24.240Z",
       "body": null
     },
     {
@@ -25,11 +25,11 @@
       "route": "/budget/odds",
       "source": "d1:ARCHIVE_DB + kv:FIELD_JOURNALISM",
       "kind": "store",
-      "servedAt": "2026-12-31T17:05:51.586Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:52.086Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
-      "dataAge": "1920",
-      "dataAt": "2026-12-31T16:33:51.976Z",
+      "dataAge": "47244",
+      "dataAt": "2027-01-01T00:30:27.686Z",
       "body": null
     },
     {
@@ -41,15 +41,15 @@
       "route": "/wc/odds-probs",
       "source": "api.the-odds-api.com + d1:ARCHIVE_DB + kv:FIELD_JOURNALISM",
       "kind": "upstream",
-      "servedAt": "2026-12-31T17:05:52.798Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:53.123Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
-      "dataAge": "106",
-      "dataAt": "2026-12-31T17:04:07.202Z",
+      "dataAge": "79",
+      "dataAt": "2027-01-01T13:36:33.683Z",
       "body": {
         "ok": true,
         "probs": [],
-        "remaining": "82887",
+        "remaining": "99907",
         "cost": "0",
         "charged": 4,
         "reconciled": {
@@ -57,10 +57,10 @@
           "estimated": 4,
           "actual": 0,
           "delta": -4,
-          "state": "cache-hit"
+          "state": "reconciled"
         },
-        "cached": "HIT",
-        "ts": 1798736752798
+        "cached": "MISS",
+        "ts": 1798810673123
       }
     },
     {
@@ -71,8 +71,8 @@
       "route": "/odds/v4/sports",
       "source": "api.the-odds-api.com + d1:ARCHIVE_DB + kv:FIELD_JOURNALISM",
       "kind": "proxy",
-      "servedAt": "2026-12-31T17:05:52.866Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:53.168Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
       "dataAge": null,
       "dataAt": null,
@@ -87,8 +87,8 @@
       "route": "/provenance/kv",
       "source": "kv:FIELD_JOURNALISM",
       "kind": "store",
-      "servedAt": "2026-12-31T17:05:52.980Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:53.324Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
       "dataAge": null,
       "dataAt": null,
@@ -96,18 +96,18 @@
         "ok": true,
         "prefix": "odds",
         "source": "kv:FIELD_JOURNALISM",
-        "checked_at": "2026-12-31T17:05:52.980Z",
+        "checked_at": "2027-01-01T13:37:53.324Z",
         "counts": {
-          "stamped": 51,
+          "stamped": 50,
           "unstamped": 0,
-          "listed": 51,
+          "listed": 50,
           "complete": false
         },
         "writers": {
           "cron:*/15 * * * *": 7,
-          "route:/wc/odds-probs": 10,
-          "route:/v2/games": 3,
-          "route:/cfl/odds-probs": 23,
+          "route:/wc/odds-probs": 9,
+          "route:/cfl/odds-probs": 24,
+          "route:/v2/games": 2,
           "route:/archive/game": 8
         },
         "keys": [
@@ -115,307 +115,301 @@
             "key": "odds:backfill:tried:2026-02-04",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-12-12T03:45:25.247Z",
-            "age_seconds": 1689628
+            "age_seconds": 1763548
           },
           {
             "key": "odds:credits:2026-11",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-11-30T19:43:34.015Z",
-            "age_seconds": 2668939
+            "age_seconds": 2742859
           },
           {
             "key": "odds:credits:2026-12",
-            "writer": "route:/wc/odds-probs",
-            "written_at": "2026-12-31T17:05:52.501Z",
-            "age_seconds": 0
+            "writer": "route:/cfl/odds-probs",
+            "written_at": "2026-12-31T21:52:15.529Z",
+            "age_seconds": 56738
           },
           {
-            "key": "odds:daily:2026-11-01",
-            "writer": "route:/v2/games",
-            "written_at": "2026-11-01T23:45:07.046Z",
-            "age_seconds": 5160046
+            "key": "odds:credits:2027-01",
+            "writer": "route:/wc/odds-probs",
+            "written_at": "2027-01-01T13:37:52.843Z",
+            "age_seconds": 0
           },
           {
             "key": "odds:daily:2026-11-02",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-02T23:30:08.161Z",
-            "age_seconds": 5074545
+            "age_seconds": 5148465
           },
           {
             "key": "odds:daily:2026-11-03",
             "writer": "route:/v2/games",
             "written_at": "2026-11-03T21:52:52.702Z",
-            "age_seconds": 4993980
+            "age_seconds": 5067901
           },
           {
             "key": "odds:daily:2026-11-04",
             "writer": "route:/v2/games",
             "written_at": "2026-11-04T21:54:15.579Z",
-            "age_seconds": 4907497
+            "age_seconds": 4981418
           },
           {
             "key": "odds:daily:2026-11-05",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-05T21:59:10.958Z",
-            "age_seconds": 4820802
+            "age_seconds": 4894722
           },
           {
             "key": "odds:daily:2026-11-06",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-06T21:29:20.182Z",
-            "age_seconds": 4736193
+            "age_seconds": 4810113
           },
           {
             "key": "odds:daily:2026-11-07",
             "writer": "route:/archive/game",
             "written_at": "2026-11-07T23:15:37.193Z",
-            "age_seconds": 4643416
+            "age_seconds": 4717336
           },
           {
             "key": "odds:daily:2026-11-08",
             "writer": "route:/archive/game",
             "written_at": "2026-11-08T21:45:30.785Z",
-            "age_seconds": 4562422
+            "age_seconds": 4636343
           },
           {
             "key": "odds:daily:2026-11-09",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-09T23:48:29.175Z",
-            "age_seconds": 4468644
+            "age_seconds": 4542564
           },
           {
             "key": "odds:daily:2026-11-10",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-10T21:48:54.861Z",
-            "age_seconds": 4389418
+            "age_seconds": 4463338
           },
           {
             "key": "odds:daily:2026-11-11",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-11T22:41:14.558Z",
-            "age_seconds": 4299878
+            "age_seconds": 4373799
           },
           {
             "key": "odds:daily:2026-11-12",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-12T22:15:06.370Z",
-            "age_seconds": 4215047
+            "age_seconds": 4288967
           },
           {
             "key": "odds:daily:2026-11-13",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-13T21:57:44.105Z",
-            "age_seconds": 4129689
+            "age_seconds": 4203609
           },
           {
             "key": "odds:daily:2026-11-14",
             "writer": "route:/archive/game",
             "written_at": "2026-11-14T23:45:30.828Z",
-            "age_seconds": 4036822
+            "age_seconds": 4110742
           },
           {
             "key": "odds:daily:2026-11-15",
             "writer": "route:/archive/game",
             "written_at": "2026-11-15T21:15:31.063Z",
-            "age_seconds": 3959422
+            "age_seconds": 4033342
           },
           {
             "key": "odds:daily:2026-11-16",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-16T23:45:21.759Z",
-            "age_seconds": 3864031
+            "age_seconds": 3937952
           },
           {
             "key": "odds:daily:2026-11-17",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-17T23:29:31.824Z",
-            "age_seconds": 3778581
+            "age_seconds": 3852502
           },
           {
             "key": "odds:daily:2026-11-18",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-18T22:56:55.068Z",
-            "age_seconds": 3694138
+            "age_seconds": 3768058
           },
           {
             "key": "odds:daily:2026-11-19",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-19T23:01:31.657Z",
-            "age_seconds": 3607461
+            "age_seconds": 3681382
           },
           {
             "key": "odds:daily:2026-11-20",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-11-20T23:45:31.036Z",
-            "age_seconds": 3518422
+            "age_seconds": 3592342
           },
           {
             "key": "odds:daily:2026-11-21",
             "writer": "route:/archive/game",
             "written_at": "2026-11-21T23:30:37.505Z",
-            "age_seconds": 3432915
+            "age_seconds": 3506836
           },
           {
             "key": "odds:daily:2026-11-22",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-11-22T21:58:47.961Z",
-            "age_seconds": 3352025
+            "age_seconds": 3425945
           },
           {
             "key": "odds:daily:2026-11-23",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-23T23:16:57.834Z",
-            "age_seconds": 3260935
+            "age_seconds": 3334855
           },
           {
             "key": "odds:daily:2026-11-24",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-24T23:55:24.954Z",
-            "age_seconds": 3172228
+            "age_seconds": 3246148
           },
           {
             "key": "odds:daily:2026-11-25",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-11-25T23:45:37.017Z",
-            "age_seconds": 3086416
+            "age_seconds": 3160336
           },
           {
             "key": "odds:daily:2026-11-26",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-26T23:53:12.262Z",
-            "age_seconds": 2999561
+            "age_seconds": 3073481
           },
           {
             "key": "odds:daily:2026-11-27",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-27T23:29:11.450Z",
-            "age_seconds": 2914602
+            "age_seconds": 2988522
           },
           {
             "key": "odds:daily:2026-11-28",
             "writer": "route:/archive/game",
             "written_at": "2026-11-28T23:45:32.715Z",
-            "age_seconds": 2827220
+            "age_seconds": 2901141
           },
           {
             "key": "odds:daily:2026-11-29",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-11-29T22:40:27.512Z",
-            "age_seconds": 2744725
+            "age_seconds": 2818646
           },
           {
             "key": "odds:daily:2026-11-30",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-11-30T19:43:33.760Z",
-            "age_seconds": 2668939
+            "age_seconds": 2742860
           },
           {
             "key": "odds:daily:2026-12-01",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-12-01T22:00:36.862Z",
-            "age_seconds": 2574316
+            "age_seconds": 2648236
           },
           {
             "key": "odds:daily:2026-12-02",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-12-02T22:00:32.953Z",
-            "age_seconds": 2487920
+            "age_seconds": 2561840
           },
           {
             "key": "odds:daily:2026-12-03",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-12-03T23:42:51.026Z",
-            "age_seconds": 2395382
+            "age_seconds": 2469302
           },
           {
             "key": "odds:daily:2026-12-04",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-04T23:14:51.930Z",
-            "age_seconds": 2310661
+            "age_seconds": 2384581
           },
           {
             "key": "odds:daily:2026-12-05",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-12-05T23:15:36.641Z",
-            "age_seconds": 2224216
+            "age_seconds": 2298137
           },
           {
             "key": "odds:daily:2026-12-06",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-06T23:43:19.894Z",
-            "age_seconds": 2136153
+            "age_seconds": 2210073
           },
           {
             "key": "odds:daily:2026-12-07",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-12-07T20:12:44.132Z",
-            "age_seconds": 2062389
+            "age_seconds": 2136309
           },
           {
             "key": "odds:daily:2026-12-08",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-08T23:42:44.859Z",
-            "age_seconds": 1963388
+            "age_seconds": 2037308
           },
           {
             "key": "odds:daily:2026-12-09",
             "writer": "route:/archive/game",
             "written_at": "2026-12-09T23:45:25.372Z",
-            "age_seconds": 1876828
+            "age_seconds": 1950748
           },
           {
             "key": "odds:daily:2026-12-10",
             "writer": "route:/archive/game",
             "written_at": "2026-12-10T23:45:41.434Z",
-            "age_seconds": 1790412
+            "age_seconds": 1864332
           },
           {
             "key": "odds:daily:2026-12-11",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-12-11T23:55:33.352Z",
-            "age_seconds": 1703420
+            "age_seconds": 1777340
           },
           {
             "key": "odds:daily:2026-12-12",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-12T23:08:41.992Z",
-            "age_seconds": 1619831
+            "age_seconds": 1693751
           },
           {
             "key": "odds:daily:2026-12-13",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-13T23:50:02.284Z",
-            "age_seconds": 1530951
+            "age_seconds": 1604871
           },
           {
             "key": "odds:daily:2026-12-14",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-12-14T21:42:19.237Z",
-            "age_seconds": 1452214
+            "age_seconds": 1526134
           },
           {
             "key": "odds:daily:2026-12-15",
             "writer": "route:/cfl/odds-probs",
             "written_at": "2026-12-15T23:57:40.560Z",
-            "age_seconds": 1357692
+            "age_seconds": 1431613
           },
           {
             "key": "odds:daily:2026-12-16",
             "writer": "cron:*/15 * * * *",
             "written_at": "2026-12-16T23:45:31.555Z",
-            "age_seconds": 1272021
+            "age_seconds": 1345942
           },
           {
             "key": "odds:daily:2026-12-17",
             "writer": "route:/wc/odds-probs",
             "written_at": "2026-12-17T23:14:30.319Z",
-            "age_seconds": 1187483
-          },
-          {
-            "key": "odds:daily:2026-12-18",
-            "writer": "route:/wc/odds-probs",
-            "written_at": "2026-12-18T23:38:11.196Z",
-            "age_seconds": 1099662
+            "age_seconds": 1261403
           }
         ]
       }
@@ -429,8 +423,8 @@
       "route": "/nothing/here",
       "source": "unmapped",
       "kind": "unmapped",
-      "servedAt": "2026-12-31T17:05:52.995Z",
-      "manifest": "2026-12-31T11:08:47.999Z",
+      "servedAt": "2027-01-01T13:37:53.354Z",
+      "manifest": "2027-01-01T03:36:30.480Z",
       "exposed": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
       "dataAge": null,
       "dataAt": null,
@@ -439,6 +433,6 @@
   ],
   "coverage": {
     "checked": 6,
-    "of": 200
+    "of": 201
   }
 }
