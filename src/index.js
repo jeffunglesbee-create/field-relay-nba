@@ -241,6 +241,7 @@ import { nbaGameBriefRules } from './game-brief-rules.js';
 import { livePlaysFrom } from './nfl-live-plays.js';
 import { liveShotsFrom } from './nba-live-shots.js';
 import { finalizeBsdCaptures, captureLineups } from './bsd-finalize.js';
+import { playerLane, readPlayerRowsStatus } from './bsd-player-lane.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -10668,6 +10669,11 @@ export default {
                 ctx.waitUntil(captureLineups({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })
                     .then(r => console.log('[BSD-LINEUPS]', JSON.stringify(r)))
                     .catch(e => console.error('[BSD-LINEUPS]', e.message)));
+                // Each finished match's player rows (player plan step 3): BSD's event and player answers kept under bsd-players/, the step 2 measures written to
+                // ARCHIVE_DB, up to 10 matches asked and 200 written a pass; its own pass, its own failures (src/bsd-player-lane.js playerLane).
+                ctx.waitUntil(playerLane({ bucket: env.FIELD_DATA, db: env.ARCHIVE_DB, token: env.BSD_API_TOKEN })
+                    .then(r => console.log('[BSD-PLAYERS]', JSON.stringify(r)))
+                    .catch(e => console.error('[BSD-PLAYERS]', e.message)));
             }
             ctx.waitUntil((async () => {
                 try {
@@ -16229,6 +16235,22 @@ export default {
                 fw = { status: 503, body: { ok: false, error: 'query_failed', detail: `figure-window: ${e.message}` } };
             }
             return new Response(JSON.stringify(fw.body), { status: fw.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+        }
+
+        // GET /quality/player-rows — where the stored player rows stand (src/bsd-player-lane.js, player plan step 3): the matches the
+        // table holds rows for, by competition, the matches it refused and why, and the record the last hourly pass left (every stored
+        // match's state, and each match without rows with its reason). No player's numbers are in it. Its `coverage` line prints the
+        // counts with the answer (Rule 91). No query parameters. Read-only.
+        // Consumer: field-laboratory's daily player-rows check (docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md, step 3).
+        if (pathname === '/quality/player-rows' && request.method === 'GET') {
+            let lane;
+            try {
+                lane = await readPlayerRowsStatus(env);
+            } catch (e) {
+                // The player rows' read failed: a 503 that names the cause, never an empty success (Rule 99; CONTRACTS.md, "A failed D1 read is a 503").
+                lane = { status: 503, body: { ok: false, error: 'query_failed', detail: `player-rows: ${e.message}` } };
+            }
+            return new Response(JSON.stringify(lane.body), { status: lane.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
 
         // GET /quality/prompt-records — the prompt record (src/prompt-record.js): one row per game-brief consumer write, the

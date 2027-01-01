@@ -830,6 +830,15 @@ jobs:
         if: always()
         run: node scripts/check-bsd-finalize.mjs && node scripts/check-bsd-finalize.mjs --mutate
 
+      # Player plan step 3 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): a finished match's two BSD answers are kept byte for byte under
+      # bsd-players/ and its player rows are written to ARCHIVE_DB with the step 2 measures and nothing else (src/player-rows.js, src/bsd-player-lane.js). Offline:
+      # in-memory R2, node:sqlite for D1, a stand-in BSD, made-up matches.
+      - name: Finished matches get their player rows, and the check can fail
+        if: always()
+        run: |
+          node scripts/check-player-rows.mjs
+          node scripts/check-player-rows.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
       # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks
