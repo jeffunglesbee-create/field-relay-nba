@@ -102,6 +102,13 @@ export class GameDO {
         this.lastSeen    = Date.now();
         // Read persisted state from DO storage (async, awaited on first request).
         this._restored   = false;
+        // In-memory WP state cache (loaded lazily on first /wp POST) so repeated
+        // polls avoid re-reading and unconditionally rewriting immutable keys.
+        this._wpLoaded           = false;
+        this._openingWP          = null;
+        this._lastWP             = null;
+        this._wpHistory          = [];
+        this._openingAdvanceProb = null;
     }
 
     async _restore() {
@@ -236,13 +243,17 @@ export class GameDO {
                     return new Response(JSON.stringify({ ok: false, error: 'Invalid wp object' }),
                         { status: 400, headers: { 'Content-Type': 'application/json' } });
                 }
-                // Load current WP state from DO storage
-                const stored = await this.ctx.storage.get(['openingWP', 'lastWP', 'wpHistory', 'openingAdvanceProb']);
-                const openingWP         = stored.get('openingWP')         ?? null;
-                const lastWP            = stored.get('lastWP')            ?? null;
-                const wpHistory         = stored.get('wpHistory')         ?? [];
-                const openingAdvanceProb = stored.get('openingAdvanceProb') ?? null;
+                // Load current WP state from DO storage once per isolate lifetime
+                if (!this._wpLoaded) {
+                    const stored = await this.ctx.storage.get(['openingWP', 'lastWP', 'wpHistory', 'openingAdvanceProb']);
+                    this._openingWP          = stored.get('openingWP')          ?? null;
+                    this._lastWP             = stored.get('lastWP')             ?? null;
+                    this._wpHistory          = stored.get('wpHistory')          ?? [];
+                    this._openingAdvanceProb = stored.get('openingAdvanceProb') ?? null;
+                    this._wpLoaded           = true;
+                }
 
+                const lastWP = this._lastWP;
                 // Compute delta vs previous poll
                 const wpDelta = lastWP !== null ? {
                     homeWin: parseFloat((wp.homeWin - lastWP.homeWin).toFixed(4)),
@@ -250,36 +261,51 @@ export class GameDO {
                     draw:    parseFloat((wp.draw    - lastWP.draw   ).toFixed(4)),
                 } : null;
 
+                const wpChanged = lastWP === null
+                    || wp.homeWin !== lastWP.homeWin
+                    || wp.awayWin !== lastWP.awayWin
+                    || wp.draw    !== lastWP.draw;
+
+                const now = Date.now();
+                const toWrite = {};
+
                 // Immutable baselines — stored once on first live poll
-                const newOpeningWP = openingWP ?? { ...wp, elapsed: elapsed ?? 0, storedAt: Date.now() };
+                if (this._openingWP === null) {
+                    this._openingWP = { ...wp, elapsed: elapsed ?? 0, storedAt: now };
+                    toWrite.openingWP = this._openingWP;
+                }
                 // openingAdvanceProb: store relay-computed advancementProb at kickoff.
                 // Relay passes this from computeAdvancementProb(D1 standings, homeTeam, awayTeam, wp, thirdPlace).
                 // Provides the qualification-probability baseline for L3c Qual Surprise layer.
-                const newOpeningAdvanceProb = openingAdvanceProb
-                    ?? (advanceProb && typeof advanceProb.homeAdvance === 'number' ? advanceProb : null);
+                if (this._openingAdvanceProb === null && advanceProb && typeof advanceProb.homeAdvance === 'number') {
+                    this._openingAdvanceProb = advanceProb;
+                    toWrite.openingAdvanceProb = this._openingAdvanceProb;
+                }
 
-                // Append to history (bounded at WP_HISTORY_MAX)
-                const entry = { elapsed: elapsed ?? 0, homeWin: wp.homeWin, draw: wp.draw };
-                const newHistory = [...wpHistory, entry].slice(-WP_HISTORY_MAX);
+                if (wpChanged) {
+                    this._lastWP = { ...wp, elapsed: elapsed ?? 0, ts: now };
+                    const entry = { elapsed: elapsed ?? 0, homeWin: wp.homeWin, draw: wp.draw };
+                    this._wpHistory = [...this._wpHistory, entry].slice(-WP_HISTORY_MAX);
+                    toWrite.lastWP = this._lastWP;
+                    toWrite.wpHistory = this._wpHistory;
+                }
 
-                // Persist all fields in one batch
-                await this.ctx.storage.put({
-                    openingWP:          newOpeningWP,
-                    lastWP:             { ...wp, elapsed: elapsed ?? 0, ts: Date.now() },
-                    wpHistory:          newHistory,
-                    openingAdvanceProb: newOpeningAdvanceProb,
-                });
+                if (Object.keys(toWrite).length > 0) {
+                    await this.ctx.storage.put(toWrite);
+                }
 
-                // Fan out WP update to connected WebSocket clients
-                this._broadcast({ type: 'wp', wp, elapsed, wpDelta, ts: Date.now() });
+                // Fan out WP update to connected WebSocket clients only when WP changed
+                if (wpChanged) {
+                    this._broadcast({ type: 'wp', wp, elapsed, wpDelta, ts: now });
+                }
 
                 return new Response(JSON.stringify({
                     ok:                 true,
-                    openingWP:          newOpeningWP,
+                    openingWP:          this._openingWP,
                     wpDelta,
-                    recentHistory:      newHistory.slice(-20),
-                    historyLen:         newHistory.length,
-                    openingAdvanceProb: newOpeningAdvanceProb,
+                    recentHistory:      this._wpHistory.slice(-20),
+                    historyLen:         this._wpHistory.length,
+                    openingAdvanceProb: this._openingAdvanceProb,
                 }), { headers: { 'Content-Type': 'application/json' } });
             } catch (e) {
                 return new Response(JSON.stringify({ ok: false, error: e.message }),

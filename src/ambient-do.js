@@ -68,8 +68,8 @@ import { withKvProvenance } from './kv-provenance.js';
 // URL and the check that ties them together.
 const ODDS_LIVE_PATH_404 = true;
 
-const POLL_LIVE_MS  = 15_000;
-const POLL_IDLE_MS  = 60_000;
+const POLL_LIVE_MS  = 30_000;
+const POLL_IDLE_MS  = 300_000;
 // How long an entry outlives the last board that listed it, and how long a
 // closing-line capture is remembered (docs/CC-CMD-2026-10-21-closing-capture-
 // calls-18x-its-need.md). Boards are dated, so a game still live when the date
@@ -679,23 +679,48 @@ export class AmbientDO {
             }
         }
 
-        // Persist state to DO storage (fire-and-forget)
-        await this.ctx.storage.put('last_poll', new Date().toISOString());
-        this.ctx.waitUntil(Promise.allSettled([
-            this.ctx.storage.put('scores:today',  this._scores),
-            this.ctx.storage.put('leaders:today', this._leaders),
-            this.ctx.storage.put('finals:today',  [...this._finals]),
-            this.ctx.storage.put('wp:today',      this._wpState),
-            this.ctx.storage.put('starts:today', Object.fromEntries(this._gameStarts)),
-            this.ctx.storage.put('seen:today',   Object.fromEntries(this._seenAt)),
-        ]).then(results => {
-            // Still settled and swallowed as before; the first rejection is kept
-            // for ?diag=1 so a write that never lands is visible from outside.
-            const bad = results.findIndex(r => r.status === 'rejected');
-            if (bad >= 0) this._diag.lastPutError = { at: new Date().toISOString(),
-                key: ['scores:today', 'leaders:today', 'finals:today', 'wp:today', 'starts:today', 'seen:today'][bad],
-                message: String(results[bad].reason?.message ?? results[bad].reason).slice(0, 300) };
-        }));
+        // Persist state to DO storage only when values actually changed since the
+        // last write (and throttle `last_poll` heartbeat writes when idle/unchanged).
+        const _nowMs = Date.now();
+        if (!this._lastPersisted) this._lastPersisted = Object.create(null);
+        if (!this._lastPollWriteMs) this._lastPollWriteMs = 0;
+
+        const _entries = [
+            ['scores:today',  this._scores],
+            ['leaders:today', this._leaders],
+            ['finals:today',  [...this._finals]],
+            ['wp:today',      this._wpState],
+            ['starts:today',  Object.fromEntries(this._gameStarts)],
+            ['seen:today',    Object.fromEntries(this._seenAt)],
+        ];
+        const _dirty = [];
+        for (const [key, val] of _entries) {
+            const snap = JSON.stringify(val);
+            if (this._lastPersisted[key] !== snap) {
+                _dirty.push([key, val, snap]);
+            }
+        }
+
+        if (_dirty.length > 0 || _nowMs - this._lastPollWriteMs >= 300_000) {
+            this._lastPollWriteMs = _nowMs;
+            await this.ctx.storage.put('last_poll', new Date(_nowMs).toISOString());
+        }
+
+        if (_dirty.length > 0) {
+            const _dirtyKeys = _dirty.map(([k]) => k);
+            this.ctx.waitUntil(Promise.allSettled(
+                _dirty.map(([k, val, snap]) =>
+                    this.ctx.storage.put(k, val).then(() => { this._lastPersisted[k] = snap; })
+                )
+            ).then(results => {
+                // Still settled and swallowed as before; the first rejection is kept
+                // for ?diag=1 so a write that never lands is visible from outside.
+                const bad = results.findIndex(r => r.status === 'rejected');
+                if (bad >= 0) this._diag.lastPutError = { at: new Date().toISOString(),
+                    key: _dirtyKeys[bad],
+                    message: String(results[bad].reason?.message ?? results[bad].reason).slice(0, 300) };
+            }));
+        }
     }
 
     // Drops every entry no board has listed for SCORES_KEEP_MS. Nothing used to
