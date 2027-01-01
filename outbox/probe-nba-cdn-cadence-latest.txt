@@ -1,0 +1,43 @@
+=== NBA CDN cadence probe (2027-01-01T23:23:56.998Z) pass=10s duration=6min max games=3 ===
+Read-only. One GitHub-hosted runner, one address, one evening. No payload is kept.
+
+CDN scoreboard: status=200 ms=127 bytes=18878 games=6
+ESPN scoreboard: status=200 ms=44 events=6
+games in play on the CDN scoreboard: 1; joined to an ESPN event by both team names: 1 of 1; watched: 1 of 1
+
+## 1. Sustained reads from one runner address (36 passes over 360 s)
+SAS @ WAS gid=0022600486 event=401910235
+  CDN play-by-play: 36 reads, by status {"200":36}; first read that was neither 200 nor 304: none; ms median 30 max 196; etag on the last 200: present
+  ESPN summary:     36 reads, by status {"200":36}
+all games: 36 CDN play-by-play reads, by status {"200":36}
+
+## 2. Which feed showed a field goal attempt first (both read from this runner in the same pass)
+An attempt is "the k-th field goal attempt of the game"; first seen = the first pass whose count reached k. Resolution: one pass, 10 s.
+SAS @ WAS: both feeds read at 36 of 36 passes; counts (CDN, ESPN) at the first such pass [90,91] and the last [98,99]; equal at 12 of 36; CDN ahead at 1; ESPN ahead at 23
+  attempts first seen during the watch in both feeds: 7; CDN first: 1; same pass: 3; ESPN first: 3; median (CDN minus ESPN): 0 s; seen in the CDN only: 1; in ESPN only: 1
+  age of the newest event when read, median: CDN 29.7 (36 of 36 readable), ESPN 53.8 (36 of 36 readable). Each is the provider's own clock against this runner's.
+  k-th attempts agreeing on period and made or missed: 89 of 98 (CDN holds 98, ESPN 99)
+  position, over 89 of 89 agreeing pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = 0.3 ft; with the sign flipped = 15.7 ft; median |ESPN y - yLegacy/10| = 0.3 ft
+  keys of one CDN field goal action: actionNumber,clock,timeActual,period,periodType,teamId,teamTricode,actionType,subType,descriptor,qualifiers,personId,x,y,possession,side,shotDistance,edited,isTargetScoreLastPeriod,orderNumber,scoreHome,scoreAway,xLegacy,yLegacy,isFieldGoal,shotResult,pointsTotal,description,playerName,playerNameI,personIdsFilter,assistPlayerNameInitial,assistPersonId,assistTotal
+  types of that action: actionNumber:number clock:string timeActual:string period:number periodType:string teamId:number teamTricode:string actionType:string subType:string descriptor:string qualifiers:array personId:number x:number y:number possession:number side:string shotDistance:number edited:string isTargetScoreLastPeriod:boolean orderNumber:number scoreHome:string scoreAway:string xLegacy:number yLegacy:number isFieldGoal:number shotResult:string pointsTotal:number description:string playerName:string playerNameI:string personIdsFilter:array assistPlayerNameInitial:string assistPersonId:number assistTotal:number
+  actionType over 98 field goals: {"2pt":61,"3pt":37}
+  subType over 98 field goals: {"Jump Shot":75,"DUNK":8,"Layup":14,"Hook":1}
+  shotResult over 98 field goals: {"Missed":49,"Made":49}
+  descriptor over 98 field goals: {"pullup":20,"driving floating":7,"undefined":34,"pullup bank":1,"tip":1,"step back":2,"driving bank":1,"running":10,"cutting":5,"running pullup":2,"alley-oop":1,"driving finger roll":1,"finger roll":1,"driving":2,"turnaround bank":1,"turnaround":2,"putback":1,"running alley-oop":1,"driving floating bank":1,"running reverse":1,"driving reverse":1,"turnaround fadeaway":2}
+  area over 98 field goals: {"undefined":98}
+  x: finite on 98 of 98, min 1.8329787234042527 max 97.05
+  y: finite on 98 of 98, min 0.4959999999999951 max 98.824
+  xLegacy: finite on 98 of 98, min -248 max 248
+  yLegacy: finite on 98 of 98, min -35 max 323
+  shotDistance: finite on 98 of 98, min 0.092 max 33.137
+  personId: present on 98 of 98
+  playerNameI: present on 98 of 98
+  teamTricode: present on 98 of 98
+  teamId: present on 98 of 98
+  timeActual: present on 98 of 98
+  clock: present on 98 of 98
+  orderNumber: present on 98 of 98
+  actionNumber: present on 98 of 98
+  ESPN coordinate: finite on 99 of 99, x 0 to 50, y -3 to 70
+
+Coverage: 1 game(s), 36 passes, one runner, one evening. Not measured: a second runner address, another night, the relay or R2 in the path.
