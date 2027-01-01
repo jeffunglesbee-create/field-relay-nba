@@ -1111,6 +1111,15 @@ jobs:
         if: always()
         run: node scripts/check-gio-r2-depth.mjs && node scripts/check-gio-r2-depth.mjs --mutate
 
+      # Player plan step 2 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): scripts/player-measures.mjs is the one definition of each player
+      # measure, built in the laboratory and carried here byte for byte with its test (scripts/check-player-measures.mjs, 36 rows on made-up matches). Both files
+      # are pure: no import of src/, no network, no file read but each other. The 87 on-purpose breaks of the definition run in the laboratory's verify.yml, where
+      # it is built. The script that runs it on real matches (scripts/player-measures-real-matches.mjs) reads src/, so its self-test and its 90 breaks run in its
+      # own dispatch-only workflow (player-measures-real-matches.yml) and not here: this workflow does not run on a src-only push.
+      - name: The relay's copy of the player-measure definition passes the laboratory's test
+        if: always()
+        run: node scripts/check-player-measures.mjs --self-test
+
       - name: The three live recap writers carry the editorial block for a finished game only, and the check can fail
         if: always()
         run: |
