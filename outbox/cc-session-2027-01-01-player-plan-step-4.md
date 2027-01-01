@@ -14,6 +14,10 @@ change waits for the owner's yes.**
 step 4 had been pushed, deployed or run on a runner; the push waits for the check run on the final tree and for the
 deploy of the repair below.**
 
+**Update, 23:33 UTC: released. Pushed at 22:08 UTC and deployed; the plan run and the 25-match pilot are green; the hourly
+pass of 23:30 UTC wrote the pilot's rows; the full fill is running (run 53216855081). Step 4 is not done until its count
+is read back (section "Released: what ran and what was read").**
+
 **Update, 22:06 UTC: the check run on the final tree passed and the repair's deploy finished green (both below). The
 pushes follow this commit: the client's contract lines, then this repository, then the laboratory.**
 
@@ -226,3 +230,75 @@ In order: the check run on the final tree and the repair's deploy, both green; t
 then this repository, then the laboratory); the plan run, and its report read before anything is stored; after this
 repository's deploy, the pilot; the next hourly pass; the three STAGED verifications above; the full fill; the read-back
 recorded here.
+
+## Released: what ran and what was read (2027-01-01, from 22:08 UTC)
+
+**The pushes (22:08 UTC).** The client's contract lines `f82732d9` (22:08:06), this repository `a7e5db942` (22:08:12), the
+laboratory `b0ababd6` (22:08:15), each read back from its main branch. Between the rebase and the push this repository's
+main moved once (a workflow's probe commit); the step 4 commits were rebased again and pushed, with no force.
+
+**The runs the push started here.** Deploy run 53207015214: success, 22:08:16 to 22:47:01 UTC, deploy job 248 of 248
+steps, post-deploy job 19 of 19. Repo guards run 53207015216 on `a7e5db942`: success, 128 of 128 steps (22:08:13 to
+22:56:11). The CONTRACTS identity check, the workflow YAML gate and the Drive upload: success.
+
+**STAGED 2, the plan run.** Run 53207089136 (`dry_run` true), 22:08:50 to 22:15:51 UTC, success. Its report is
+`outbox/bsd-past-season-backfill-plan.json` (commit `73aa089e1`, written by the workflow). The verify command of STAGED 2,
+run on that file at 23:09 UTC, printed no assertion message and these counts:
+
+| competition | listed | finished | other statuses |
+|---|---|---|---|
+| bundesliga | 308 | 308 | |
+| conference | 409 | 409 | |
+| eflchamp | 561 | 557 | canceled 4 |
+| eflcup | 93 | 93 | |
+| epl | 380 | 380 | |
+| europa | 271 | 271 | |
+| laliga | 380 | 380 | |
+| ligue1 | 311 | 309 | canceled 1, cancelled 1 |
+| mls | 540 | 540 | |
+| seriea | 382 | 380 | cancelled 1, postponed 1 |
+| ucl | 281 | 281 | |
+| all eleven | 3,916 | 3,908 | 8 |
+
+44 list requests, none about a match. Four statuses were seen (`finished`, `canceled`, `cancelled`, `postponed`); only
+`finished` counts, as `src/player-past.js` said before the run. 3,908 matches at four requests each is 15,632 requests. The
+plan's estimate was 3,500 matches.
+
+**The route after the deploy (22:46:53 UTC).** `GET /quality/player-rows` answered with `past: null`, `fill: null` and each
+competition's `bySeason` (epl: season 1058 with 179 matches and 7,159 player rows).
+
+**The pilot.** Run 53211604146 (`dry_run` false, `max_calls` 100), 22:47:09 to 22:55:51 UTC, success. Its report is
+`outbox/bsd-past-season-backfill-latest.json` (commit `11e13c66b`). 44 list requests and 100 match requests; 25 matches
+stored as 100 files (2,391,538 bytes), two or three from each of the eleven competitions; 100 of 100 written keys read back
+at the size written; 0 refused, 0 without an answer. It stopped at its limit of 100, as a pilot should (`ended`:
+`call-cap`), with 3,883 matches left to ask. The provider answered in a median 230 ms (1,273 ms at most) and a store write
+took a median 520 ms. The route serves the fill's record (`fill.at` 2027-01-01T22:55:33.335Z, `stored` 25, `todo` 3,883).
+
+**STAGED 3, first half: seen red for last season (22:56:57 UTC).** `node scripts/player-rows-daily-check.mjs --list` in
+field-laboratory, exit 1. Its first line ends "last season: 0 of 3908 finished matches have player rows" and its second reads
+"this season: FAIL; last season: FAIL". For last season it prints one FAIL line for each of the eleven competitions (0.0%,
+under 95%), "FAIL last season: the hourly pass has left no readable record of the stored past matches" and "FAIL last
+season: 3883 finished match(es) are still to be asked for and carry no recorded reason (...): the fill has not finished".
+
+**STAGED 1, the Worker side: met at the 23:30 UTC pass.** The route's `past` record: `lane` `players-past`, `at`
+2027-01-01T23:30:07.019Z, `definition` `48a4eb3a23d4/r1`, 25 matches, 25 written, 0 refused, 0 failed, 1,051 player rows,
+11 seasons. In each competition `stored` equals `rows` (3 for epl, mls and ucl, 2 for each of the other eight). The verify
+command of STAGED 1, run on the route's answer of 23:31:17 UTC, printed no assertion message and the line "past record of
+2027-01-01T23:30:07.019Z | fill 2027-01-01T22:55:33.335Z". Each competition's `bySeason` now carries two seasons
+(bundesliga: season 228 with 2 matches and 80 player rows, season 1091 with 125 matches and 4,998). This season's half of
+the same pass: 1,765 of 1,770 stored matches current, 0 written, 0 refused, 0 failed, and the same five matches without
+rows as at 22:35 UTC. The table's own line: 1,790 matches with rows (75,408 player rows), 0 refused.
+
+**The laboratory's check after that pass (23:31:17 UTC, exit 1).** Its first line ends "last season: 25 of 3908 finished
+matches have player rows". The line about no readable record of the stored past matches is gone. Each competition's last
+season is under 95% (2 or 3 matches each), and 3,883 finished matches are still to be asked for: the fill has not finished.
+
+**The full fill: started.** Run 53216855081, dispatched at 23:32:52 UTC (`dry_run` false, `max_calls` 20000) on
+`c8a6c3cc2`. The fill's workflow, its runner script, its check and `src/` are the same on that commit as on `a7e5db942`
+(`git diff --stat` between the two printed nothing for those paths). 3,883 matches at four requests each is 15,532
+requests. The pilot took 86 seconds from its report's start time to its fill record's time for 44 list requests and 100
+match requests with their writes and read-backs. At that pace the full fill is about 3 to 3.5 hours (my arithmetic, not a
+figure a run reports); the job's limit is 330 minutes. "A fill of about 2.3 hours", written above before the pilot, was low.
+
+**STAGED 3, second half (the done condition): open.** It waits for the full fill and for the hourly passes that write the
+rows, up to 1,000 matches a pass. Its command and its pass condition are in "STAGED" above.
