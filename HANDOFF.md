@@ -1,5 +1,19 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-01 (owner: "A2, a misunderstanding of 'do not start plan' the prerequisites were satisfied and this should never have been held.") — player plan step 4, a past season's player rows: built and committed locally, nothing pushed or run
+
+**HEAD:** `236ecbd39` → the commits carrying step 4 and this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-01-player-plan-step-4.md
+
+- **State:** step 4 of field-laboratory `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md` is BUILT and NOT RELEASED. Nothing is pushed, deployed or run on a runner; no provider request was made by this code; no past-season file is in the store. The wait before this step was my error (I read "Do not start plan" as a standing hold); the owner's words are in the heading.
+- **Built:** `src/player-past.js` (the rules for a past season's matches), a past half of the hourly player pass and three new fields of `GET /quality/player-rows` in `src/bsd-player-lane.js`, `ROWS_PER_RUN` 200 to 1,000 with an eight-minute stop in `src/player-rows.js`, the runner `scripts/backfill-bsd-past-season.mjs` with its workflow (by hand only; a plan by default; `max_calls` 4 to 20000, default 100), two new checks, 15 past-season cases in `scripts/check-player-rows.mjs`, and `CONTRACTS.md` "GET /quality/player-rows" (the client's copy is byte-identical).
+- **What it does when released:** the runner asks the provider for each competition's 2025-26 list and, for every match the provider calls `finished`, four things (the match, player statistics, team statistics, match events), stored as they arrive under `bsd-players/past/`. The hourly pass then writes one row per player, this season's matches first, up to 1,000 matches and eight minutes a pass. No team sheet is asked for: the owner's ruling stores last season's start as unknown.
+- **Checked:** rules 56 of 56 cases and 139 of 139 on-purpose breaks; runner 18 of 18 and 54 of 54; workflow wiring with 56 of 56; 318 workflow files parse. The full local sweep of `deploy.yml` and `guards.yml` had not run on this tree when this entry was committed; its result is the commit after this one. Coverage: made-up matches and answers only; the first real past-season answer is the pilot's.
+- **Mine, for the owner to confirm or overrule (session doc, "Decisions that are mine"):** a past match whose score has goals and whose events name none gets no rows; a last-season match the store already holds is left to step 3's passes; the plan run's report is committed by its workflow; 1,000 matches and eight minutes a pass.
+- **STAGED, with the commands (session doc, "STAGED"):** the Worker side (after the push and the next pass), the fill (a plan run, a pilot of 100 requests, then up to 20,000), the done condition (the laboratory's daily check, which must be seen red for last season first).
+- **Next:** the owner's yes for the pushes, the three runner runs and the rows; then the three verifications in order.
+
 ## SESSION CLOSE-OUT — 2027-01-01 (owner: "Read. Start step 3."; released on "Yes you all, for all") — the player rows lane, its tables and the runner for the backlog: built, released and filled; then the finishing pass raised from 10 to 100 matches a run (owner: "find the faster way to resolve the 342 matches")
 
 **HEAD:** `133500dfb` → `3502bd8f5` (the release) → the commit carrying this entry · **Branch:** main
