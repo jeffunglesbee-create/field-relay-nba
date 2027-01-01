@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 2, store last season's start as unknown") — the carried player-measure definition, and the run that compares it on real matches
 
-**HEAD:** `91990e02a` → the commit carrying this entry · **Branch:** main
+**HEAD:** `1a06d23fe` → the commit carrying this entry · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-31-player-plan-step-2.md
 
@@ -11,7 +11,7 @@
 - **Checked:** both carried files equal the laboratory's by sha256; 36/36 here; the comparison's self-test 59 of 59; 90 of 90 breaks caught (88 on the first run, two gaps closed); the workflow guards exit 0. Four defects in my own work, found before any provider request, are listed in the session doc.
 - **Not in `guards.yml`, on purpose:** the comparison's self-test and breaks read `src/`, and `guards.yml` does not run on a src-only push (`docs/CC-CMD-2026-10-19-guards-only-src-readers.md`, PARTIAL). They run in the comparison's own workflow, so a later change to `src/shot-figures.js` or `src/gio-r2-depth.js` is not re-tested against it until that workflow is dispatched.
 - **The run:** `53067354328`, 2027-01-01 01:12Z, green, reads only: 22 of 22 matches (step 1's sample), 911 player lines, 89 of 96 requests. Both copies of the definition: same bytes, same numbers in 22 of 22. Beside the other readings, with no winner picked: start, goals, booked and sent off equal the reader's for 492 of 492 players it answered; minutes for 438 of 492 (largest gap 15); shots per player equal the row for 909 of 911 and on target for 911 of 911; position differs from the sheet's for 56 of 401. Evidence: `outbox/player-measures-real-matches-20270101T011211Z.json` and `.txt`.
-- **For the owner before steps 3 and 4 (none decided):** minutes have two sources that differ; last season's EPL match has a red card in the team totals that neither the rows nor the events carry; position; the safeguard stores a certain 0 as unknown in a goalless match; the reader reads 1 of 11 last-season matches. All five are in the plan's step 2 result (field-laboratory `722b23f5`).
+- **For the owner before steps 3 and 4 (one ruled, four open):** minutes have two sources that differ (ruled 2027-01-01 UTC, owner: "Provider's row please": the table stores the provider's row, which the definition already reads; nothing was ruled about the reader's own working); last season's EPL match has a red card in the team totals that neither the rows nor the events carry; position; the safeguard stores a certain 0 as unknown in a goalless match; the reader reads 1 of 11 last-season matches. All five are in the plan's step 2 result (field-laboratory `722b23f5`; the ruling in `f69c93bd`).
 - **Found in `src/`, not changed:** on a constructed input, `parsePlayerMatchLine` gives 80 minutes to a player substituted off at 60 and shown a red card at 80. No real capture holds one. The owner's to rule on; session doc, last paragraph of "The run".
 - **Not shown:** anything beyond the 22 sampled matches; goals and cards player by player against the rows (match totals only); that the definition's numbers are right where the readings disagree (the run picks no winner); the provider's terms, which are the owner's to read before step 3.
 - **Unchanged:** every route, binding, cron, secret and stored row, and everything under `src/`. No deploy. Steps 3 to 9 of the plan stay held.

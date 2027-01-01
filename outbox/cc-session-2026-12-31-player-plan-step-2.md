@@ -206,7 +206,10 @@ figures above were read from the printed values.
 
 For the owner, before steps 3 and 4. None is decided here:
 
-1. Minutes have two sources that differ (the first row of the table).
+1. Minutes have two sources that differ (the first row of the table). **Ruled 2027-01-01 UTC** (owner: "Provider's row
+   please"): the table stores the provider's row. The definition already reads it, so nothing changes in this repository.
+   Nothing was ruled about `parsePlayerMatchLine`'s own working of minutes. Recorded in the plan as decision 6
+   (field-laboratory `f69c93bd`).
 2. Last season's events miss a red card the team totals have (the EPL match).
 3. Position from the list differs from the sheet's for 56 of 401 players.
 4. The safeguard stores a certain 0 as unknown in a goalless match: one of its three matches had no goal, two had one.
