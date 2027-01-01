@@ -1,28 +1,28 @@
 {
-  "at": "2027-01-01T13:53:24.410Z",
+  "at": "2027-01-01T14:27:49.161Z",
   "mode": "run",
   "partial": false,
   "maxCalls": 1700,
   "listing": {
-    "storeKeys": 9762,
+    "storeKeys": 9764,
     "storePages": 13,
-    "playerKeys": 100,
-    "playerPages": 1
+    "playerKeys": 1798,
+    "playerPages": 3
   },
   "counts": {
-    "matches": 1757,
-    "filed": 50,
+    "matches": 1758,
+    "filed": 899,
     "givenUp": 0,
     "notFinal": 0,
-    "tooFresh": 8,
-    "todo": 1699,
+    "tooFresh": 9,
+    "todo": 850,
     "after": {
-      "matches": 1757,
-      "filed": 899,
+      "matches": 1758,
+      "filed": 1747,
       "givenUp": 0,
       "notFinal": 0,
-      "tooFresh": 8,
-      "todo": 850
+      "tooFresh": 1,
+      "todo": 10
     }
   },
   "outside": 49,
@@ -30,100 +30,95 @@
   "byCompetition": {
     "epl": {
       "stored": 179,
-      "filed": 0,
-      "toAsk": 179
+      "filed": 94,
+      "toAsk": 85
     },
     "mls": {
       "stored": 316,
-      "filed": 20,
-      "toAsk": 290
+      "filed": 137,
+      "toAsk": 173
     },
     "ucl": {
       "stored": 171,
-      "filed": 15,
-      "toAsk": 156
+      "filed": 99,
+      "toAsk": 72
     },
     "europa": {
       "stored": 180,
-      "filed": 15,
-      "toAsk": 165
+      "filed": 108,
+      "toAsk": 72
     },
     "conference": {
       "stored": 36,
-      "filed": 0,
-      "toAsk": 36
+      "filed": 36,
+      "toAsk": 0
     },
     "eflchamp": {
-      "stored": 288,
-      "filed": 0,
-      "toAsk": 288
+      "stored": 289,
+      "filed": 143,
+      "toAsk": 145
     },
     "eflcup": {
       "stored": 4,
-      "filed": 0,
-      "toAsk": 4
+      "filed": 4,
+      "toAsk": 0
     },
     "laliga": {
       "stored": 172,
-      "filed": 0,
-      "toAsk": 171
+      "filed": 87,
+      "toAsk": 84
     },
     "seriea": {
       "stored": 160,
-      "filed": 0,
-      "toAsk": 159
+      "filed": 73,
+      "toAsk": 86
     },
     "bundesliga": {
       "stored": 125,
-      "filed": 0,
-      "toAsk": 125
+      "filed": 59,
+      "toAsk": 66
     },
     "ligue1": {
       "stored": 126,
-      "filed": 0,
-      "toAsk": 126
+      "filed": 59,
+      "toAsk": 67
     }
   },
-  "asked": 850,
-  "calls": 1700,
-  "written": 849,
-  "filesWritten": 1698,
-  "bytesWritten": 70114232,
-  "refused": 1,
+  "asked": 849,
+  "calls": 1698,
+  "written": 848,
+  "filesWritten": 1696,
+  "bytesWritten": 70303247,
+  "refused": 0,
   "uncounted": 0,
-  "refusedByReason": {
-    "rows_empty": 1
+  "refusedByReason": {},
+  "refusals": [],
+  "transient": 1,
+  "transientReasons": {
+    "timeout": 1
   },
-  "refusals": [
-    {
-      "match": "eflchamp/214204",
-      "reason": "rows_empty"
-    }
-  ],
-  "transient": 0,
-  "transientReasons": {},
-  "waiting": 0,
+  "waiting": 1,
   "stoppedBecause": null,
-  "ended": "call-cap",
-  "capReached": true,
+  "ended": null,
+  "capReached": false,
   "bsdLatencyMs": {
-    "median": 395,
-    "max": 5273
+    "median": 227,
+    "max": 7941
   },
   "putLatencyMs": {
-    "median": 532,
-    "max": 3324
+    "median": 523,
+    "max": 1722
   },
   "statusCounts": {
-    "200": 1700
+    "200": 1697
   },
   "verified": {
-    "checked": 1698,
+    "checked": 1696,
     "missing": [],
     "sizeDiffers": [],
     "unverified": false
   },
-  "remainingToAsk": 850,
+  "remainingToAsk": 10,
   "givenUp": {},
-  "coverageLine": "RUN: 1700 requests for 850 of 1699 matches to ask (cap 1700 requests); stored 849 matches (1698 files); refused 1; no answer 0; verified 1698 of 1698 written keys; 850 left to ask"
+  "coverageLine": "RUN: 1698 requests for 849 of 850 matches to ask (cap 1700 requests); stored 848 matches (1696 files); refused 0; no answer 1; verified 1696 of 1696 written keys; 10 left to ask"
 }
