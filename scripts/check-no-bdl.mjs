@@ -36,6 +36,11 @@
 // holds a digit, replaced by <run>: a literal that sits beside a token, or a piece of one that the window cut, is not copied into a log, a commit or a session record. The key
 // literal itself is the exposed-secrets registry's job (a sha256, never the text).
 //
+// GIT'S OWN VARIABLES. git takes its repository from its environment before its directory, and a commit hook hands its children the repository being committed (in a linked
+// worktree an absolute GIT_DIR and GIT_INDEX_FILE). With no --root that repository is the one to read, so git is run with the variables it was given. A repository that is
+// NAMED (--root DIR, a scratch repository of --self-test) is reached with every GIT_* variable removed: a git command run in another directory under a hook's variables reads
+// and writes the hook's repository, not the one in the directory.
+//
 // EXIT: 0 no hits; 1 at least one hit; 2 VOID: it could not enumerate the repository, found nothing tracked, or its own accounting did not add up. A check that read
 // nothing must not pass (Rule 91): the last lines say `checked N of N tracked files` and what was not covered.
 //
@@ -123,13 +128,16 @@ const looksBinary = (abs) => {
   } finally { fs.closeSync(fd) }
 }
 
-/** Read a repository: what is tracked, what was scanned, what was left out and why, and every hit. `void` is set when no verdict can be given. */
-export function scanRepo(root) {
+/** The environment git is run with to reach a repository that is NAMED by its directory: every GIT_* variable is removed (GIT'S OWN VARIABLES, in the header). */
+export const namedRepoEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/.test(k)))
+
+/** Read a repository: what is tracked, what was scanned, what was left out and why, and every hit. `void` is set when no verdict can be given. git is run with `env`: a named repository's by default, the caller's own for a run with no --root. */
+export function scanRepo(root, env = namedRepoEnv()) {
   // `git ls-files` run in a subdirectory lists only that subdirectory: the root must BE the top of the repository, or the denominator below would be a part read as the whole.
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' })
+  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8', env })
   if (top.error || top.status !== 0) return { void: `${root} is not inside a git repository (git rev-parse: ${top.error ? top.error.message : String(top.stderr || '').trim().slice(0, 100)})` }
   if (fs.realpathSync(top.stdout.trim()) !== fs.realpathSync(root)) return { void: `${root} is not the top of its repository (${top.stdout.trim()} is), so only part of it would be read` }
-  const ls = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'buffer', maxBuffer: 1 << 28 })
+  const ls = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'buffer', maxBuffer: 1 << 28, env })
   if (ls.error || ls.status !== 0) {
     return { void: `git ls-files failed in ${root} (${ls.error ? ls.error.message : `exit ${ls.status}: ${String(ls.stderr || '').trim().slice(0, 120)}`})` }
   }
@@ -195,7 +203,9 @@ const PLAIN = (n, seed) => B64(n, seed).replace(/[+/]/g, 'x') // letters and dig
 
 const tmpRoots = []
 process.on('exit', () => { for (const d of tmpRoots) fs.rmSync(d, { recursive: true, force: true }) })
-const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' })
+/** A scratch repository is made with none of the caller's GIT_* variables and no git configuration from outside it (a global ignore file would change what it holds). */
+const scratchEnv = () => ({ ...namedRepoEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' })
+const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8', env: scratchEnv() })
 /** A scratch repository holding these files (a Buffer or a string each); `untracked` ones are written and not added. */
 const fixture = (files, untracked = {}) => {
   const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nobdl-')))
@@ -207,6 +217,20 @@ const fixture = (files, untracked = {}) => {
   return d
 }
 const runOn = (root) => { const r = scanRepo(root); const rep = report(r); return { r, text: rep.lines.join('\n'), code: rep.code } }
+/** Run `fn` with these variables set in this process, and put back what was there. */
+const withEnv = (vars, fn) => {
+  const was = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]))
+  Object.assign(process.env, vars)
+  try { return fn() } finally { for (const [k, v] of Object.entries(was)) { if (v === undefined) delete process.env[k]; else process.env[k] = v } }
+}
+/** A scratch repository's index and configuration, read with no variable of git's at all, so that the reading does not rest on what is under test. */
+const stateOf = (d) => `${spawnSync('git', ['ls-files', '-s'], { cwd: d, encoding: 'utf8', env: { PATH: process.env.PATH } }).stdout}\n${fs.readFileSync(path.join(d, '.git', 'config'), 'utf8')}`
+/** Run `fn` the way a commit hook in a linked worktree runs its children: GIT_DIR and GIT_INDEX_FILE name ANOTHER repository, here a decoy with one tracked file. `untouched()` says the decoy's index and configuration are what they were. */
+const asHookOf = (fn) => {
+  const decoy = fixture({ 'decoy.txt': 'kept\n' })
+  const was = stateOf(decoy)
+  return withEnv({ GIT_DIR: path.join(decoy, '.git'), GIT_INDEX_FILE: path.join(decoy, '.git', 'index') }, () => fn({ decoy, untouched: () => was.includes('decoy.txt') && stateOf(decoy) === was }))
+}
 
 const CASES = [
   ['N01', 'the provider host is class host', () => classify("const u = 'https://api.balldontlie.io/v1/players'")?.cls === 'host'],
@@ -263,6 +287,30 @@ const CASES = [
   ['N40', 'a name does not hide another token on its line', () => classify('node scripts/check-no-bdl.mjs BDL_X')?.cls === 'const' && classify('npm run check:no-bdl /bdl/x')?.cls === 'route' && classify('scripts/mutate-no-bdl.mjs bdlAllowed')?.cls === 'ident'],
   ['N41', 'a name is removed whole: a longer name that holds one is a hit', () => ['scripts/precheck-no-bdl.mjs', 'scripts/check-no-bdl-old.mjs', 'x_check:no-bdl', 'scripts/recheck-no-bdl.mjs', 'scripts/mutate-no-bdl2.mjs'].every((s) => classify(s) !== null)],
   ['N42', 'the report says what it removes from a line: the rule name and the names of the guard and its harness', () => { const o = runOn(fixture({ 'a.js': 'x\n' })); return o.code === 0 && o.text.includes('the rule name NO-BDL-A and the names check-no-bdl, check:no-bdl and mutate-no-bdl, which are removed from a line before it is read') }],
+  ['N43', 'a scratch repository of this self-test is its own: run the way a commit hook in a linked worktree runs it, with GIT_DIR and GIT_INDEX_FILE naming another repository, its file is tracked and read there and the other repository is left as it was', () => asHookOf(({ untouched }) => { const o = runOn(fixture({ 'a.js': 'x\n' })); return o.code === 0 && o.r.tracked === 1 && o.r.scanned === 1 && untouched() })],
+  ['N44', 'run as a command from a repository whose GIT_DIR and GIT_INDEX_FILE are in the environment, --root DIR reads DIR and leaves that repository as it was', () => {
+    const root = fixture({ 'a.js': 'x\n', 'b.js': 'y\n' })
+    return asHookOf(({ decoy, untouched }) => {
+      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--root', root], { cwd: decoy, encoding: 'utf8' })
+      return r.status === 0 && /checked 2 of 2 tracked files: scanned 2,/.test(r.stdout) && untouched()
+    })
+  }],
+  ['N45', 'with no --root the repository is the one the command runs in and git keeps the variables it was given: the index a commit hook names is the one read', () => {
+    const root = fixture({ 'a.js': 'x\n', 'b.js': 'y\n' })
+    const pending = path.join(root, '.git', 'pending-index') // what `git commit -a` hands its hook after a.js was deleted: an index without it
+    fs.rmSync(path.join(root, 'a.js'))
+    spawnSync('git', ['add', 'b.js'], { cwd: root, encoding: 'utf8', env: { ...scratchEnv(), GIT_INDEX_FILE: pending } })
+    const me = fileURLToPath(import.meta.url)
+    const hook = spawnSync(process.execPath, [me], { cwd: root, encoding: 'utf8', env: { ...namedRepoEnv(), GIT_INDEX_FILE: pending } })
+    const plain = spawnSync(process.execPath, [me], { cwd: root, encoding: 'utf8', env: namedRepoEnv() })
+    return hook.status === 0 && / of 1 tracked files: /.test(hook.stdout) && / of 2 tracked files: /.test(plain.stdout)
+  }],
+  ['N46', 'a scratch repository takes no git configuration from outside it: under a home directory whose configuration ignores every file, its file is still tracked', () => {
+    const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nobdl-'))); tmpRoots.push(home)
+    fs.writeFileSync(path.join(home, 'ignore-all'), '*\n')
+    fs.writeFileSync(path.join(home, '.gitconfig'), `[core]\n\texcludesFile = ${path.join(home, 'ignore-all')}\n`)
+    return withEnv({ HOME: home, XDG_CONFIG_HOME: path.join(home, 'none') }, () => { const o = runOn(fixture({ 'a.js': 'x\n' })); return o.code === 0 && o.r.tracked === 1 })
+  }],
 ]
 
 if (IS_MAIN && process.argv.includes('--self-test')) {
@@ -280,7 +328,8 @@ if (IS_MAIN && process.argv.includes('--self-test')) {
 if (IS_MAIN) {
   const i = process.argv.indexOf('--root')
   const root = i >= 0 && process.argv[i + 1] ? path.resolve(process.argv[i + 1]) : process.cwd()
-  const rep = report(scanRepo(root))
+  // With no --root the repository is the caller's own, and in a commit hook the variables git was given say which index is being committed: git is run with them. A named root is reached by its directory alone.
+  const rep = report(scanRepo(root, i >= 0 && process.argv[i + 1] ? namedRepoEnv() : process.env))
   console.log(rep.lines.join('\n'))
   process.exit(rep.code)
 }
