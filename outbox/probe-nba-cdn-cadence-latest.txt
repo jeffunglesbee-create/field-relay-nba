@@ -1,47 +1,80 @@
-=== NBA CDN cadence probe (2027-01-01T23:33:21.053Z) pass=10s duration=10min max games=3 ===
+=== NBA CDN cadence probe (2027-01-02T00:43:36.396Z) pass=10s duration=12min max games=3 ===
 Read-only. One GitHub-hosted runner, one address, one evening. No payload is kept.
 
-CDN scoreboard: status=200 ms=272 bytes=18877 games=6
-ESPN scoreboard: status=200 ms=78 events=6
-games in play on the CDN scoreboard: 1; joined to an ESPN event by both team names: 1 of 1; watched: 1 of 1
+CDN scoreboard: status=200 ms=308 bytes=19020 games=6
+ESPN scoreboard: status=200 ms=66 events=6
+games in play on the CDN scoreboard: 2; joined to an ESPN event by both team names: 2 of 2; watched: 2 of 2
 
-## 1. Sustained reads from one runner address (60 passes over 600 s)
-SAS @ WAS gid=0022600486 event=401910235
-  CDN play-by-play: 60 reads, by status {"200":60}; first read that was neither 200 nor 304: none; ms median 38 max 165; etag on the last 200: present
-  ESPN summary:     60 reads, by status {"200":60}
-all games: 60 CDN play-by-play reads, by status {"200":60}
+## 1. Sustained reads from one runner address (72 passes over 720 s)
+ORL @ DET gid=0022600487 event=401910236
+  CDN play-by-play: 72 reads, by status {"200":72}; first read that was neither 200 nor 304: none; ms median 113.5 max 170; etag on the last 200: present
+  ESPN summary:     72 reads, by status {"200":72}
+LAC @ TOR gid=0022600488 event=401910237
+  CDN play-by-play: 72 reads, by status {"200":72}; first read that was neither 200 nor 304: none; ms median 114 max 303; etag on the last 200: present
+  ESPN summary:     72 reads, by status {"200":72}
+all games: 144 CDN play-by-play reads, by status {"200":144}
 
 ## 2. Which feed showed a field goal attempt first (both read from this runner in the same pass)
 An attempt is named by period, game clock and made or missed. First seen = the first pass that held it. Resolution: one pass, 10 s.
-SAS @ WAS: both feeds read at 60 of 60 passes; attempt counts (CDN, ESPN) at the first such pass [102,103] and the last [113,113]
+ORL @ DET: both feeds read at 72 of 72 passes; attempt counts (CDN, ESPN) at the first such pass [7,7] and the last [31,30]
   attempts with no readable period or clock at the last read: CDN 0, ESPN 0
-  first seen during the watch in both feeds: 10; CDN first: 10; same pass: 0; ESPN first: 0; median (CDN minus ESPN): -20.003 s
-  in both at the first pass: 102; in the CDN at the first pass and new in ESPN later: 0; in ESPN at the first pass and new in the CDN later: 0; never in ESPN: 1; never in the CDN: 1
-  age of the newest event when read, median: CDN 171.2 s (60 of 60 readable), ESPN 181.6 s (60 of 60 readable). Each is the provider's own clock against this runner's.
-  at the last read: 112 attempts named alike, of 113 in the CDN and 113 in ESPN
-  in the CDN only: ["3|210|1#0 shot"]
-  in ESPN only: ["2|0|0#0 Heave Jump Shot"]
-  position, over 111 of 112 matched pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = 0.3 ft, within 1 ft on 111; with the sign flipped = 15.7 ft; median |ESPN y - yLegacy/10| = 0.3 ft, within 1 ft on 111
-  keys of one CDN field goal action: actionNumber,clock,timeActual,period,periodType,teamId,teamTricode,actionType,qualifiers,personId,x,y,possession,side,shotDistance,edited,isTargetScoreLastPeriod,orderNumber,scoreHome,scoreAway,subType,xLegacy,yLegacy,isFieldGoal,shotResult,pointsTotal,description,playerName,playerNameI,personIdsFilter
-  types of that action: actionNumber:number clock:string timeActual:string period:number periodType:string teamId:number teamTricode:string actionType:string qualifiers:array personId:number x:number y:number possession:number side:string shotDistance:number edited:string isTargetScoreLastPeriod:boolean orderNumber:number scoreHome:string scoreAway:string subType:string xLegacy:number yLegacy:number isFieldGoal:number shotResult:string pointsTotal:number description:string playerName:string playerNameI:string personIdsFilter:array
-  actionType over 113 field goals: {"2pt":69,"3pt":44}
-  subType over 113 field goals: {"Jump Shot":84,"DUNK":11,"Layup":16,"Hook":1,"shot":1}
-  shotResult over 113 field goals: {"Missed":57,"Made":56}
-  descriptor over 113 field goals: {"pullup":22,"driving floating":7,"undefined":44,"pullup bank":2,"tip":2,"step back":2,"driving bank":1,"running":10,"cutting":6,"running pullup":2,"alley-oop":1,"driving finger roll":1,"finger roll":1,"driving":2,"turnaround bank":1,"turnaround":2,"putback":1,"running alley-oop":1,"driving floating bank":1,"running reverse":1,"driving reverse":1,"turnaround fadeaway":2}
-  area over 113 field goals: {"undefined":113}
-  x: finite on 113 of 113, min 1.8329787234042527 max 97.85425531914893
-  y: finite on 113 of 113, min 0 max 99.328
-  xLegacy: finite on 112 of 113, min -248 max 248
-  yLegacy: finite on 112 of 113, min -35 max 323
-  shotDistance: finite on 113 of 113, min 0.092 max 33.137
-  personId: present on 113 of 113
-  playerNameI: present on 113 of 113
-  teamTricode: present on 113 of 113
-  teamId: present on 113 of 113
-  timeActual: present on 113 of 113
-  clock: present on 113 of 113
-  orderNumber: present on 113 of 113
-  actionNumber: present on 113 of 113
-  ESPN coordinate: finite on 113 of 113, x 0 to 50, y -3 to 70
+  first seen during the watch in both feeds: 23; CDN first: 22; same pass: 1; ESPN first: 0; median (CDN minus ESPN): -20.004 s
+  in both at the first pass: 7; in the CDN at the first pass and new in ESPN later: 0; in ESPN at the first pass and new in the CDN later: 0; never in ESPN: 1; never in the CDN: 0
+  age of the newest event when read, median: CDN 23.7 s (72 of 72 readable), ESPN 46 s (72 of 72 readable). Each is the provider's own clock against this runner's.
+  at the last read: 30 attempts named alike, of 31 in the CDN and 30 in ESPN
+  in the CDN only: ["1|305|0#0 shot"]
+  in ESPN only: []
+  position, over 30 of 30 matched pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = 0.3 ft, within 1 ft on 30; with the sign flipped = 19 ft; median |ESPN y - yLegacy/10| = 0.3 ft, within 1 ft on 30
+  keys of one CDN field goal action: actionNumber,clock,timeActual,period,periodType,teamId,teamTricode,actionType,qualifiers,personId,x,y,possession,side,shotDistance,edited,isTargetScoreLastPeriod,orderNumber,scoreHome,scoreAway,subType,xLegacy,yLegacy,isFieldGoal,shotResult,description,playerName,playerNameI,personIdsFilter
+  types of that action: actionNumber:number clock:string timeActual:string period:number periodType:string teamId:number teamTricode:string actionType:string qualifiers:array personId:number x:number y:number possession:number side:string shotDistance:number edited:string isTargetScoreLastPeriod:boolean orderNumber:number scoreHome:string scoreAway:string subType:string xLegacy:number yLegacy:number isFieldGoal:number shotResult:string description:string playerName:string playerNameI:string personIdsFilter:array
+  actionType over 31 field goals: {"3pt":14,"2pt":17}
+  subType over 31 field goals: {"Jump Shot":21,"Layup":8,"DUNK":1,"shot":1}
+  shotResult over 31 field goals: {"Missed":18,"Made":13}
+  descriptor over 31 field goals: {"pullup":6,"undefined":10,"fadeaway":2,"driving floating bank":1,"cutting":2,"running":2,"floating":1,"driving finger roll":1,"driving":3,"alley-oop":1,"step back":1,"running pullup":1}
+  area over 31 field goals: {"undefined":31}
+  x: finite on 31 of 31, min 4.221276595744683 max 95.6191489361702
+  y: finite on 31 of 31, min 3.353999999999999 max 97.31
+  xLegacy: finite on 31 of 31, min -237 max 233
+  yLegacy: finite on 31 of 31, min -13 max 269
+  shotDistance: finite on 31 of 31, min 0.706 max 27.059
+  personId: present on 31 of 31
+  playerNameI: present on 31 of 31
+  teamTricode: present on 31 of 31
+  teamId: present on 31 of 31
+  timeActual: present on 31 of 31
+  clock: present on 31 of 31
+  orderNumber: present on 31 of 31
+  actionNumber: present on 31 of 31
+  ESPN coordinate: finite on 30 of 30, x 1 to 48, y -1 to 27
+LAC @ TOR: both feeds read at 72 of 72 passes; attempt counts (CDN, ESPN) at the first such pass [2,2] and the last [19,19]
+  attempts with no readable period or clock at the last read: CDN 0, ESPN 0
+  first seen during the watch in both feeds: 17; CDN first: 16; same pass: 1; ESPN first: 0; median (CDN minus ESPN): -20.003 s
+  in both at the first pass: 1; in the CDN at the first pass and new in ESPN later: 1; in ESPN at the first pass and new in the CDN later: 0; never in ESPN: 0; never in the CDN: 1
+  age of the newest event when read, median: CDN 26.8 s (72 of 72 readable), ESPN 45.9 s (72 of 72 readable). Each is the provider's own clock against this runner's.
+  at the last read: 19 attempts named alike, of 19 in the CDN and 19 in ESPN
+  in the CDN only: []
+  in ESPN only: []
+  position, over 19 of 19 matched pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = 0.3 ft, within 1 ft on 19; with the sign flipped = 14 ft; median |ESPN y - yLegacy/10| = 0.2 ft, within 1 ft on 19
+  keys of one CDN field goal action: actionNumber,clock,timeActual,period,periodType,teamId,teamTricode,actionType,subType,qualifiers,personId,x,y,possession,side,shotDistance,edited,isTargetScoreLastPeriod,orderNumber,scoreHome,scoreAway,xLegacy,yLegacy,isFieldGoal,shotResult,description,playerName,playerNameI,personIdsFilter
+  types of that action: actionNumber:number clock:string timeActual:string period:number periodType:string teamId:number teamTricode:string actionType:string subType:string qualifiers:array personId:number x:number y:number possession:number side:string shotDistance:number edited:string isTargetScoreLastPeriod:boolean orderNumber:number scoreHome:string scoreAway:string xLegacy:number yLegacy:number isFieldGoal:number shotResult:string description:string playerName:string playerNameI:string personIdsFilter:array
+  actionType over 19 field goals: {"2pt":10,"3pt":9}
+  subType over 19 field goals: {"Jump Shot":11,"Layup":6,"DUNK":2}
+  shotResult over 19 field goals: {"Missed":11,"Made":8}
+  descriptor over 19 field goals: {"turnaround fadeaway":2,"running finger roll":1,"step back":1,"running alley-oop":1,"undefined":7,"driving":3,"running":1,"cutting":1,"reverse":1,"driving finger roll":1}
+  area over 19 field goals: {"undefined":19}
+  x: finite on 19 of 19, min 4.33617021276595 max 96.69148936170212
+  y: finite on 19 of 19, min 4.530000000000001 max 96.47
+  xLegacy: finite on 19 of 19, min -232 max 231
+  yLegacy: finite on 19 of 19, min -21 max 259
+  shotDistance: finite on 19 of 19, min 0.135 max 26.194
+  personId: present on 19 of 19
+  playerNameI: present on 19 of 19
+  teamTricode: present on 19 of 19
+  teamId: present on 19 of 19
+  timeActual: present on 19 of 19
+  clock: present on 19 of 19
+  orderNumber: present on 19 of 19
+  actionNumber: present on 19 of 19
+  ESPN coordinate: finite on 19 of 19, x 2 to 48, y -2 to 26
 
-Coverage: 1 game(s), 60 passes, one runner, one evening. Not measured: a second runner address, another night, the relay or R2 in the path.
+Coverage: 2 game(s), 72 passes, one runner, one evening. Not measured: a second runner address, another night, the relay or R2 in the path.
