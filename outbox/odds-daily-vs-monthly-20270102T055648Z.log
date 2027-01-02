@@ -1,0 +1,10 @@
+=== odds daily-vs-monthly  utc=2027-01-02T05:56:48.131Z ===
+series: outbox/odds-daily-vs-vendor-series.json
+readings on file: 90
+readings in the current month's segment: 2  (88 dropped at the reset of 2027-01-01T06:40:29.221Z)
+days fully inside the span: 0
+span: 2027-01-01T06:40:29.221Z  ->  2027-01-02T05:56:44.982Z
+verdict: no-contained-day
+
+  no closed UTC day lies entirely inside the reading span
+  Not a pass and not a failure — the comparison did not run (Rule 99).
