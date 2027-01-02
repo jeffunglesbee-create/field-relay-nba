@@ -698,3 +698,30 @@ Read-only. Another session applied option A (run 44223383680) on the owner's "Op
    - **The two conditions item 9 named now stand.** Before NULLing a keeper blob or resetting the 2026-11-15 progress row, delete or re-id this history row.
    - **Supersedes** item 4's last paragraph and its "misjoined" warning (refuted in item 9), and the "table's only orphan" sentence under Kept: the table now has no history row without a games row.
    - **Not run live:** a second dispatch. The `done` phase (the row already on the keeper, nothing written) is covered by the check, not by a second run. The workflow stays dispatchable.
+
+## Observed 2027-01-02: a second moved game (the Rose Bowl), and the seed is what left it behind
+
+Added here under BUILD-ON-A; item 7 of the 2026-11-18 section ("the next game moved to another day makes the same
+pair") is this. Session doc: `outbox/cc-session-2027-01-02-rose-bowl-moved.md`. Rule 73: D1 `field-archive` through the
+Cloudflare connector and ESPN's scoreboard and summary, 2027-01-02 12:33Z to 12:50Z, the game scheduled.
+
+- **What was found.** ESPN event 401874321 (Texas at Wake Forest) was seeded on 2027-01-01 as
+  `CFB_2027-01-01_e401874321`, `start_time` `2027-01-02T01:00Z`. ESPN then moved it to `2027-01-02T21:00Z`. On
+  2027-01-02 the archive still held only that row, `/context/date/2027-01-02` did not list the game, and no second row
+  had been written yet (the game had not started).
+- **What is new since November.** The pair did not form this time before anyone looked, because of two changes since:
+  the seed skips an event that has a row on ANY date, and `heldRow` (`src/archive-event-row.js`, 2026-12-26) matches on
+  event id, sport and the SAME date. Together: nothing is written for the new day until the first write that carries
+  it, and that write makes the second row.
+- **Done on the owner's order** ("Yes, fix it in the relay's data, picks and write-ups as well"): the in-place update
+  of 2026-11-15's shape (date and start time, id unchanged, guarded on there being exactly one row), the pre-game
+  brief's date, the broadcaster, and two `change_log` rows (35160, 35161; source `archive_moved_game`).
+- **The writer fix, not built.** In the pre-game seed of `handleJournalismCycle`: when the event already has a row
+  with no score and ESPN's kickoff day for it is another day, move that row (its `date`, `start_time` and `streams`)
+  instead of skipping it, and log the move to `change_log`. `planCbbDay` (`src/cbb-archive.js`) already does this for
+  `cbb_games` and is the convention to copy. A scored row is never moved.
+  **Done when:** a test feeds the seed a held, unscored row dated D and an ESPN event for D+1 and reads one row dated
+  D+1 with the new start; the same test with a scored row reads no change; each has been broken on purpose and caught;
+  and after deploy `check-archive-date-keying` is green with no row whose id names one day and whose `date` another
+  created after the deploy.
+
