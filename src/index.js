@@ -3711,7 +3711,12 @@ async function writeWCResult(db, game, env, ctx) {
 
         const prompt = [
             voiceRegisterFor('WC26'),  // sport-gated exemplars
-            `Write a 2-3 sentence post-match brief for this World Cup 2026 result.`,
+            // The length is given in words. As `2-3 sentence` (the line since 2026-06-13) it was the only 2-3 in the prompt: once in
+            // the body of each of the four prompts the dead-hours pass sent on 2027-01-01, and in no static block (prompt_records,
+            // read 2027-01-02). Three of the four recaps written from them carry a 2-3 record, scoreline or goal difference. No
+            // World Cup match recap stored before carries one, so the line alone does not produce it; it is the one place in those
+            // prompts the figure could be read from, and the chain already records a model taking numerals from its instructions.
+            `Write a post-match brief of two or three sentences for this World Cup 2026 result.`,
             `Factual, warm. FIELD voice: the truth in sports is fun — let that energy through. No manufactured drama.`,
             `Include: key goalscorers with minutes, standout performances, what this means for the group.`,
             `Do NOT use banned phrases: "stunned", "shocked", "thriller", "instant classic", "for the ages".`,

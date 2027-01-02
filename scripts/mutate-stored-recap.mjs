@@ -70,6 +70,8 @@ const MUTANTS = [
   M(IX, 'the pass takes the newest matches first', 'gaps.sort((a, b) => (a.match_date < b.match_date ? -1 : 1));', 'gaps.sort((a, b) => (a.match_date < b.match_date ? 1 : -1));'),
   M(IX, 'a tried mark that cannot be read stops the match', 'tried-marker read failed:", e.message); return null; })\n      : null;', 'tried-marker read failed:", e.message); return \'1\'; })\n      : null;'),
   M(IX, 'the pass never marks a match as tried', `await env.FIELD_JOURNALISM.put(triedKey, '1', { expirationTtl: 30 * 86400 }).catch(e => console.error("[WC26-SWEEP] tried-marker write failed:"`, 'await Promise.resolve(triedKey).catch(e => console.error("[WC26-SWEEP] tried-marker write failed:"'),
+  M(IX, 'the World Cup writer\'s instruction carries a figure again', '`Write a post-match brief of two or three sentences for this World Cup 2026 result.`', '`Write a 2-3 sentence post-match brief for this World Cup 2026 result.`'),
+  M(IX, 'the World Cup writer is not told how long the brief is', '`Write a post-match brief of two or three sentences for this World Cup 2026 result.`', '`Write a post-match brief for this World Cup 2026 result.`'),
 ];
 
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-stored-recap-')));

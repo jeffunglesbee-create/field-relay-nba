@@ -469,6 +469,14 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
     const jobs = await w.tick();
     eq('wc pass, the store of 2027-01-02: the two matches with no recap under any id are asked for', asked(jobs), ['espn:760469', 'espn:760477']);
     eq('wc pass: those two are now marked as tried, beside the three that were', w.marks(), ['760454', '760455', '760459', '760469', '760477']);
+    // The writer's own instruction. "2-3 sentence" was the only 2-3 in the prompt, and three of the four recaps this pass wrote
+    // on 2027-01-01 carry a 2-3 record, scoreline or goal difference that no match data holds.
+    const lines = String(jobs[0]?.prompt || '').split('\n');
+    const from = lines.findIndex(l => l.includes('post-match brief')), to = lines.findIndex(l => l.startsWith('RESULT:'));
+    const own = from >= 0 && to > from ? lines.slice(from, to).join('\n') : null;
+    eq('wc writer: its instruction lines are found in the job (from the brief line to RESULT)', own !== null, true);
+    eq('wc writer: they hold no figure of the form N-N', /\d\s*[-\u2013]\s*\d/.test(own ?? '2-3'), false);
+    eq('wc writer: and still say how long the brief is', /two or three sentences/.test(own ?? ''), true);
   }
   // Each of the nine alone: it is not listed, so it is neither asked for nor marked.
   for (const [n, rowId, gameId] of OLDER) {
