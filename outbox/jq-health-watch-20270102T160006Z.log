@@ -1,0 +1,96 @@
+=== JQ health watch 20270102T160006Z ===
+
+--- 1. scoring coverage ---
+date        total  scored  unscored  era3
+2026-12-26    250     250         0     0
+2026-12-27    167     167         0     0
+2026-12-28     79      79         0     0
+2026-12-29    236     236         0     0
+2026-12-30    120     120         0     0
+2026-12-31     99      99         0     0
+2027-01-01    194     194         0     0
+2027-01-02    155      99        56     0
+2027-01-03      1       1         0     0
+2027-01-15      1       1         0     0
+2027-01-16      1       1         0     0
+2027-01-26      1       1         0     0
+
+brief_type / sport with UNSCORED rows:
+  pre_game               NHL                      total=  68 scored=  54 unscored=  14
+  pre_game               NBA                      total=  64 scored=  54 unscored=  10
+  pre_game               EPL                      total=  27 scored=  20 unscored=   7
+  pre_game               Serie A                  total=   5 scored=   0 unscored=   5
+  pre_game               Ligue 1                  total=   5 scored=   0 unscored=   5
+  pre_game               CFB                      total=  51 scored=  47 unscored=   4
+  pre_game               La Liga                  total=   4 scored=   0 unscored=   4
+  pre_game               EFL League One           total=  36 scored=  33 unscored=   3
+  pre_game               EFL League Two           total=  36 scored=  34 unscored=   2
+  pre_game               NFL                      total=  15 scored=  13 unscored=   2
+
+era-3 scored briefs: 181 total
+  game_live              118
+  game_recap             62
+  pre_game_overwritten   1
+  types at the >=5 calibration floor: 2
+
+/quality/report unscored_types: []
+
+last 7d: 1248/1304 scored (95.7%), 56 unscored
+
+=== scoring healthy (>=95% scored): true ===
+
+--- 2. report + era-scoped calibration ---
+alert_count (new predicate):    35
+alert_count (legacy predicate): 78
+calibration era-scoped: 8  mixed-era: 2
+  bracket_delta          p25=   0 n=  14 era_scoped=true  window_n=14
+  compound               p25= 125 n=   8 era_scoped=false window_n=8
+  epl_match              p25= 130 n=  12 era_scoped=true  window_n=29
+  game_brief             p25= 169 n=  72 era_scoped=true  window_n=90
+  game_live              p25= 171 n= 462 era_scoped=true  window_n=1059
+  game_recap             p25= 170 n= 499 era_scoped=true  window_n=1021
+  night_owl              p25= 159 n= 426 era_scoped=true  window_n=977
+  pre_game               p25= 172 n= 494 era_scoped=true  window_n=782
+  pre_game_overwritten   p25= 181 n= 254 era_scoped=false window_n=254
+  slate                  p25= 148 n=  53 era_scoped=true  window_n=92
+alert_count: 35
+self-contradictory (failure_pct 100 AND avg_score > threshold): 0
+era 3 recorded and served: true
+window straddles: [{"era":7,"from":"2026-12-17T13:30:00Z","deploy":"CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0"},{"era":8,"from":"2026-12-17T16:28:00Z","deploy":"CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0b"},{"era":9,"from":"2026-12-17T20:48:00Z","deploy":"CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A2"},{"era":10,"from":"2026-12-19T22:30:00Z","deploy":"CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A1 option (b); CC-CMD-2026-12-19-sport-vocabulary-ledger task 2"}]
+
+alerts:
+  compound               all        thr= 125 avg= 141.8 fail= 25% flat240=100%  high_failure_rate
+  epl_match              Serie A    thr= 130 avg= 147.5 fail= 33% flat240=100%  high_failure_rate
+  epl_match              EPL        thr= 130 avg= 148.5 fail= 33% flat240=100%  high_failure_rate
+  epl_match              Ligue 1    thr= 130 avg= 149.7 fail= 33% flat240=100%  high_failure_rate
+  night_owl              Ligue 1    thr= 159 avg= 153.5 fail= 57% flat240=100%  avg_below_calibrated_p25
+  night_owl              CFB        thr= 159 avg= 157.7 fail= 52% flat240=100%  avg_below_calibrated_p25
+  night_owl              UEFA Champions League thr= 159 avg= 159.4 fail= 50% flat240=100%  high_failure_rate
+  night_owl              MLS        thr= 159 avg=   160 fail= 30% flat240=100%  high_failure_rate
+  night_owl              EFL League Two thr= 159 avg= 160.4 fail= 37% flat240=100%  high_failure_rate
+  night_owl              Serie A    thr= 159 avg= 160.6 fail= 39% flat240=100%  high_failure_rate
+  night_owl              EFL Championship thr= 159 avg= 161.2 fail= 33% flat240=100%  high_failure_rate
+  slate                  all        thr= 148 avg= 161.4 fail= 21% flat240=100%  high_failure_rate
+  night_owl              La Liga    thr= 159 avg= 161.5 fail= 36% flat240=100%  high_failure_rate
+  night_owl              EFL League One thr= 159 avg= 162.8 fail= 29% flat240=100%  high_failure_rate
+  night_owl              NBA        thr= 159 avg= 162.9 fail= 37% flat240=100%  high_failure_rate
+  night_owl              NFL        thr= 159 avg= 163.4 fail= 37% flat240=100%  high_failure_rate
+  night_owl              EPL        thr= 159 avg= 163.7 fail= 29% flat240=100%  high_failure_rate
+  night_owl              UEFA Europa Conference League thr= 159 avg= 165.2 fail= 26% flat240=100%  high_failure_rate
+  night_owl              Bundesliga thr= 159 avg= 165.6 fail= 21% flat240=100%  high_failure_rate
+  game_live              CFB        thr= 171 avg= 166.7 fail= 58% flat240=100%  avg_below_calibrated_p25
+  night_owl              EFL Trophy thr= 159 avg= 166.8 fail= 30% flat240=100%  high_failure_rate
+  night_owl              NHL        thr= 159 avg= 167.3 fail= 21% flat240=100%  high_failure_rate
+  pre_game               CFB        thr= 172 avg= 170.9 fail= 47% flat240=100%  avg_below_calibrated_p25
+  pre_game               La Liga    thr= 172 avg= 171.1 fail= 60% flat240=100%  avg_below_calibrated_p25
+  game_recap             NHL        thr= 170 avg= 171.7 fail= 48% flat240=100%  high_failure_rate
+  game_live              NFL        thr= 171 avg= 172.4 fail= 50% flat240=100%  high_failure_rate
+  game_recap             CFB        thr= 170 avg= 173.9 fail= 47% flat240=100%  high_failure_rate
+  pre_game               EPL        thr= 172 avg= 173.9 fail= 38% flat240=100%  high_failure_rate
+  pre_game               EFL Championship thr= 172 avg=   175 fail= 44% flat240=100%  high_failure_rate
+  pre_game               NFL        thr= 172 avg= 175.6 fail= 37% flat240=100%  high_failure_rate
+  pre_game               EFL League Two thr= 172 avg= 176.3 fail= 24% flat240=100%  high_failure_rate
+  game_recap             NFL        thr= 170 avg= 177.2 fail= 30% flat240=100%  high_failure_rate
+  pre_game               Serie A    thr= 172 avg= 179.8 fail= 29% flat240=100%  high_failure_rate
+  pre_game               Bundesliga thr= 172 avg= 180.6 fail= 24% flat240=100%  high_failure_rate
+  game_brief             NHL        thr= 169 avg= 184.1 fail= 22% flat240=100%  high_failure_rate
