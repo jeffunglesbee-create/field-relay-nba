@@ -1336,3 +1336,14 @@ jobs:
       - name: a kept tail event is written without request header values or query strings (Rule 90)
         if: always()
         run: node scripts/tail-scrub.mjs --self-test
+
+      # 2027-01-02. The NBA CDN mirror is a runner script (scripts/nba-cdn-mirror.mjs), not Worker source, so a push that changes only it
+      # starts this workflow and not deploy.yml, where its checks were added with the route. Without this step such a push is checked by
+      # nothing: the first one (the pace and the request budget, found on the second real run) was. Made-up CDN, made-up R2, made-up clock.
+      - name: The NBA CDN shots mirror keeps its pace, its budget and its stops, and the check can fail (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-nba-cdn-shots.mjs
+          node scripts/check-nba-cdn-shots.mjs --mutate
+          node scripts/check-nba-cdn-mirror.mjs
+          node scripts/check-nba-cdn-mirror.mjs --mutate

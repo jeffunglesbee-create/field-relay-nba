@@ -120,8 +120,18 @@ async function checks(modPath) {
   check('a play-by-play that answers 200 in another shape is not stored and fails the run', /could not be read as the shape/.test(err ?? '') && count(w, /^R2 PUT/) === 0, '1 run');
   w = world({ board: () => ({ status: 200, body: '{}' , games: undefined }) , env: { DURATION_S: '30' } }); err = await run(w);
   check('a scoreboard that answers 200 with no game list fails the run', err !== null, '1 run');
-  w = world({ board: () => ({ status: 200, games: Array.from({ length: 70 }, (_, i) => game(String(29900100 + i).padStart(10, '0'), 2)) }), env: { DURATION_S: '200' } }); err = await run(w);
-  check('the run stops at its R2 request budget', /R2 request budget of 700/.test(err ?? '') && count(w, /^R2 /) === 700, '70 made-up games in play');
+  // The pace keeps a real run under the budget, so the budget is reached here only by a slate no night has: 400 games, each read back once.
+  const slate = n => () => ({ status: 200, games: Array.from({ length: n }, (_, i) => game(String(29900100 + i).padStart(10, '0'), 2)) });
+  w = world({ board: slate(400), env: { DURATION_S: '930' } }); err = await run(w);
+  check('the run stops at its R2 request budget', /R2 request budget of 1000/.test(err ?? '') && count(w, /^R2 /) === 1000, '400 made-up games in play');
+  // The pace: a pass is PASS_S, or one second per game mirrored when that is longer.
+  w = world({ board: slate(12) }); err = await run(w);
+  check('twelve games in play make a pass 12 s, not 10', err === null && count(w, /^CDN scoreboard/) === 5 && w.lines.some(l => /longest pass 12 s/.test(l)), '60 s: 5 passes, not 6');
+  w = world({ board: slate(2) }); err = await run(w);
+  check('two games in play leave a pass at 10 s', err === null && count(w, /^CDN scoreboard/) === 6 && w.lines.some(l => /longest pass 10 s/.test(l)), '60 s: 6 passes');
+  const spent = [];
+  for (let n = 1; n <= 15; n++) { w = world({ board: slate(n), env: { DURATION_S: '905' } }); err = await run(w); spent.push(err === null ? count(w, /^R2 /) : Infinity); }
+  check('a whole run of any slate from 1 to 15 games ends inside the budget', spent.every(x => x <= 1000) && Math.max(...spent) > 900, `15 runs of 905 s; most requests in one: ${Math.max(...spent)}`);
   w = world({ board: inPlay, env: { CLOUDFLARE_API_TOKEN: '' } }); err = await run(w);
   check('a run with no credential fails before it reads anything', /CLOUDFLARE_API_TOKEN is not set/.test(err ?? '') && w.calls.length === 0, '1 run');
   w = world({ board: inPlay, env: { PASS_S: '1' } }); err = await run(w);
@@ -131,7 +141,7 @@ async function checks(modPath) {
   const { ratelimitLeft } = await import(pathToFileURL(modPath).href + '?r=' + Math.random());
   check('the Ratelimit header is read as the smallest remaining count and its seconds', JSON.stringify(ratelimitLeft('"default";r=50;t=30')) === '{"r":50,"t":30}' && JSON.stringify(ratelimitLeft('"burst";r=90;t=5, "default";r=40;t=120')) === '{"r":40,"t":120}' && ratelimitLeft(null) === null && ratelimitLeft('nonsense') === null, '4 header texts');
   w = world({ board: inPlay, r2: { left: () => 1000 } }); err = await run(w);
-  check('with plenty left the run writes every pass and reports the lowest count it saw', err === null && count(w, /^R2 PUT/) === 6 && w.lines.some(l => /Ratelimit header: read on 9 of 9 answers; lowest remaining 1000 .*held back 0 time/.test(l)), '6 passes');
+  check('with plenty left the run writes every pass and reports the lowest count it saw', err === null && count(w, /^R2 PUT/) === 6 && w.lines.some(l => /Ratelimit header: read on 9 of 9 answers; lowest remaining 1000 \(with 30 s to its reset\); the last header said .*r=1000;t=30.*policy header nothing; held back 0 time/.test(l)), '6 passes');
   // The third R2 answer (the second pass's write) says 120 are left for 30 s: passes 3, 4 and 5 make no R2 request, and pass 6 writes again.
   w = world({ board: inPlay, keys: [K(C)], r2: { left: n => (n === 3 ? 120 : 1000) } }); err = await run(w);
   const heldCalls = w.calls.join('\n');
@@ -175,7 +185,11 @@ const MUTANTS = [
   ['a held pass still writes', 'const mirror = held ? [] : plan.mirror, remove', 'const mirror = plan.mirror, remove'],
   ['a held pass still removes', 'remove = held ? [] : plan.remove;', 'remove = plan.remove;'],
   ['the largest remaining count is the one read', 'if (best === null || r < best.r) best = { r, t };', 'if (best === null || r > best.r) best = { r, t };'],
-  ['the lowest count seen is the last one', 'if (quota.lowest === null || left.r < quota.lowest) quota.lowest = left.r;', 'quota.lowest = left.r;'],
+  ['the lowest count seen is the last one', 'if (quota.lowest === null || left.r < quota.lowest) { quota.lowest = left.r; quota.lowestT = left.t; }', 'quota.lowest = left.r; quota.lowestT = left.t;'],
+  ['the pace ignores how many games are mirrored', 'const passMs = Math.max(PASS_S, mirroredThisPass * GAME_S) * 1000;', 'const passMs = PASS_S * 1000;'],
+  ['the pace takes the shorter of the two', 'const passMs = Math.max(PASS_S, mirroredThisPass * GAME_S) * 1000;', 'const passMs = Math.min(PASS_S, mirroredThisPass * GAME_S) * 1000;'],
+  ['the games mirrored in a pass are never counted', 'mirroredThisPass = mirror.length;', 'mirroredThisPass = 0;'],
+  ['the summary drops the header text', "quota.lastText = res.headers.get('Ratelimit'); quota.policyText", "quota.lastText = null; quota.policyText"],
   ['the request budget is not kept', 'if (++r2Requests > R2_BUDGET) throw', 'if (++r2Requests > R2_BUDGET * 100) throw'],
   ['a list in another shape is read as empty', "if (!res.ok || j.success !== true || !Array.isArray(j.result) || j.result.some(o => typeof o?.key !== 'string'))", 'if (!Array.isArray(j.result)) return []; if (false)'],
   ['a truncated list is accepted', 'if (j.result_info?.is_truncated) throw', 'if (false) throw'],

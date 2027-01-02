@@ -16,12 +16,20 @@
 // on any R2 answer that is not a success, and on a read-back that differs.
 //
 // Cloudflare's REST API allows 1,200 requests per five minutes for the whole account, and a 429 blocks every call for five minutes,
-// deploys included (developers.cloudflare.com/r2/platform/limits, read 2027-01-01). That allowance is SHARED with every other job that
-// uses the same token (a deploy; scripts/backfill-bsd-past-season.mjs, which was writing about 400 objects per five minutes while this
-// was built). So the run reads what Cloudflare says is left: every answer carries `Ratelimit: "default";r=<remaining>;t=<seconds to the
-// reset>` (developers.cloudflare.com/fundamentals/api/reference/limits). When fewer than R2_LEAVE requests are left, the mirror makes no
-// R2 request until that reset: the objects age, which `mirroredAt` shows, and the other jobs keep the allowance. A pass makes one R2
-// request per game in play; the first write of each key is read back, the later ones are checked by their answer only.
+// deploys included (developers.cloudflare.com/r2/platform/limits, read 2027-01-01). That allowance is shared with every other job on
+// the same token. What keeps this run inside it, none of which depends on what Cloudflare reports:
+//   - the pace: a pass makes one R2 request per game in play, and a pass is never shorter than one second per game mirrored, so a run
+//     writes at most about 300 objects per five minutes (a quarter of the allowance) however many games are in play. Up to ten games
+//     a pass is PASS_S (10 s); twelve games make it 12 s;
+//   - R2_BUDGET, a count of this run's own requests, which the pace cannot reach in one run;
+//   - a 429 ends the run at once.
+// The run also reads the `Ratelimit` header Cloudflare puts on each answer (`"default";r=<remaining>;t=<seconds to the reset>`,
+// developers.cloudflare.com/fundamentals/api/reference/limits) and makes no R2 request until the reset when it says fewer than
+// R2_LEAVE are left. WHAT THAT COUNT COVERS IS NOT KNOWN: on 2027-01-02 (run 53224308444) it was on 165 of 165 answers and never below
+// 1,194, over fifteen minutes in which this run made 165 requests and another job (scripts/backfill-bsd-past-season.mjs) was writing
+// objects through the same token. So it did not fall by one per request over five minutes, and this check is not what protects the
+// allowance. The summary prints the header's own text so the next reader can see what it says.
+// The first write of each key is read back; the later ones are checked by their answer only.
 //
 // Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PASS_S (default 10), DURATION_S (default 905), DRY_RUN=1 (read and list, write nothing).
 // Exit: 0 the run did what its summary says; 1 anything else, with the reason.
@@ -33,8 +41,9 @@ const NBA_H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) A
 const CDN = 'https://cdn.nba.com/static/json/liveData';
 const BUCKET = 'field-relay-data';
 const REFUSALS_STOP = 6;
-const R2_BUDGET = 700; // requests per run (about 15 minutes), well under the account's 1,200 per five minutes
-const R2_LEAVE = 300;  // when Cloudflare says fewer than this many requests are left in its window, this run makes none until the reset
+const R2_BUDGET = 1000; // this run's own requests (about 15 minutes): the pace below tops out near 925 (900 writes, a read-back per game, two lists)
+const GAME_S = 1;       // a pass lasts at least this many seconds per game mirrored: at most one R2 write a second, 300 per five minutes
+const R2_LEAVE = 300;   // when Cloudflare says fewer than this many requests are left in its window, this run makes none until the reset
 // The smallest `r` among the limits a Ratelimit header lists, with its `t`; null when the header is absent or unreadable.
 export function ratelimitLeft(header) {
   let best = null;
@@ -51,7 +60,7 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
   const objectsUrl = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${BUCKET}/objects`;
   const auth = () => ({ Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` });
   let r2Requests = 0, holdUntil = 0;
-  const quota = { seen: 0, lowest: null, holds: 0, passesHeld: 0 };
+  const quota = { seen: 0, lowest: null, lowestT: null, holds: 0, passesHeld: 0, lastText: null, policyText: null };
   async function r2(url, init = {}) {
     if (++r2Requests > R2_BUDGET) throw new Error(`R2 request budget of ${R2_BUDGET} for one run is spent`);
     const res = await fetch(url, { ...init, headers: { ...auth(), ...(init.headers || {}) }, signal: AbortSignal.timeout(15000) });
@@ -59,7 +68,8 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
     const left = ratelimitLeft(res.headers.get('Ratelimit'));
     if (left) {
       quota.seen++;
-      if (quota.lowest === null || left.r < quota.lowest) quota.lowest = left.r;
+      if (quota.lowest === null || left.r < quota.lowest) { quota.lowest = left.r; quota.lowestT = left.t; }
+      quota.lastText = res.headers.get('Ratelimit'); quota.policyText = res.headers.get('Ratelimit-Policy');
       if (left.r < R2_LEAVE && now() + left.t * 1000 > holdUntil) { holdUntil = now() + left.t * 1000; quota.holds++; log(`Cloudflare says ${left.r} requests are left for ${left.t} s: no R2 request until then`); }
     }
     return res;
@@ -92,9 +102,10 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
   log(canList ? `under ${CDN_SHOTS_PREFIX} at the start: ${present.size} object(s)` : 'no Cloudflare credentials: the prefix was not listed');
 
   const board = {}, pbp = {}, unreadable = { scoreboard: 0, playByPlay: 0 }, verified = new Set();
-  let passes = 0, writes = 0, removes = 0, boardMissesInARow = 0, playMissesInARow = 0, boardsRead = 0, passesWithGames = 0, lastShots = {}, stopped = 'the duration ended';
+  let passes = 0, writes = 0, removes = 0, boardMissesInARow = 0, playMissesInARow = 0, boardsRead = 0, passesWithGames = 0, lastShots = {}, stopped = 'the duration ended', longestPassMs = 0;
   for (;;) {
     const passStart = now();
+    let mirroredThisPass = 0;
     passes++;
     const sb = await cdn('scoreboard/todaysScoreboard_00.json');
     tally(board, sb.status);
@@ -110,6 +121,7 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
       const held = !DRY && now() < holdUntil;
       if (held) quota.passesHeld++;
       const mirror = held ? [] : plan.mirror, remove = held ? [] : plan.remove;
+      mirroredThisPass = mirror.length;
       let missedThisPass = 0;
       const reads = await Promise.all(mirror.map(g => cdn(`playbyplay/playbyplay_${g.gameId}.json`)));
       for (let i = 0; i < mirror.length; i++) {
@@ -145,17 +157,19 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
       }
       if (!cdnKeepWatching(games, end)) { stopped = 'no game is in play and none is due before the run would end'; break; }
     }
-    const wait = PASS_S * 1000 - (now() - passStart);
+    const passMs = Math.max(PASS_S, mirroredThisPass * GAME_S) * 1000;
+    if (passMs > longestPassMs) longestPassMs = passMs;
+    const wait = passMs - (now() - passStart);
     if (now() + Math.max(wait, 0) >= end) break;
     if (wait > 0) await sleep(wait);
   }
 
   const left = canList && !DRY ? await listKeys() : null;
-  log(`stopped because ${stopped}; ${passes} passes over ${Math.round((now() - start) / 1000)} s, ${passesWithGames} with a game in play`);
+  log(`stopped because ${stopped}; ${passes} passes over ${Math.round((now() - start) / 1000)} s, ${passesWithGames} with a game in play; longest pass ${longestPassMs / 1000} s (${PASS_S} s, or ${GAME_S} s per game mirrored when that is longer)`);
   log(`CDN scoreboard reads by status: ${JSON.stringify(board)}; 200 but unreadable: ${unreadable.scoreboard}`);
   log(`CDN play-by-play reads by status: ${JSON.stringify(pbp)}; 200 but unreadable: ${unreadable.playByPlay}`);
   log(`R2: ${writes} writes, ${verified.size} read back and equal (the first write of each of ${verified.size} keys; the other ${writes - verified.size} were checked by their answer only), ${removes} removed, ${r2Requests} requests of a budget of ${R2_BUDGET}`);
-  log(`Cloudflare's Ratelimit header: read on ${quota.seen} of ${r2Requests} answers; lowest remaining ${quota.lowest === null ? 'not seen' : quota.lowest} of the account's allowance; held back ${quota.holds} time(s), ${quota.passesHeld} pass(es) without an R2 request (the line is ${R2_LEAVE})`);
+  log(`Cloudflare's Ratelimit header: read on ${quota.seen} of ${r2Requests} answers; lowest remaining ${quota.lowest === null ? 'not seen' : `${quota.lowest} (with ${quota.lowestT} s to its reset)`}; the last header said ${quota.lastText === null ? 'nothing' : JSON.stringify(quota.lastText.slice(0, 120))}, its policy header ${quota.policyText === null ? 'nothing' : JSON.stringify(quota.policyText.slice(0, 120))}; held back ${quota.holds} time(s), ${quota.passesHeld} pass(es) without an R2 request (the line is ${R2_LEAVE})`);
   log(`field goal attempts at the last read, per game: ${JSON.stringify(Object.values(lastShots))}`);
   if (left) log(`under ${CDN_SHOTS_PREFIX} at the end: ${left.length} object(s) ${JSON.stringify(left.map(k => k.slice(CDN_SHOTS_PREFIX.length)))}`);
   if (!boardsRead) throw new Error(`the CDN scoreboard was not read once in ${passes} passes, so this run mirrored nothing and removed nothing`);
