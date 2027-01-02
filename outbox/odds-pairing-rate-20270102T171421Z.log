@@ -1,0 +1,53 @@
+=== odds backfill pairing rate  utc=2027-01-02T17:14:21.746Z ===
+window: progress rows dated >= 2026-12-19
+
+  progress rows in window        : 14
+  of those, rows that spent      : 14
+  spent AND paired at least one  : 14
+  spent AND paired ZERO          : 0
+  total credits in window        : 1480
+  total games paired in window   : 191
+
+  provider billed this month     : 697
+  our ledger says                : 465
+  today's daily counter          : 156 / 3800
+  readings on file               : 111
+  daily ceiling verdict          : within_ceiling  (156/3800, 4%)
+
+  since the last reading (22.6h):
+      provider billed   : 344
+      our ledger charged: 204
+      escaped the ledger: 140
+      known CI spend    : 140   (1 CI row(s) in window: backfill runs and targeted-fill pairs)
+      UNEXPLAINED       : 0   (tolerance 50)
+      guard fell open   : no-escape — 18 credit(s) — but nothing escaped the ledger for them to explain
+                          = 2027-01-01 close 12 - 12 at the last reading + 18 today
+      what threw        :     3 x  charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.
+      positive — the vendor billed for calls our counters did not see
+      games paired since: -14
+
+  ── D1 overload, closed day 2027-01-01 (budget 13) ──
+  degraded_open        : within
+  D1 overloads         : 2   (daily + month paths; one per call from 2026-10-18)
+  path events          : 4   (the budget's unit: a one-batch overload blinds the day AND the month, so counts 2)
+  all degrade events   : 2
+  month-batch reason   : 0   (the batch-shape fix of 2026-10-11 should hold this at 0)
+  by hour (UTC)        : reported — covers 2 of 2 events
+      17:00Z     2 event(s)     2 D1 overload(s)
+
+  wrote outbox/odds-provider-usage-series.json (112 reading(s) kept)
+
+  refusals, closed day 2027-01-01  : none
+
+PASS: every date that spent credits paired at least one game, our ledger
+captured everything the vendor billed, the daily counter is under its cap, and
+yesterday's D1 overloads were read, attributed, and at or under 13.
+
+COVERAGE: 14 progress rows since 2026-12-19, 112 provider reading(s).
+odds_backfill_progress is keyed by DATE, so a date mixing a paired sport with an
+unpaired one reads as paired — this catches total failure per date, not per sport.
+KNOWN CI SPEND IS A LOWER BOUND: it sums odds-backfill (odds_backfill_progress) and
+targeted-odds-fill (odds_fill_spend), so probes and any runner script that
+records nothing are NOT subtracted and UNEXPLAINED is an upper bound on
+real leakage. Joined on completed_at (the run clock), never on date (the day
+being backfilled) — a run today writes yesterday's row.
