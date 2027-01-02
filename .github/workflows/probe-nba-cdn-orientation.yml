@@ -1,0 +1,44 @@
+name: Probe NBA CDN shot orientation (read-only)
+
+# Dispatch-only, NO schedule. How the two positions cdn.nba.com gives for a field goal attempt relate: the legacy position the
+# relay serves (relative to the basket attacked) and the feed's full-court position. Reads finished games; stores no payload;
+# commits counts and medians. Asked for by the owner's sideline convention of 2027-01-02
+# (outbox/cc-session-2027-01-01-nba-cdn-mirror.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Comma list of 10-digit game ids (empty: the finished games on the scoreboard)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe-nba-cdn-orientation
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Self-test the fits and the home-team read
+        run: node scripts/probe-nba-cdn-orientation.mjs --self-test
+      - name: Read the finished games
+        env:
+          GAMES: ${{ inputs.games }}
+        run: node scripts/probe-nba-cdn-orientation.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: probe-nba-cdn-orientation
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/probe-nba-cdn-orientation-*.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: NBA CDN shot orientation, legacy against full court"
