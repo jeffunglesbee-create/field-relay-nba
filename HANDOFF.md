@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (open decision B5) — one hockey game, one recap: a second writer puts the stored text on its card and writes nothing; no row is deleted. Built and checked here; not deployed when written
+
+**HEAD:** `f344eeb94` → `124f9e535` (the rule, its check and its breaks) → `b7558c6f4` (the contract) → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-hockey-one-recap.md
+
+- **State when written (13:11 UTC, 2027-01-02):** built, checked here and committed. Not pushed and not deployed when written. The done condition needs a finished hockey slate after the deploy; tonight's is final about 06:00 UTC on 2027-01-03.
+- **What was found:** three writers file one NHL game's final recap under three row ids and none reads another's row: the NHL finals path of `GET /v2/games` (`game_recap_nhl_nhl:<NHL number>`), `POST /journalism/game-complete` (`game_recap_nhl_<NHL number>`) and the cron's per-game loop (`game_recap_nhl_<ESPN event id>`). Over the 13 days with games from 2026-12-18 to 2027-01-01: 96 finished games, 164 recap rows, two or three recaps for 50 games, 68 writes beyond the first.
+- **The rule:** a writer with no recap row of its own for a finished hockey game, when a recap is stored under another of the game's ids, writes nothing and gets the oldest such text on its stored value, marked `restored` (`src/stored-recap.js` `restoreTwinRecap`). Asked at the finals path's and the loop's enqueue sites and twice in the queue consumer (before the writer is called, and again before the text is stored). `POST /journalism/game-complete` still queues every time. The upsert statement is unchanged and no row is deleted or changed. The loop finds the NHL number from ESPN's event and the NHL's score board by clubs and date (`src/nhl-final-recap.js` `nhlNumbersByEspnEvent`). Contract: CONTRACTS.md, "One hockey game, one recap"; the client's copy is jubilant-bassoon `c08897569`.
+- **Checked here:** `scripts/check-stored-recap.mjs` 200 of 200 (20 of its then 152 rows red on the old source); `scripts/mutate-stored-recap.mjs` 98 of 98; `scripts/check-nhl-final-recap.mjs` 23 of 23 breaks; `scripts/check-brief-write-gate.mjs` 24 of 24 and 35 of 35 (its break of the own-row read now names that read); the pairing against the archive's on 96 of 96 real games, finished and set back to in play; every check step of `deploy.yml` before the deploy step and of `guards.yml`, 254 of 255 distinct command texts (the one red needs the relay secret). Nothing ran against the live deploy.
+- **STAGED:** the rule in production. Blocked by the deploy of `124f9e535` and a finished hockey slate after it. Pass when, for that slate, every finished NHL game has exactly one recap row created after the deploy time. The read and its three inputs are the session doc's last section.
+- **Not covered, with sizes:** when the loop stores first (22 of the 96 games) the other two writers skip and the game keeps the loop's shorter text (median 50 words against 81, no three stars); a completion job after the loop's recap and before any recap under the NHL number is still written (0 of 96); a finals-path game with no verified ESPN twin cannot see the loop's row (0 of 96); the capture inside `POST /archive/game` in the moment between the consumer's two writes (not measured); rows written before the deploy stay (50 of the 96 games keep two or three).
+
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "All approved") — the prepared stored-text corrections are applied and read back: six World Cup recaps, one row day, 319 night write-ups
 
 **HEAD:** `aad143e66` → the commit carrying this entry · **Branch:** main
