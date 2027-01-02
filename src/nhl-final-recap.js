@@ -29,6 +29,19 @@ const dayAfter = date => new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).
 // An NHL game number as a recap is filed under it: `nhl:2026020604` (the slate's writer) or `2026020604` (GameDO's completion write).
 const FILED_UNDER_NHL = /^(?:nhl:)?20\d{8}$/;
 
+/** An NHL game number as the NHL writes it (`2026020604`), with no prefix. */
+export const isNhlNumber = v => /^20\d{8}$/.test(String(v ?? ''));
+
+/**
+ * The row ids one NHL game's final recap can be stored under, in this order: the slate's writer files it under `nhl:<NHL number>`, GameDO's completion write under the bare NHL number,
+ * and the cron's per-game loop under ESPN's event id. A number that is not known leaves its ids out. This is the one place that spells the three forms for the writers
+ * (src/stored-recap.js restoreTwinRecap: one game, one recap).
+ */
+export const nhlRecapRowIds = ({ nhlNumber, espnEventId }) => [
+  ...(nhlNumber ? [`game_recap_nhl_nhl:${nhlNumber}`, `game_recap_nhl_${nhlNumber}`] : []),
+  ...(espnEventId ? [`game_recap_nhl_${espnEventId}`] : []),
+];
+
 /** NHL game number (a string) -> the card it is, from the NHL's score board for `date`. A game that is not final, does not fit exactly one card, or has another score is not in the map. */
 export function cardsByNhlNumber(board, date, rows) {
   const cards = new Map();
@@ -43,6 +56,39 @@ export function cardsByNhlNumber(board, date, rows) {
     cards.set(String(g.id), card);
   }
   return cards;
+}
+
+/**
+ * ESPN event id (a string) -> NHL game number (a string), for finished ESPN events of `date`, from the two score boards alone: ESPN's events as the cron's per-game loop holds them, and
+ * the NHL's board for that date. This says which game an event is, and no more: the same two clubs at home and away on the same date (resolveNhlTwins, with one row made from each
+ * finished ESPN event where that function is given archive rows). The NHL's state and score are not asked: the board is served from a copy up to five minutes old, and a copy that still
+ * shows the game in play names the same game. Whether a recap exists is the store's to say (src/stored-recap.js restoreTwinRecap). Measured 2027-01-02 on the 96 games of 13 days:
+ * the same NHL number as the archive rows give, 96 of 96, and again with every game on the NHL's boards set back to in play at 0-0. An event that is not finished, names no side or
+ * club, fits no NHL game of the date, or shares its NHL game with another event is not in the map; nor is either of two NHL games that fit one event. Throws when the board has no
+ * list of games.
+ */
+export function nhlNumbersByEspnEvent(board, date, espnEvents) {
+  if (!Array.isArray(board?.games)) throw new Error('the score board holds no games list');
+  const rows = [];
+  for (const ev of Array.isArray(espnEvents) ? espnEvents : []) {
+    const comp = ev?.competitions?.[0];
+    if (!ev?.id || !comp?.status?.type?.completed) continue;
+    const sides = comp.competitors || [];
+    const home = sides.find(t => t.homeAway === 'home'), away = sides.find(t => t.homeAway === 'away');
+    // The club's short name is the one the NHL's board uses ("Bruins"). A side with no name fits no club (resolveNhlTwins).
+    rows.push({ sport: 'NHL', date, espn_event_id: String(ev.id), start_time: null, home: home?.team?.shortDisplayName || '', away: away?.team?.shortDisplayName || '' });
+  }
+  const numbers = new Map(), twice = new Set();
+  for (const g of board.games) {
+    if (g.gameDate !== date) continue;
+    // No start is given on either side: the day and the two clubs say which game it is.
+    const twin = resolveNhlTwins({ nhleGameId: g.id, home: { name: g.homeTeam?.name?.default }, away: { name: g.awayTeam?.name?.default } }, date, rows).espn;
+    if (twin.status !== 'resolved') continue;
+    if (numbers.has(twin.eventId)) twice.add(twin.eventId);
+    numbers.set(twin.eventId, String(g.id));
+  }
+  for (const id of twice) numbers.delete(id);   // two NHL games fit one ESPN event: neither number is known for it
+  return numbers;
 }
 
 /**

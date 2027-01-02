@@ -63,7 +63,7 @@ function d1(schema = SCHEMA) {
   const val = v => (v === undefined ? null : typeof v === 'boolean' ? Number(v) : v);
   const h = { db, broken: false };
   const stmt = (sql, args) => {
-    const go = fn => { if (h.broken && /FROM briefs WHERE id = \?/.test(sql)) throw new Error('stub: D1 read failed'); return fn(db.prepare(sql)); };
+    const go = fn => { if (h.broken && /FROM briefs WHERE (?:id = \?|brief_type = 'game_recap' AND COALESCE)/.test(sql)) throw new Error('stub: D1 read failed'); return fn(db.prepare(sql)); };
     const runNow = () => go(s => { const r = s.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; });
     return {
       bind: (...a) => stmt(sql, a.map(val)),
@@ -108,17 +108,22 @@ const espnEvent = (id, home, away, hs, as, state) => ({
       { homeAway: 'away', score: String(as), team: { id: `a${id}`, displayName: away, shortDisplayName: away } },
     ] }],
 });
+const WRITER_TEXT = 'The home side took the points on Saturday, scoring twice and holding the visitors to a single goal across ninety minutes of play.';
 const LANDING = { summary: { threeStars: [{ name: { default: 'A. Skater' }, teamAbbrev: 'BOS', goals: 2, assists: 1 }] } };
-const board = { espn: [], nhl: [], landing: null, wc: [] };
+const board = { espn: [], nhl: [], landing: null, wc: [], espnNhl: [], score: null, scoreReads: 0, text: null, proxyCalls: 0, onProxy: null };
 function stubFetch() {
   globalThis.fetch = async input => {
     const url = String(input?.url ?? input);
     if (url.includes('/sports/soccer/eng.1/scoreboard')) return Response.json({ events: board.espn });
     if (url.includes('/soccer/fifa.world/scoreboard?dates=')) return Response.json({ events: board.wc });
     if (url.includes('api-web.nhle.com/v1/scoreboard/now')) return Response.json({ gamesByDate: [{ date: DAY, games: board.nhl }] });
+    if (url.includes('/sports/hockey/nhl/scoreboard')) return Response.json({ events: board.espnNhl });
+    if (/api-web\.nhle\.com\/v1\/score\/\d{4}-\d{2}-\d{2}$/.test(url)) { board.scoreReads++; return board.score === 'down' ? new Response('', { status: 503 }) : Response.json(board.score ?? { games: [] }); }
     if (url.includes('api-web.nhle.com/v1/gamecenter/') && url.includes('/landing')) return board.landing === 'down' ? new Response('', { status: 503 }) : Response.json(board.landing ?? LANDING);
     if (url.includes('field-claude-proxy')) {
-      return Response.json({ content: [{ type: 'text', text: 'The home side took the points on Saturday, scoring twice and holding the visitors to a single goal across ninety minutes of play.' }] });
+      board.proxyCalls++;
+      if (board.onProxy) board.onProxy();
+      return Response.json({ content: [{ type: 'text', text: board.text ?? WRITER_TEXT }] });
     }
     return new Response('{}', { status: 404 });
   };
@@ -518,6 +523,221 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   }
 }
 
+// ── 2f. one hockey game, one recap ──────────────────────────────────────────
+// An NHL game's final recap is filed under one of three row ids: `nhl:<NHL number>` by the slate's writer (GET /v2/games), the
+// bare NHL number by GameDO's completion write (POST /journalism/game-complete) and ESPN's event id by the cron's per-game loop.
+// Measured 2027-01-02 on the 96 games of 13 days: 50 had two or three recaps. The rule (open decision B5; owner, 2027-01-01:
+// "B1-B5, picks approved"): the writer that comes second does not write, the stored recap goes on its card, and no row is deleted.
+{
+  const N = '2026020999', E = '401999001';
+  const A = `game_recap_nhl_nhl:${N}`, B = `game_recap_nhl_${N}`, C = `game_recap_nhl_${E}`;
+  const T_A = WRITER_TEXT, T_B = WRITER_TEXT.replace('Saturday', 'Saturday night'), T_C = WRITER_TEXT.replace('holding', 'keeping');
+  const side = (abbrev, name, score) => ({ abbrev, name: { default: name }, score });
+  const slate = (hs = 4, as = 2) => [{ id: Number(N), gameState: 'FINAL', startTimeUTC: `${DAY}T17:00:00Z`, homeTeam: side('BOS', 'Boston Bruins', hs), awayTeam: side('NYR', 'New York Rangers', as) }];
+  // The NHL's score board of a date, as api-web serves it (read 2027-01-02): the club's short name, the state and the score.
+  const scoreBoard = (hs = 4, as = 2, state = 'OFF') => ({ games: [{ id: Number(N), gameDate: DAY, gameState: state,
+    homeTeam: { id: 6, name: { default: 'Bruins' }, abbrev: 'BOS', score: hs }, awayTeam: { id: 3, name: { default: 'Rangers' }, abbrev: 'NYR', score: as } }] });
+  const espnFinal = (hs = 4, as = 2) => [espnEvent(E, 'Bruins', 'Rangers', hs, as, 'post')];
+  const kvMeta = (w, id) => w.env.FIELD_JOURNALISM.meta.get(`brief:game:${id}`)?.restored ?? null;
+  const make = () => {
+    const w = world();
+    Object.assign(board, { espn: [], nhl: slate(), espnNhl: espnFinal(), score: scoreBoard(), landing: null, scoreReads: 0, text: null, proxyCalls: 0, onProxy: null });
+    // The archive's row for ESPN's event (the 10:00 cron writes it): the slate reads ESPN's id for its game from it.
+    w.env.ARCHIVE_DB.db.prepare("INSERT INTO regular_season_games (id, sport, date, home, away, espn_event_id, start_time) VALUES (?, 'NHL', ?, 'Bruins', 'Rangers', ?, ?)").run(`NHL_${DAY}_e${E}`, DAY, E, `${DAY}T17:00Z`);
+    return w;
+  };
+  const call = (w, method, pathAndQuery, body) => inWorld(async () => {
+    const waits = [];
+    const r = await worker.fetch(new Request(`https://relay.test${pathAndQuery}`, { method, headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': 'stub' }, ...(body ? { body: JSON.stringify(body) } : {}) }),
+      w.env, { waitUntil: p => waits.push(p), passThroughOnException() {} });
+    const text = await r.text();
+    while (waits.length) await Promise.allSettled(waits.splice(0));
+    let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ }
+    return { status: r.status, json, jobs: w.take() };
+  });
+  const complete = w => call(w, 'POST', '/journalism/game-complete', { sport: 'nhl', gameId: N, home: 'Boston Bruins', away: 'New York Rangers', homeScore: 4, awayScore: 2, date: DAY });
+  const forLoop = jobs => jobs.filter(j => String(j.eventId) === E);
+  const store = (w, id, gameId, text, hash = 'h-old') => w.env.ARCHIVE_DB.db.prepare(
+    "INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, context_hash, source) VALUES (?, ?, 'game_recap', 'NHL', ?, ?, ?, 'cron')").run(id, DAY, gameId, text, hash);
+
+  // The slate's writer is first. The cron's loop, GameDO's completion write, the repair route and an archive write come after it.
+  {
+    const w = make();
+    board.text = T_A; await w.consume(await w.nhlPull());
+    const a = w.row(A);
+    eq('hockey, slate first: its recap is stored under the slate\'s id', a?.brief_text, T_A);
+    board.text = T_C; board.proxyCalls = 0;
+    eq('hockey, slate first: the cron loop does not ask for the same game', forLoop(await w.cycle()).length, 0);
+    eq('hockey, slate first: no row is written under ESPN\'s id', w.row(C), null);
+    eq('hockey, slate first: the loop\'s card carries the stored recap as a finished copy that lives an hour', [w.copy(E)?.brief, w.copy(E)?.isFinal, kvMeta(w, E), w.env.FIELD_JOURNALISM.ttl.get(`brief:game:${E}`)], [T_A, true, true, 3600]);
+    eq('hockey, slate first: the copy\'s time is when the text was written', w.copy(E)?.generatedAt, RealDate.parse(`${String(a?.updated_at || a?.created_at).replace(' ', 'T')}Z`));
+    eq('hockey, slate first: the NHL\'s score board was read once', board.scoreReads, 1);
+    eq('hockey, slate first: while the copy is on the card the next tick asks for nothing and reads nothing more', [forLoop(await w.cycle()).length, board.scoreReads], [0, 1]);
+    const served = await w.read(E);
+    eq('hockey, slate first: the card route serves the stored recap under ESPN\'s id', served.body.brief, T_A);
+
+    const repair = await call(w, 'GET', `/integrity/game-briefs?date=${DAY}&repair=true`);
+    eq('hockey, slate first: the repair route makes no row from the copy', [repair.status, repair.json?.repairedCount, w.row(C)], [200, 0, null]);
+    const espnWrite = await call(w, 'POST', '/archive/game', { sport: 'NHL', league: 'NHL', date: DAY, home: 'Bruins', away: 'Rangers', home_score: 4, away_score: 2, source_id: E });
+    eq('hockey, slate first: an archive write under ESPN\'s id files no copy of the card', [espnWrite.status, w.row(C)], [200, null]);
+    const doWrite = await call(w, 'POST', '/archive/game', { sport: 'nhl', league: 'NHL', date: DAY, home: 'Boston Bruins', away: 'New York Rangers', home_score: 4, away_score: 2, source_id: N });
+    eq('hockey, slate first: GameDO\'s archive write files no second recap under the bare number', [doWrite.status, w.row(B)], [200, null]);
+
+    board.text = T_B; board.proxyCalls = 0;
+    const done = await complete(w);
+    eq('hockey, slate first: the completion trigger queues its job, naming the slate\'s row', [done.status, done.jobs.map(j => j.twinRecapIds)], [202, [[A]]]);
+    await w.consume(done.jobs);
+    eq('hockey, slate first: that job calls no writer, stores no row and leaves the stored recap on the card', [board.proxyCalls, w.row(B), w.copy(N)?.brief], [0, null, T_A]);
+    eq('hockey, slate first: the stored row was not touched by any of it', w.row(A), a);
+    eq('hockey, slate first: one recap row for the game', w.env.ARCHIVE_DB.db.prepare("SELECT COUNT(*) AS n FROM briefs WHERE brief_type = 'game_recap'").get().n, 1);
+  }
+
+  // The cron's loop is first.
+  {
+    const w = make();
+    board.text = T_C;
+    const first = forLoop(await w.cycle());
+    eq('hockey, cron loop first: it asks, and its job names the game\'s two other row ids', first.map(j => j.twinRecapIds), [[A, B]]);
+    await w.consume(first);
+    const c = w.row(C);
+    eq('hockey, cron loop first: its recap is stored under ESPN\'s id', c?.brief_text, T_C);
+    board.text = T_A; board.proxyCalls = 0;
+    eq('hockey, cron loop first: the slate does not ask for the same game', ids(await w.nhlPull()), []);
+    eq('hockey, cron loop first: no row under the slate\'s id, and the slate\'s card carries the stored recap as a finished copy', [w.row(A), w.copy(N)?.brief, w.copy(N)?.isFinal, kvMeta(w, N)], [null, T_C, true, true]);
+    w.expire();
+    eq('hockey, cron loop first: with both copies gone neither writer asks', [ids(await w.nhlPull()), forLoop(await w.cycle()).length], [[], 0]);
+    eq('hockey, cron loop first: the stored row is untouched and is the only recap', [w.row(C), w.row(A), w.row(B)], [c, null, null]);
+  }
+
+  // Both jobs are queued before either is stored: the one read second stores nothing.
+  {
+    const w = make();
+    const fromSlate = await w.nhlPull(), fromLoop = forLoop(await w.cycle());
+    eq('hockey, both queued: each job names the game\'s other row ids', [fromSlate.map(j => j.twinRecapIds), fromLoop.map(j => j.twinRecapIds)], [[[B, C]], [[A, B]]]);
+    board.text = T_C; await w.consume(fromLoop);
+    board.text = T_A; board.proxyCalls = 0; await w.consume(fromSlate);
+    eq('hockey, both queued: the job read second calls no writer and stores no row', [board.proxyCalls, w.row(A), w.row(C)?.brief_text], [0, null, T_C]);
+    eq('hockey, both queued: its card carries the stored recap', [w.copy(N)?.brief, kvMeta(w, N)], [T_C, true]);
+  }
+
+  {
+    const w = make();
+    const fromSlate = await w.nhlPull(), fromLoop = forLoop(await w.cycle());
+    board.text = T_A; await w.consume(fromSlate);
+    board.text = T_C; board.proxyCalls = 0; await w.consume(fromLoop);
+    eq('hockey, both queued, the slate\'s job read first: the loop\'s job calls no writer and stores no row', [board.proxyCalls, w.row(C), w.copy(E)?.brief], [0, null, T_A]);
+    board.scoreReads = 0;
+    eq('hockey, both queued, the slate\'s job read first: the copy carries the job\'s hash, so the next tick asks nothing and reads nothing', [forLoop(await w.cycle()).length, board.scoreReads], [0, 0]);
+  }
+
+  // A recap of the same game is stored while this job's text is being written (two consumers at once).
+  {
+    const w = make();
+    const fromSlate = await w.nhlPull();
+    board.text = T_A;
+    board.onProxy = () => { board.onProxy = null; store(w, C, E, T_C); };
+    await w.consume(fromSlate);
+    eq('hockey, stored meanwhile: the text written second is not stored, and the card carries the stored recap', [w.row(A), w.row(C)?.brief_text, w.copy(N)?.brief], [null, T_C, T_C]);
+  }
+
+  // GameDO's completion write is first.
+  {
+    const w = make();
+    board.text = T_B; await w.consume((await complete(w)).jobs);
+    const b = w.row(B);
+    eq('hockey, completion first: its recap is stored under the bare number', b?.brief_text, T_B);
+    w.expire(); board.text = T_A; board.proxyCalls = 0;
+    eq('hockey, completion first: the slate does not ask, and its card carries the stored recap', [ids(await w.nhlPull()), w.row(A), w.copy(N)?.brief], [[], null, T_B]);
+    eq('hockey, completion first: the cron loop does not ask, and its card carries the stored recap', [forLoop(await w.cycle()).length, w.row(C), w.copy(E)?.brief], [0, null, T_B]);
+    eq('hockey, completion first: the stored row is untouched', w.row(B), b);
+  }
+
+  // A writer whose own recap is stored is not a second writer: its own rule decides, as before, and rows written before this rule stay.
+  {
+    const w = make();
+    board.landing = { summary: { threeStars: [] } };
+    board.text = T_A; await w.consume(await w.nhlPull());
+    store(w, C, E, T_C);
+    w.expire(); board.landing = null;
+    eq('hockey, own recap: the slate still asks again when the three stars are posted', ids(await w.nhlPull()), [`nhl:${N}`]);
+    const again = forLoop(await w.cycle());
+    eq('hockey, own recap: the cron loop still asks again when its stored input differs', again.length, 1);
+    eq('hockey, own recap: both rows are still there', [w.row(A)?.brief_text, w.row(C)?.brief_text], [T_A, T_C]);
+    board.text = T_B; await w.consume(again);
+    eq('hockey, own recap: and the consumer stores that rewrite over the loop\'s own row, the other row untouched', [w.row(C)?.brief_text, w.row(A)?.brief_text], [T_B, T_A]);
+  }
+
+  // When the loop cannot say which NHL game ESPN's event is, it asks as before and names no other row.
+  {
+    const w = make();
+    board.text = T_A; await w.consume(await w.nhlPull());
+    const asks = async () => { w.expire(); const jobs = forLoop(await w.cycle()); return [jobs.length, jobs[0]?.twinRecapIds ?? null]; };
+    board.score = 'down';
+    eq('hockey, no pairing: the NHL\'s board cannot be read', await asks(), [1, null]);
+    board.score = { games: [] };
+    eq('hockey, no pairing: the NHL\'s board lists no such game', await asks(), [1, null]);
+    board.score = { games: scoreBoard().games.map(g => ({ ...g, gameDate: '2026-11-06' })) };
+    eq('hockey, no pairing: the NHL\'s game is another day\'s', await asks(), [1, null]);
+    // A copy of the NHL's board from before the final still names the game: the stored recap is found.
+    board.score = scoreBoard(3, 2, 'LIVE');
+    eq('hockey, an old copy of the NHL\'s board (in play, another score): the loop still does not ask', await asks(), [0, null]);
+    eq('hockey, an old copy of the NHL\'s board: and the loop\'s card carries the stored recap', w.copy(E)?.brief, T_A);
+    board.score = { games: [...scoreBoard().games, { ...scoreBoard().games[0], id: 2026020998 }] };
+    eq('hockey, no pairing: two NHL games fit ESPN\'s event', await asks(), [1, null]);
+    board.score = {};
+    eq('hockey, no pairing: the NHL\'s board has no list of games', await asks(), [1, null]);
+    board.score = scoreBoard(); board.espnNhl = [espnEvent(E, 'Rangers', 'Bruins', 2, 4, 'post')];
+    eq('hockey, no pairing: home and away are the other way round', await asks(), [1, null]);
+  }
+
+  // Two finished hockey games in one tick: the NHL's board is read once for both.
+  {
+    const w = make();
+    const N2 = '2026020997', E2 = '401999002';
+    board.nhl = [...slate(), { id: Number(N2), gameState: 'FINAL', startTimeUTC: `${DAY}T18:00:00Z`, homeTeam: side('TOR', 'Toronto Maple Leafs', 3), awayTeam: side('MTL', 'Montreal Canadiens', 1) }];
+    w.env.ARCHIVE_DB.db.prepare("INSERT INTO regular_season_games (id, sport, date, home, away, espn_event_id, start_time) VALUES (?, 'NHL', ?, 'Maple Leafs', 'Canadiens', ?, ?)").run(`NHL_${DAY}_e${E2}`, DAY, E2, `${DAY}T18:00Z`);
+    board.score = { games: [...scoreBoard().games, { id: Number(N2), gameDate: DAY, gameState: 'OFF', homeTeam: { name: { default: 'Maple Leafs' }, score: 3 }, awayTeam: { name: { default: 'Canadiens' }, score: 1 } }] };
+    board.espnNhl = [...espnFinal(), espnEvent(E2, 'Maple Leafs', 'Canadiens', 3, 1, 'post')];
+    await w.consume(await w.nhlPull());
+    board.scoreReads = 0;
+    const both = async () => (await w.cycle()).filter(j => [E, E2].includes(String(j.eventId))).length;
+    eq('hockey, two finished games: neither is asked for, each card carries its stored recap, and the NHL\'s board is read once', [await both(), w.copy(E)?.brief != null, w.copy(E2)?.brief != null, board.scoreReads], [0, true, true, 1]);
+    w.expire(); board.score = 'down'; board.scoreReads = 0;
+    eq('hockey, two finished games, the NHL\'s board down: both are asked for as before, after one read', [await both(), board.scoreReads], [2, 1]);
+  }
+
+  // A hockey game in play is not this rule's business.
+  {
+    const w = make();
+    board.nhl = []; board.espnNhl = [espnEvent(E, 'Bruins', 'Rangers', 2, 1, 'in')];
+    const jobs = forLoop(await w.cycle());
+    eq('hockey, a game in play: it is asked for as before, names no other row, and the NHL\'s board is not read', [jobs.length, jobs[0]?.twinRecapIds ?? null, board.scoreReads], [1, null, 0]);
+    store(w, A, `nhl:${N}`, T_A);
+    board.text = 'The home side lead by a goal in the second period after scoring twice.';
+    await w.consume([{ ...jobs[0], twinRecapIds: [A] }]);
+    eq('hockey, a game in play: its job is written whatever it names', w.copy(E)?.brief, board.text);
+  }
+
+  // The completion trigger names another row only for an NHL game under the NHL's number.
+  {
+    const w = make();
+    const post = body => call(w, 'POST', '/journalism/game-complete', body);
+    const other = await post({ sport: 'nba', gameId: N, home: 'Knicks', away: 'Spurs', homeScore: 101, awayScore: 99, date: DAY });
+    const espnId = await post({ sport: 'nhl', gameId: E, home: 'Bruins', away: 'Rangers', homeScore: 4, awayScore: 2, date: DAY });
+    eq('hockey rule, completion trigger: another sport, or an id that is not an NHL number, names no other row', [other.jobs.map(j => j.twinRecapIds ?? null), espnId.jobs.map(j => j.twinRecapIds ?? null)], [[null], [null]]);
+  }
+
+  // Other sports: no job names another row, and the NHL's board is not read.
+  {
+    const w = make();
+    board.espnNhl = []; board.nhl = [];
+    board.espn = [espnEvent('900001', 'Arsenal', 'Leeds', 2, 1, 'post')];
+    const jobs = await w.cycle();
+    eq('hockey rule, another sport: the job names no other row and the NHL\'s board is not read', [jobs.map(j => j.twinRecapIds ?? null), board.scoreReads], [[null], 0]);
+  }
+  Object.assign(board, { espn: [], nhl: [], espnNhl: [], score: null, landing: null, text: null, onProxy: null });
+}
+
 // ── the cron, when the card cannot be written ──
 {
   const w = world();
@@ -565,5 +785,83 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   console.error = quiet;
 }
 
-console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop, the NHL finals path, the World Cup result path and the KV to D1 sweep over a restored card, through the real worker with stubbed feeds; not the live deploy.`);
+// ── 3b. one game, one recap: the module's refusals, and the two hockey helpers ──
+{
+  const mod = await import(pathToFileURL(path.join(SRC, 'stored-recap.js')).href).catch(e => ({ missing: e.code || e.message }));
+  const none = name => async () => `no ${name} (${mod.missing || 'not exported'})`;
+  const restoreTwinRecap = mod.restoreTwinRecap || none('restoreTwinRecap');
+  const storedRecapExists = mod.storedRecapExists || none('storedRecapExists');
+  const db = d1();
+  const put = (id, type, text, hash, created, updated, source = 'cron') => db.db.prepare(
+    "INSERT INTO briefs (id, brief_type, brief_text, context_hash, created_at, updated_at, source, date) VALUES (?, ?, ?, ?, ?, ?, ?, '2026-11-07')").run(id, type, text, hash, created, updated, source);
+  put('own', 'game_recap', 'Own text.', 'h-own', '2026-11-07 19:00:00', null);
+  put('t-late', 'game_recap', 'Late twin.', 'h-late', '2026-11-07 19:30:00', null);
+  put('t-early', 'game_recap', 'Early twin.', 'h-early', '2026-11-07 19:10:00', '2026-11-07 19:20:00');
+  put('t-live', 'game_live', 'In play text.', 'h', '2026-11-07 19:00:00', null);
+  put('t-client', 'game_recap', 'The app wrote this.', 'h', '2026-11-07 19:00:00', null, 'client');
+  put('t-empty', 'game_recap', '', 'h', '2026-11-07 19:00:00', null);
+  put('t-same-a', 'game_recap', 'Same second, a.', 'h', '2026-11-07 19:40:00', null);
+  put('t-same-z', 'game_recap', 'Same second, z.', 'h', '2026-11-07 19:40:00', null);
+  const kv = kvStore();
+  const env = { ARCHIVE_DB: db, FIELD_JOURNALISM: kv };
+  const ask = (over, e = env) => restoreTwinRecap(e, { ownId: 'none', twinIds: ['t-late', 't-early'], kvKey: 'k', sport: 'NHL', home: 'H', away: 'A', ...over });
+  const quiet = console.error; console.error = () => {};
+  eq('twin: this writer\'s own recap is stored', await ask({ ownId: 'own' }), false);
+  eq('twin: no other id holds a recap', await ask({ twinIds: ['t-none'] }), false);
+  eq('twin: a row that is not a recap is not one', await ask({ twinIds: ['t-live'] }), false);
+  eq('twin: the app\'s own row is not one', await ask({ twinIds: ['t-client'] }), false);
+  eq('twin: an empty text is not one', await ask({ twinIds: ['t-empty'] }), false);
+  eq('twin: no ids to ask about, or only its own', [await ask({ twinIds: [] }), await ask({ twinIds: undefined }), await ask({ twinIds: ['none'] })], [false, false, false]);
+  eq('twin: a writer that does not name its own row', await ask({ ownId: undefined }), false);
+  eq('twin: no archive binding, no card store', [await ask({}, { FIELD_JOURNALISM: kv }), await ask({}, { ARCHIVE_DB: db })], [false, false]);
+  db.broken = true;
+  eq('twin: rows that cannot be read', await ask({}), false);
+  eq('exists: rows that cannot be read', await storedRecapExists(env, ['t-late']), false);
+  db.broken = false;
+  eq('twin: none of those refusals wrote a copy', kv.m.size, 0);
+  eq('twin: the stored recap is kept when the card cannot be written', await ask({}, { ARCHIVE_DB: db, FIELD_JOURNALISM: { put: async () => { throw new Error('kv down'); } } }), true);
+  eq('twin: a recap under another id is copied', await ask({}), true);
+  const card = JSON.parse(kv.m.get('k') || '{}');
+  eq('twin: the oldest one, whatever order the ids come in', card.brief, 'Early twin.');
+  eq('twin: the copy is a finished card, marked as taken from the store, for an hour', [card.isFinal, card.cycleId, kv.meta.get('k'), kv.ttl.get('k')], [true, null, { restored: true }, 3600]);
+  eq('twin: the copy\'s time is when the text was last written', card.generatedAt, RealDate.parse('2026-11-07T19:20:00Z'));
+  eq('twin: the copy names the game as the writer does', [card.sport, card.home, card.away], ['NHL', 'H', 'A']);
+  eq('twin: the copy carries the row\'s own hash when the writer gives none', card.contextHash, 'h-early');
+  await ask({ kvKey: 'k2', cardHash: 'h-writer' });
+  eq('twin: and the writer\'s hash when it gives one', JSON.parse(kv.m.get('k2') || '{}').contextHash, 'h-writer');
+  await ask({ kvKey: 'k3', twinIds: ['t-same-z', 't-same-a'] });
+  eq('twin: of two written in the same second, the first id asked about', JSON.parse(kv.m.get('k3') || '{}').brief, 'Same second, z.');
+  eq('exists: a recap under one of the ids', await storedRecapExists(env, ['t-none', 't-late']), true);
+  eq('exists: none under any, nothing asked, no binding', [await storedRecapExists(env, ['t-none']), await storedRecapExists(env, ['t-live', 't-client', 't-empty']), await storedRecapExists(env, []), await storedRecapExists({}, ['t-late'])], [false, false, false, false]);
+  console.error = quiet;
+
+  const nf = await import(pathToFileURL(path.join(SRC, 'nhl-final-recap.js')).href).catch(e => ({ missing: e.code || e.message }));
+  const rowIds = a => (nf.nhlRecapRowIds ? nf.nhlRecapRowIds(a) : `no nhlRecapRowIds (${nf.missing || 'not exported'})`);
+  const numbers = (...a) => { try { return [...nf.nhlNumbersByEspnEvent(...a)]; } catch (e) { return `threw: ${e.message}`.slice(0, 60); } };
+  const N = '2026020999', E = '401999001';
+  eq('ids: the three forms, in the order slate, completion, cron loop', rowIds({ nhlNumber: N, espnEventId: E }), [`game_recap_nhl_nhl:${N}`, `game_recap_nhl_${N}`, `game_recap_nhl_${E}`]);
+  eq('ids: a number that is not known leaves its forms out', [rowIds({ nhlNumber: N }), rowIds({ espnEventId: E }), rowIds({})], [[`game_recap_nhl_nhl:${N}`, `game_recap_nhl_${N}`], [`game_recap_nhl_${E}`], []]);
+  eq('ids: what an NHL game number looks like', [N, Number(N), `nhl:${N}`, E, '', null].map(v => nf.isNhlNumber?.(v) ?? 'not exported'), [true, true, false, false, false, false]);
+  const game = (id, home, away, hs, as, state = 'OFF', date = DAY) => ({ id, gameDate: date, gameState: state, homeTeam: { name: { default: home }, score: hs }, awayTeam: { name: { default: away }, score: as } });
+  const one = { games: [game(Number(N), 'Bruins', 'Rangers', 4, 2)] };
+  const ev = (over = {}) => {
+    const e = espnEvent(over.id ?? E, over.home ?? 'Bruins', over.away ?? 'Rangers', over.hs ?? 4, over.as ?? 2, over.state ?? 'post');
+    if (over.edit) over.edit(e.competitions[0].competitors);
+    return e;
+  };
+  eq('pairing: a finished game on both boards', numbers(one, DAY, [ev()]), [[E, N]]);
+  eq('pairing: ESPN does not call it finished', numbers(one, DAY, [ev({ state: 'in' })]), []);
+  eq('pairing: an old copy of the NHL\'s board, in play at another score, names the same game', numbers({ games: [game(Number(N), 'Bruins', 'Rangers', 3, 2, 'LIVE')] }, DAY, [ev()]), [[E, N]]);
+  eq('pairing: the NHL game of another day', numbers({ games: [game(Number(N), 'Bruins', 'Rangers', 4, 2, 'OFF', '2026-11-06')] }, DAY, [ev()]), []);
+  eq('pairing: home and away the other way round', numbers(one, DAY, [ev({ home: 'Rangers', away: 'Bruins', hs: 2, as: 4 })]), []);
+  eq('pairing: ESPN gives no short club name', numbers(one, DAY, [ev({ edit: c => c.forEach(x => { x.team.shortDisplayName = ''; }) })]), []);
+  eq('pairing: ESPN does not say which side is at home', numbers(one, DAY, [ev({ edit: c => c.forEach(x => { delete x.homeAway; }) })]), []);
+  eq('pairing: two ESPN events fit one NHL game', numbers(one, DAY, [ev(), ev({ id: '401999002' })]), []);
+  eq('pairing: two NHL games fit one ESPN event', numbers({ games: [game(Number(N), 'Bruins', 'Rangers', 4, 2), game(2026020998, 'Bruins', 'Rangers', 4, 2)] }, DAY, [ev()]), []);
+  eq('pairing: two games, each its own', numbers({ games: [game(Number(N), 'Bruins', 'Rangers', 4, 2), game(2026020997, 'Maple Leafs', 'Canadiens', 3, 1)] }, DAY, [ev({ id: '401999002', home: 'Maple Leafs', away: 'Canadiens', hs: 3, as: 1 }), ev()]), [[E, N], ['401999002', '2026020997']]);
+  eq('pairing: other clubs', numbers(one, DAY, [ev({ home: 'Oilers', away: 'Flames' })]), []);
+  eq('pairing: no events; a board with no list of games', [numbers(one, DAY, []), numbers(one, DAY, null), String(numbers({}, DAY, [ev()])).slice(0, 6), String(numbers({}, DAY, [])).slice(0, 6)], [[], [], 'threw:', 'threw:']);
+}
+
+console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop, the NHL finals path, the World Cup result path, the KV to D1 sweep over a restored card and the one-recap rule for a hockey game's three writers (slate, completion trigger, cron loop; the queue consumer, the archive write's card capture and the repair route), through the real worker with stubbed feeds; not the live deploy.`);
 process.exit(failed ? 1 : 0);

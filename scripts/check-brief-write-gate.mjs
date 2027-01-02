@@ -424,7 +424,7 @@ const BREAKS = [
   ['the composite reads app rows', 'src/analytics-engine.js', "          AND COALESCE(source, '') <> 'client'\n        ORDER BY quality_score DESC", '        ORDER BY quality_score DESC'],
   ['the contradiction reads app rows (regular)', 'src/analytics-engine.js', "FROM briefs b JOIN regular_season_games g ON b.game_id = g.id\n            WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL\n              AND COALESCE(b.source, '') <> 'client'", 'FROM briefs b JOIN regular_season_games g ON b.game_id = g.id\n            WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL'],
   ['the contradiction reads app rows (postseason)', 'src/analytics-engine.js', "FROM briefs b JOIN postseason_games g ON b.game_id = g.id\n            WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL\n              AND COALESCE(b.source, '') <> 'client'", 'FROM briefs b JOIN postseason_games g ON b.game_id = g.id\n            WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL'],
-  ['an app row is restored as the recap', 'src/stored-recap.js', " AND COALESCE(source, '') <> 'client'", ''],
+  ['an app row is restored as the recap', 'src/stored-recap.js', "WHERE id = ? AND brief_type = 'game_recap' AND COALESCE(source, '') <> 'client'", "WHERE id = ? AND brief_type = 'game_recap'"],
   ['the catch-up counts an app row', 'src/yesterday-recap.js', "WHERE id = ? AND COALESCE(source, '') <> 'client'", 'WHERE id = ?'],
   ['the dead-hours pass counts an app row', 'src/yesterday-recap.js', " AND COALESCE(b.source, '') <> 'client')", ')'],
   ['the series preview counts an app row', I, "brief_type = 'series_preview' AND COALESCE(source, '') <> 'client' LIMIT 1", "brief_type = 'series_preview' LIMIT 1"],

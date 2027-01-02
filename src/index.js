@@ -6,7 +6,7 @@ import { handleV2GioRoute } from './gio-v1.js';
 import { handleV2GioJournalismRoute } from './gio-journalism.js';
 import { handleV2GioPlayerRoute } from './player-intel.js';
 import { lookupNhlEspnIds } from './gio-identity.js';
-import { attachNhlFinalRecaps } from './nhl-final-recap.js';
+import { attachNhlFinalRecaps, isNhlNumber, nhlNumbersByEspnEvent, nhlRecapRowIds } from './nhl-final-recap.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -16,7 +16,7 @@ import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
 import { calledOff } from './game-facts.js';
 import { shotFiguresLine, scoreboardSides, summarySides, nhlSides, ESPN_SOCCER_SHOT_FIELDS } from './shot-figures.js';
-import { restoreStoredRecap } from './stored-recap.js';
+import { restoreStoredRecap, restoreTwinRecap, storedRecapExists } from './stored-recap.js';
 import { appPostRefusal, APP_SOURCE } from './app-brief.js';
 import { preGameHash, restoreStoredPreGame, stateHashOf } from './stored-pre-game.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
@@ -5693,6 +5693,11 @@ async function handleV2Games(url, env, ctx, request = null) {
                             const gameHash = `f1:${computeGameHash([away, awayScore, home, homeScore, starsContext].join('|'))}`;
                             // The card copy has expired and the stored recap still stands for these facts: put it back, ask for nothing.
                             if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_${g.id}`, kvKey, gameHash, keepAny: !starsContext, sport: 'nhl', home, away })) continue;
+                            // One game, one recap (src/stored-recap.js restoreTwinRecap): with no recap of its own stored, this writer is the second one when
+                            // GameDO's completion write or the cron's loop has this game's recap stored under the game's other ids. That text goes on this card.
+                            const _ownRecapId = `game_recap_nhl_${g.id}`;
+                            const _twinRecapIds = nhlRecapRowIds({ nhlNumber: stripKVIdPrefix(g.id), espnEventId: g.espnEventId }).filter(id => id !== _ownRecapId);
+                            if (await restoreTwinRecap(env, { ownId: _ownRecapId, twinIds: _twinRecapIds, kvKey, sport: 'nhl', home, away })) continue;
                             try {
                                 await env.JOURNALISM_QUEUE.send({
                                     type:        'game-brief',
@@ -5700,6 +5705,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                                     prompt,
                                     eventId:     g.id,
                                     gameHash,                    // the facts hash above, stored as the row's context_hash
+                                    twinRecapIds: _twinRecapIds,  // the consumer asks once more before it writes: the other writer's job may be read first
                                     max_tokens:  300,
                                     sport:       'nhl',
                                     // ask A0b: nhlFinals above is games.filter(g => g.state === 'final'),
@@ -10244,6 +10250,7 @@ async function handleJournalismCycle(env, opts = {}) {
     // Falls back to old sync path if Queue not bound.
     const gameBriefResults = [];
     const _pgDeferred = [];
+    let _nhlBoard;   // the NHL's score board for the day: read at most once a tick, and only when a finished hockey game is about to be asked for; null when the read failed
     if (env.JOURNALISM_QUEUE) {
       for (const {sport, league, label, individual} of LEAGUES) {
         if (individual) continue;
@@ -10357,6 +10364,23 @@ async function handleJournalismCycle(env, opts = {}) {
                 kvKey: `brief:game:${eventId}`,
                 gameHash, sport: label, home: homeName, away: awayName,
               });
+            }
+            // Hockey, one game, one recap (src/stored-recap.js restoreTwinRecap): with no recap of its own stored, this loop is the second writer when the
+            // slate's writer or GameDO's completion write has this game's recap stored under the NHL's number. Which NHL game ESPN's event is comes from the two
+            // score boards (src/nhl-final-recap.js); an event that cannot be paired is asked for as before. The copy carries this loop's hash, so the ticks of
+            // the next hour read it as unchanged.
+            let _twinRecapIds = null;
+            if (!_unchangedGame && comp.status?.type?.completed && label === 'NHL') {
+              let _nhlNumber = null;
+              try {
+                if (_nhlBoard === undefined) { _nhlBoard = null; _nhlBoard = await readNhlScoreBoard(dateKey); }
+                if (_nhlBoard) _nhlNumber = nhlNumbersByEspnEvent(_nhlBoard, dateKey, [ev]).get(String(eventId)) ?? null;
+              } catch (e) { console.error('[RECAP-TWIN] NHL score board not read or not usable, this hockey recap is asked for as before:', e.message); }
+              if (_nhlNumber) {
+                const _ownRecapId = `game_recap_nhl_${eventId}`;
+                _twinRecapIds = nhlRecapRowIds({ nhlNumber: _nhlNumber, espnEventId: eventId }).filter(id => id !== _ownRecapId);
+                _unchangedGame = await restoreTwinRecap(env, { ownId: _ownRecapId, twinIds: _twinRecapIds, kvKey: `brief:game:${eventId}`, cardHash: gameHash, sport: label, home: homeName, away: awayName });
+              }
             }
 
             // Debrief context for final games — same proven pattern as completion-trigger
@@ -10545,6 +10569,7 @@ async function handleJournalismCycle(env, opts = {}) {
               jobId,
               eventId,
               gameHash:   jobHash,
+              twinRecapIds: _twinRecapIds ?? undefined,   // hockey finals only: the consumer asks once more before it writes
               sport:      label,
               home:       homeName,
               away:       awayName,
@@ -14725,7 +14750,11 @@ export default {
                         ];
                         let kvVal = null;
                         for (const k of candidates) {
-                            kvVal = await env.FIELD_JOURNALISM.get(k);
+                            // A copy of a stored recap (src/stored-recap.js, KV metadata `restored`) is in the store already, possibly under the game's
+                            // other id: it is not captured as a new row.
+                            const _held = await env.FIELD_JOURNALISM.getWithMetadata(k);
+                            if (_held?.metadata?.restored) continue;
+                            kvVal = _held?.value ?? null;
                             if (kvVal) break;
                         }
                         let briefText = kvVal;
@@ -14737,6 +14766,10 @@ export default {
                                 if (typeof parsed.isFinal === 'boolean') kvIsFinal = parsed.isFinal;
                             } catch (e) { console.error("[ARCHIVE-GAME] KV brief JSON parse failed:", e.message); /* treat as raw string */ }
                         }
+                        // Hockey, one game, one recap: the slate's writer files a final's recap under `nhl:<number>` and puts it on the card that GameDO's
+                        // archive write reads here. Capturing that card would file the one recap a second time, under the bare number (src/stored-recap.js).
+                        if (briefText && sportKey === 'nhl' && isNhlNumber(sid)
+                            && await storedRecapExists(env, nhlRecapRowIds({ nhlNumber: sid }).filter(id => id !== `game_recap_nhl_${sid}`))) briefText = null;
                         if (briefText && briefText.length > 50) {
                             await ensureBriefsTable(env);
                             // ask 2: classify on FINAL STATE, not score presence.
@@ -15608,7 +15641,13 @@ export default {
             for (const cand of candidates) {
                 const eventId = cand.espn_event_id;
                 let kvRaw;
-                try { kvRaw = await env.FIELD_JOURNALISM.get(`brief:game:${stripKVIdPrefix(eventId)}`); }
+                try {
+                    // A copy of a stored recap (src/stored-recap.js, KV metadata `restored`) is in the store already, possibly under the game's other id:
+                    // there is nothing to compare it with under this id, and nothing to repair from it.
+                    const _held = await env.FIELD_JOURNALISM.getWithMetadata(`brief:game:${stripKVIdPrefix(eventId)}`);
+                    if (_held?.metadata?.restored) continue;
+                    kvRaw = _held?.value ?? null;
+                }
                 catch (e) { console.error("[INTEGRITY-GAME-BRIEFS] KV read failed:", e.message); continue; }
                 let kvBrief = null;
                 if (kvRaw) { try { kvBrief = JSON.parse(kvRaw); } catch (_) { kvBrief = null; } }
@@ -20762,6 +20801,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         enqueuedAt:  Date.now(),
                         source:      'completion-trigger',
                         gameDay:     _gcGameDay,
+                        // Hockey, one game, one recap (src/stored-recap.js restoreTwinRecap): GameDO names the game by the NHL's number, and the slate's writer files
+                        // the same game's recap under `nhl:<number>`, usually seconds earlier. The consumer skips this job when that row is stored.
+                        twinRecapIds: /^nhl$/i.test(String(sport)) && isNhlNumber(gameId)
+                            ? nhlRecapRowIds({ nhlNumber: String(gameId) }).filter(id => id !== `game_recap_nhl_${gameId}`) : undefined,
                     });
                 }
             } catch (e) { console.error("[GAME-COMPLETE] DO fan-out failed:", e.message); /* errors must not surface — DO fan-out cannot be affected */ }
@@ -24068,6 +24111,18 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
               }
             }
 
+            // One game, one recap (src/stored-recap.js restoreTwinRecap). A finished game's job names the other row ids the same game's recap can be
+            // stored under (hockey: three writers, three ids). When this job has no row of its own and one of those is stored, nothing is written and
+            // that text goes on this job's card. Asked here, before the writer is called, and once more before the text is stored: the other writer's
+            // job can be read by another consumer while this one is being written.
+            const _twinKept = job.isFinal === true && Array.isArray(job.twinRecapIds) && job.twinRecapIds.length > 0
+              ? () => restoreTwinRecap(env, {
+                  ownId: `game_recap_${String(job.sport || '').toLowerCase()}_${job.eventId}`, twinIds: job.twinRecapIds,
+                  kvKey: `brief:game:${stripKVIdPrefix(job.eventId)}`, cardHash: job.gameHash, sport: job.sport, home: job.home, away: job.away,
+                })
+              : null;
+            if (_twinKept && await _twinKept()) { msg.ack(); continue; }
+
             const callProxy = async (promptText) => {
               _proxyCalls++;
               const r = await fetch(PROXY_URL, {
@@ -24167,6 +24222,11 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             }
             const finalText = stripMarkdown(qResult.text);
             const qualityScore = qResult.score ?? null;
+            if (_twinKept && await _twinKept()) {
+              console.log(`[RECAP-TWIN] ${job.eventId}: a recap of this game was stored while this one was being written; this one is not stored`);
+              msg.ack();
+              continue;
+            }
             await env.FIELD_JOURNALISM.put(
               `brief:game:${stripKVIdPrefix(job.eventId)}`,
               JSON.stringify({
