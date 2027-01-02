@@ -1,0 +1,51 @@
+=== NBA CDN shot orientation, scan 0022600242-0022600491 (2027-01-02T17:27:54.426Z) ===
+Read-only, finished games. Totals only; no feed text is kept.
+
+## Reads: {"200":250} of 250 game ids; 250 with a list of actions; home team read from the score in 250
+
+## The fold, over 43307 field goal attempts with both positions and a side
+  at the left end (21569 attempts): y = 50 + xLegacy/5 within 2 on 0; y = 50 - xLegacy/5 within 2 on 0; along the court within 2 on 0
+  at the right end (21738 attempts): y = 50 + xLegacy/5 within 2 on 0; y = 50 - xLegacy/5 within 2 on 0; along the court within 2 on 0
+
+## Ends by period, over 250 games (true / false / null where a game cannot say)
+  firstHalfOneEnd: {"true":250}
+  secondHalfOneEnd: {"true":250}
+  teamsAtOppositeEnds: {"true":250}
+  changeAtHalf: {"true":250}
+  overtimeKeepsSecondHalf: {"null":244,"true":6}
+  overtime periods seen: 6
+  team-periods: 2012; with an attempt at the other end: 1; such attempts: 1, of which the legacy position puts 0 beyond half court
+
+## The home team's end in period 1, by home team (30 home teams)
+  ATL: left 4, right 4
+  BKN: left 2, right 8
+  BOS: left 2, right 6
+  CHA: left 3, right 7
+  CHI: left 4, right 6
+  CLE: left 5, right 5
+  DAL: left 4, right 4
+  DEN: left 2, right 4
+  DET: left 2, right 7
+  GSW: left 4, right 2
+  HOU: left 3, right 5
+  IND: left 4, right 3
+  LAC: left 3, right 4
+  LAL: left 5, right 3
+  MEM: left 4, right 5
+  MIA: left 5, right 6
+  MIL: left 7, right 2
+  MIN: left 8, right 1
+  NOP: left 2, right 8
+  NYK: left 2, right 3
+  OKC: left 5, right 2
+  ORL: left 4, right 3
+  PHI: left 3, right 4
+  PHX: left 4, right 4
+  POR: left 3, right 3
+  SAC: left 8, right 3
+  SAS: left 5, right 4
+  TOR: left 5, right 5
+  UTA: left 3, right 4
+  WAS: left 3, right 7
+  home teams with every game at one end: 0 of 30; always left 0, always right 0
+  Not measured: which end holds which bench. The feed names no bench, so the rule that a team defends in front of its own bench in the first half is not tested here.
