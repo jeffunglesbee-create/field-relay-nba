@@ -703,7 +703,7 @@ Read-only. Another session applied option A (run 44223383680) on the owner's "Op
 
 Added here under BUILD-ON-A; item 7 of the 2026-11-18 section ("the next game moved to another day makes the same
 pair") is this. Session doc: `outbox/cc-session-2027-01-02-rose-bowl-moved.md`. Rule 73: D1 `field-archive` through the
-Cloudflare connector and ESPN's scoreboard and summary, 2027-01-02 12:33Z to 12:50Z, the game scheduled.
+Cloudflare connector and ESPN's scoreboard and summary, 2027-01-02 12:33Z to 12:45Z, the game scheduled.
 
 - **What was found.** ESPN event 401874321 (Texas at Wake Forest) was seeded on 2027-01-01 as
   `CFB_2027-01-01_e401874321`, `start_time` `2027-01-02T01:00Z`. ESPN then moved it to `2027-01-02T21:00Z`. On

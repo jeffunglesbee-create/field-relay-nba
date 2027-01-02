@@ -4,7 +4,7 @@ Owner, 2027-01-02: "make sure to account for the weather delay with the Rose Bow
 "Yes, fix it in the relay's data, picks and write-ups as well."
 
 No source file changed. Four guarded writes to the archive database (`field-archive`), through the Cloudflare D1
-connector. Rule 73 for every reading below: 2027-01-02 12:33Z to 12:50Z, the game scheduled and not started.
+connector. Rule 73 for every reading below: 2027-01-02 12:33Z to 12:45Z, the game scheduled and not started.
 
 ## What was found
 
@@ -46,11 +46,15 @@ The id keeps 2027-01-01 in it. `heldRow` finds the row by event id, sport and da
 land on it whatever its id says. Not done: a re-key of the id (the 2026-12-14 shape for the Celebration Bowl row); it
 would have to carry `change_log` 35000, the brief and any `odds_history` row with it, and nothing needs it today.
 
-## Read back after the writes (12:50Z)
+## Read back after the writes (by 12:45Z)
 
 - D1: one games row for the event, `date` 2027-01-02, `start_time` `2027-01-02T21:00Z`, `streams` ABC, no score.
 - `/context/date/2027-01-02`: 57 games, this one among them. `/context/date/2027-01-01`: 45, without it.
 - The deployed field-tonight page: "ROSE BOWL / Texas @ Wake Forest / Scheduled 4:00 PM EST ... Watch on ABC".
+
+**The two `change_log` timestamps were typed by hand, not taken from a clock.** 35160 says 12:39:30Z (ESPN was read at
+12:38:57Z, so it is close). 35161 says 12:47:00Z, and the write happened before 12:45:41Z (the next clock reading this
+session has). Corrected here rather than by a fifth write; the row's old and new values are right.
 
 ## Picks
 
@@ -87,3 +91,5 @@ done condition. Until it lands, the next game ESPN moves to another day needs th
 
 A check after the final (about 01:30Z on 2027-01-03), read-only: one row for the event, scored, dated 2027-01-02; no
 `CFB_2027-01-02_e401874321`; `check-archive-date-keying` green on the next push.
+
+Scheduled: trigger `trig_01GnLbyAJUuP7zqdCtgugevS`, 2027-01-03T01:30Z, into this session.
