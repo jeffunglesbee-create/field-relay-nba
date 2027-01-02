@@ -25,6 +25,7 @@ import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
 import { heldRow, keepsEventId, oneRowPerEvent } from './archive-event-row.js';
+import { moveHeldGame } from './archive-moved-game.js';
 import { dramaRow } from './drama-row.js';
 import { storedArc } from './drama-arc.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
@@ -9562,7 +9563,7 @@ async function handleJournalismCycle(env, opts = {}) {
     // ── Pre-game slate seed: insert skeleton rows for today's upcoming games ──
     // Enables opening_odds to attach — snapshotCronOdds only writes to rows
     // that already exist. Uses already-fetched gameMeta; no additional fetch.
-    // Skips any row that already exists (any state) to avoid per-tick no-ops.
+    // Skips any row that already exists (any state) to avoid per-tick no-ops, except a game ESPN has moved to today.
     // home_score/away_score intentionally omitted so COALESCE in /archive/game
     // inserts null ("not yet played"), not 0.
     let _seededCount = 0;
@@ -9573,16 +9574,27 @@ async function handleJournalismCycle(env, opts = {}) {
         let existing;
         try {
           existing = await env.ARCHIVE_DB.prepare(
-            `SELECT home_score FROM regular_season_games WHERE espn_event_id = ?
+            `SELECT home_score, date FROM regular_season_games WHERE espn_event_id = ?
              UNION ALL
-             SELECT home_score FROM postseason_games WHERE espn_event_id = ?
+             SELECT home_score, date FROM postseason_games WHERE espn_event_id = ?
              LIMIT 1`
           ).bind(gm.eventId, gm.eventId).first();
         } catch (e) {
           console.error("[ARCHIVE-SEED] dedup-check read failed, skipping this game to avoid a duplicate seed write:", e.message);
           continue;
         }
-        if (existing) continue;
+        if (existing) {
+          // A game ESPN has moved to today from another day takes its unplayed row with it (src/archive-moved-game.js).
+          // Every other held event is skipped, as before, and costs no second read: only a row dated another day is asked about.
+          // Rule 5: a failure here never breaks the seed or the cycle.
+          if (existing.date === dateKey) continue;
+          try {
+            const _movedId = await moveHeldGame(env.ARCHIVE_DB, { eventId: gm.eventId, sport: canonicalizeBriefSport(gm.league), day: dateKey,
+              startTime: gm.startTime || null, streams: (gm.broadcasts && gm.broadcasts.length) ? gm.broadcasts.join(', ') : null, dayOf: fieldDayOfInstant });
+            if (_movedId) console.log(`[ARCHIVE-MOVE] ${_movedId} moved to ${dateKey} (ESPN start ${gm.startTime})`);
+          } catch (e) { console.error("[ARCHIVE-MOVE] move failed, the row keeps its day:", e.message); }
+          continue;
+        }
         await fetch(seedRelayBase + '/archive/game', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },

@@ -807,6 +807,14 @@ jobs:
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
 
+      # scripts/check-archive-moved-game.mjs: a game ESPN moves to another day takes its unplayed archive row with it. The pre-game
+      # seed skipped an event it held on any date, so the Rose Bowl (2027-01-02) was not listed on its new day and its first write
+      # would have made a second row (docs/CC-CMD-2026-10-16-cfl-archive-date-keying.md). It runs the real cron offline on a
+      # node:sqlite table (CFB board only, which its output says); --mutate breaks the seed or the move twenty-five ways.
+      - name: a game ESPN moves to another day takes its archive row with it, and the check can fail
+        if: always()
+        run: node scripts/check-archive-moved-game.mjs && node scripts/check-archive-moved-game.mjs --mutate
+
       # scripts/check-archive-write-gate.mjs (CC-CMD-2026-10-14-archive-game-unauthenticated-write): POST /archive/game and
       # POST /journalism/game-complete take the relay secret, the Worker's nine write calls send it, and the golf rows the app used
       # to post are written by the journalism cycle. Offline, on a node:sqlite table; --mutate breaks it eighteen ways.
