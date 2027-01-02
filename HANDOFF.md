@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (owner: "All approved") — the prepared stored-text corrections are applied and read back: six World Cup recaps, one row day, 319 night write-ups
+
+**HEAD:** `aad143e66` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-approved-corrections-applied.md
+
+- **State when written (12:42 UTC, 2027-01-02):** all five approved parts are done and read back. No source file changed. Nothing here is waiting.
+- **What the owner approved:** my question named five parts (false table and score statements cut from five World Cup recaps, day-late dates cut from four, the Scotland v Morocco recap's row day moved from 2026-06-18 to 2026-06-19, the 319 corrected night write-ups written, the failed CONTRACTS.md identity check re-run once). The owner quoted it back and added: "All approved".
+- **What ran:** one check run and one apply run for each plan, 12:24 to 12:26 UTC: recaps 53296917580 and 53296992885 (6 of 6), row day 53296917263 and 53296992737 (1 of 1), night write-ups 53297042266 and 53297175056 (319 of 319). Identity check run 53251551921, attempt 2: success. Each run committed its own result file to `outbox/`.
+- **Read back:** the six recaps and the row day through `GET /context/date/<day>`, 6 of 6 by hash. The night write-ups: the run's own re-read of all 319, a D1 aggregate (319 rows, the plan's totals of characters and words), and the feed for 40 of 319 by hash.
+- **Undo:** the same workflow with `mode=restore` and the same plan file; it needs the owner's yes.
+- **Left as they are:** everything the two earlier notes list (90 "series record" sentences, other soft phrasings, figures and names not checked, the club names in brackets).
+
 ## SESSION CLOSE-OUT — 2027-01-02 (open decision B4) — 319 stored night write-ups give a drawn match a winner: corrections prepared and checked, NOT applied
 
 **HEAD:** `d9fe17af6` → the commit carrying this entry · **Branch:** main
@@ -11,6 +24,7 @@
 - **What is prepared:** `outbox/night-writeup-corrections-2027-01-02.json` (the tool's format, every row whole before and after) and `outbox/night-writeup-corrections-2027-01-02-rows.md` (the same rows for reading). Cuts only, except 46 first sentences replaced by the app's own result line with ESPN's names. 5,128 words fewer, 205 added.
 - **Checked here:** every changed row's match against ESPN (full time, no winner, no shootout, level score); a second script that shares no code with the rule, 319 rows and 0 faults, with 8 of 8 on-purpose breaks caught; the reading listed in the session doc. Not run: the tool's check mode (a runner, the relay secret).
 - **STAGED:** the apply. Blocked by the owner's yes. Verify and undo steps are in the session doc.
+- **Update, 12:42 UTC:** applied at 12:26 UTC on the owner's "All approved"; see the entry above this one.
 - **Left as they are, listed in the session doc:** 90 "series record" sentences, other soft phrasings, and every figure and player name not named there.
 
 ## SESSION CLOSE-OUT — 2027-01-02 (open decision B3) — "late-game leaks" in three stored write-ups, checked against the play-by-play: nothing false, no row changed
@@ -35,6 +49,7 @@
 - **Checked here:** `check-stored-recap` 114 of 114 (29 new rows, 12 of them red before), 48 of 48 on-purpose breaks caught; `check-brief-write-gate` 24 of 24 and 35 of 35. Full local run of the deploy and guards steps: 254 of 255 green on `efbc46af6` (06:48 to 07:16 UTC); the one red is the guards step "Every archived game is dated on the ET day of its own kickoff", which needs the relay secret and is green in CI.
 - **Read after the deploy:** each sentence of the two new recaps against ESPN and `wc_results`. One statement is false (760477: "the 2-1 halftime lead"; Belgium led 1-0) and both give the UTC date of a match played the evening before in ET. The table is in the work order's section "The done-read of this addition" (`docs/CC-CMD-2026-07-15-queue-dlq-wc26-sweep-gap.md`).
 - **Needs the owner:** a yes or no on two prepared changes to stored rows, neither applied: `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (six rows, deletions only: four recaps written on 2027-01-01 with table facts of the final table, and the two written on 2027-01-02) and `outbox/column-corrections-2027-01-02-wc-late-recap-day.json` (one recap's day, 2026-06-18 to 2026-06-19).
+- **Update, 12:43 UTC:** both were applied at 12:24 and 12:25 UTC on the owner's "All approved"; see the close-out headed with those words.
 
 ## SESSION CLOSE-OUT — 2027-01-02 (banned-provider guard) — the guard reaches a named repository by its directory: the laboratory's new copy of `scripts/check-no-bdl.mjs`
 

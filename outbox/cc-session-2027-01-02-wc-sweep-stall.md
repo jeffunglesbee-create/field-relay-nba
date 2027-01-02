@@ -119,3 +119,7 @@ The recap plan file gained those two rows and its first four are unchanged byte 
 Seen in this read and left alone: the voice block every prompt opens with holds a worked example with a 2-1 score, and "2-1" is in five of the six late texts (true in one). Recorded in the work order as an association; the block was not changed.
 
 STAGED (Rule 74): the six recap corrections and the one date move. Blocked by the owner's yes (a change to stored rows, run on a runner). Unblocked by that yes. Verify: `apply-recap-shot-corrections.yml` with `mode=check` and `plan_file=outbox/recap-corrections-2027-01-02-wc-late-recaps.json` must report 6 of 6 rows as planned before `mode=apply`, and the apply run must report 6 of 6; `apply-column-corrections.yml` likewise for `outbox/column-corrections-2027-01-02-wc-late-recap-day.json`, 1 of 1.
+
+## Applied (added 2027-01-02, 12:42 UTC)
+
+The six recap corrections and the one row day were applied on the owner's "All approved" (about 12:21 UTC). Recap plan: check run 53296917580 (6 of 6 as planned), apply run 53296992885 at 12:24:50 UTC (`after: {"done": 6}`). Row day: check run 53296917263 (1 of 1), apply run 53296992737 at 12:25:08 UTC (`rows_changed: 1`). Read back through `GET /context/date/<day>` at 12:26:54 UTC: 6 of 6 served texts hash to the plan's new text, and 760445 is served under 2026-06-19. Nothing in this note is waiting any more. The record is `outbox/cc-session-2027-01-02-approved-corrections-applied.md`.

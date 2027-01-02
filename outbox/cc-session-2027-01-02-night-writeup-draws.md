@@ -4,6 +4,7 @@
 **Repo:** field-relay-nba, branch `main`.
 **HEAD progression:** `c53d3a13b` → the commit that records the World Cup pass's done-read → the commit carrying this note.
 **State when written:** a plan of 319 corrections is prepared and checked. **Nothing has been written to the database.** No source file changed.
+**Added 2027-01-02, 12:42 UTC:** the 319 corrections were applied at 12:26 UTC on the owner's "All approved" and read back. The record is `outbox/cc-session-2027-01-02-approved-corrections-applied.md`.
 **Earlier records this builds on:** `outbox/cc-session-2026-12-29-approved-picks.md` here ("report a drawn game as a win in 157 rows ... Not fixed.") and the app's `outbox/cc-session-2026-12-29-draw-writeups.md` ("The 157 stored night write-ups (not approved)."). No work order covers stored night write-ups, so this is recorded as those were, in a session note.
 
 ## What the owner asked for
@@ -123,6 +124,7 @@ Listed so that nobody takes the corrected texts for checked in full. Counts are 
 - **Unblocked by:** that yes.
 - **Verify:** dispatch `apply-recap-shot-corrections.yml` with `mode=check` and `plan_file=outbox/night-writeup-corrections-2027-01-02.json`; its result file must say `planned: 319` and `before: {"pending": 319}`. Then `mode=apply`; its result file must say `after: {"done": 319}`, no `write_errors` and no `not_as_planned`. A row whose stored text is neither the old nor the new text fails the run and is left alone. Then read three corrected rows back through `GET /context/date/<day>`.
 - **Undo:** the same workflow with `mode=restore`.
+- **Applied (added 2027-01-02, 12:42 UTC):** check run 53297042266 said `planned: 319` and `before: {"pending": 319}`; apply run 53297175056 said `after: {"done": 319}` with no write error and nothing off plan. Read back through `GET /context/date/<day>`: checked 40 of 319 rows, 40 equal to the plan's new text. The rest of the read-back is in `outbox/cc-session-2027-01-02-approved-corrections-applied.md`.
 
 ## Not built
 

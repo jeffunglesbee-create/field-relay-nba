@@ -116,7 +116,7 @@ Checks: `scripts/check-stored-recap.mjs` runs the real scheduled handler over SQ
 - The goals, minutes and the sending-off they name agree with ESPN (760441 Romo 50'; 760443 Galarza 2', Almirón sent off 45'+3'; 760445 Saibari 2'; 760452 Salah 67', left foot, for 1-2).
 - The club named beside each player is not in the prompt and was not checked against anything. Nothing here says any of them is wrong.
 
-A before-and-after for the four texts, deletions only plus one capital letter, is in `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (the format `scripts/apply-recap-shot-corrections.mjs` reads; the file is also the saved copy). **Not applied.** It is a stored-text change and waits for the owner's yes.
+A before-and-after for the four texts, deletions only plus one capital letter, is in `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (the format `scripts/apply-recap-shot-corrections.mjs` reads; the file is also the saved copy). **Not applied.** It is a stored-text change and waits for the owner's yes. (Applied 2027-01-02; see "Stored texts" below.)
 
 ### Recorded, not built
 
@@ -177,3 +177,5 @@ Not checked: the six clubs named in brackets.
 - The prompt's `Date:` line still gives the UTC date (point 3 of "Recorded, not built"), and both new texts quote it. The pass has no match left to write, so nothing was built for it.
 
 **Stored texts.** `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` now holds six rows: the four of "The four recaps the pass wrote on 2027-01-01", unchanged byte for byte, and these two. 760469 loses " on 06-26" (90 words to 88). 760477 loses "06-27 " and "2-1 " (96 to 94), which leaves "the halftime lead had already signaled a long afternoon", true of a side 1-0 up. Deletions only. **Not applied**; it waits for the owner's yes, as does the one-row date move.
+
+**Stored texts, applied (added 2027-01-02, 12:42 UTC).** Owner, 2027-01-02, answering my question that named these two changes: "All approved". The six recap corrections were written at 12:24:50 UTC (check run 53296917580, apply run 53296992885, `after: {"done": 6}`) and the row day of 760445 at 12:25:08 UTC (check run 53296917263, apply run 53296992737, `rows_changed: 1`). Read back through `GET /context/date/<day>` at 12:26:54 UTC: 6 of 6 served texts hash to the plan's new text, and 760445 is served under 2026-06-19. Undo: the same workflows with `mode=restore`. Record: `outbox/cc-session-2027-01-02-approved-corrections-applied.md`.
