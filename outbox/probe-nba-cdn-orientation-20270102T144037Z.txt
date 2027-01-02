@@ -1,0 +1,53 @@
+=== NBA CDN shot orientation (2027-01-02T14:40:37.768Z) ===
+Read-only, finished games. Counts and medians only; no feed text is kept. The misses below are in percent of the court (1 percent of the width is 0.5 ft, of the length 0.94 ft).
+
+## game 0022600487: 169 field goal attempts, 169 with both positions and a side; home team read from the score
+  side values: {"left":86,"right":83}; side 'left' with x under 50: 86 of 86; side 'right' with x over 50: 83 of 83
+  period 1: home attempts at left 0, at right 26; away attempts at left 26, at right 0
+  period 2: home attempts at left 0, at right 24; away attempts at left 20, at right 0
+  period 3: home attempts at left 21, at right 0; away attempts at left 0, at right 17
+  period 4: home attempts at left 19, at right 0; away attempts at left 0, at right 16
+  at the left end (86 attempts): y against 50 + xLegacy/5 misses by a median of 12.42 (within 2 on 6); against 50 - xLegacy/5 by 0.05 (within 2 on 86); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 86)
+  at the right end (83 attempts): y against 50 + xLegacy/5 misses by a median of 0.04 (within 2 on 83); against 50 - xLegacy/5 by 18.72 (within 2 on 3); x against the basket at that end plus yLegacy misses by 0.02 (within 2 on 83)
+
+## game 0022600488: 174 field goal attempts, 174 with both positions and a side; home team read from the score
+  side values: {"right":76,"left":98}; side 'left' with x under 50: 98 of 98; side 'right' with x over 50: 76 of 76
+  period 1: home attempts at left 28, at right 0; away attempts at left 0, at right 18
+  period 2: home attempts at left 25, at right 0; away attempts at left 0, at right 18
+  period 3: home attempts at left 0, at right 22; away attempts at left 24, at right 0
+  period 4: home attempts at left 0, at right 18; away attempts at left 21, at right 0
+  at the left end (98 attempts): y against 50 + xLegacy/5 misses by a median of 20.64 (within 2 on 24); against 50 - xLegacy/5 by 0.05 (within 2 on 98); x against the basket at that end plus yLegacy misses by 0.02 (within 2 on 98)
+  at the right end (76 attempts): y against 50 + xLegacy/5 misses by a median of 0.05 (within 2 on 76); against 50 - xLegacy/5 by 20.01 (within 2 on 15); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 76)
+
+## game 0022600489: 161 field goal attempts, 161 with both positions and a side; home team read from the score
+  side values: {"left":77,"right":84}; side 'left' with x under 50: 77 of 77; side 'right' with x over 50: 84 of 84
+  period 1: home attempts at left 16, at right 0; away attempts at left 0, at right 22
+  period 2: home attempts at left 22, at right 0; away attempts at left 0, at right 15
+  period 3: home attempts at left 0, at right 23; away attempts at left 20, at right 0
+  period 4: home attempts at left 0, at right 24; away attempts at left 19, at right 0
+  at the left end (77 attempts): y against 50 + xLegacy/5 misses by a median of 25.12 (within 2 on 9); against 50 - xLegacy/5 by 0.05 (within 2 on 77); x against the basket at that end plus yLegacy misses by 0.02 (within 2 on 77)
+  at the right end (84 attempts): y against 50 + xLegacy/5 misses by a median of 0.04 (within 2 on 84); against 50 - xLegacy/5 by 32.42 (within 2 on 8); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 84)
+
+## game 0022600490: 166 field goal attempts, 166 with both positions and a side; home team read from the score
+  side values: {"left":89,"right":77}; side 'left' with x under 50: 89 of 89; side 'right' with x over 50: 77 of 77
+  period 1: home attempts at left 0, at right 19; away attempts at left 24, at right 0
+  period 2: home attempts at left 0, at right 21; away attempts at left 24, at right 0
+  period 3: home attempts at left 21, at right 0; away attempts at left 0, at right 17
+  period 4: home attempts at left 20, at right 0; away attempts at left 0, at right 20
+  at the left end (89 attempts): y against 50 + xLegacy/5 misses by a median of 14.88 (within 2 on 11); against 50 - xLegacy/5 by 0.05 (within 2 on 89); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 89)
+  at the right end (77 attempts): y against 50 + xLegacy/5 misses by a median of 0.05 (within 2 on 77); against 50 - xLegacy/5 by 19.10 (within 2 on 5); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 77)
+
+## game 0022600491: 173 field goal attempts, 173 with both positions and a side; home team read from the score
+  side values: {"left":81,"right":92}; side 'left' with x under 50: 81 of 81; side 'right' with x over 50: 92 of 92
+  period 1: home attempts at left 0, at right 27; away attempts at left 22, at right 0
+  period 2: home attempts at left 0, at right 20; away attempts at left 20, at right 0
+  period 3: home attempts at left 21, at right 0; away attempts at left 0, at right 25
+  period 4: home attempts at left 18, at right 0; away attempts at left 0, at right 20
+  at the left end (81 attempts): y against 50 + xLegacy/5 misses by a median of 34.79 (within 2 on 3); against 50 - xLegacy/5 by 0.05 (within 2 on 81); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 81)
+  at the right end (92 attempts): y against 50 + xLegacy/5 misses by a median of 0.05 (within 2 on 92); against 50 - xLegacy/5 by 31.79 (within 2 on 1); x against the basket at that end plus yLegacy misses by 0.03 (within 2 on 92)
+
+## All games read (5 of 5)
+  at the left end (431 attempts): y = 50 + xLegacy/5 within 2 on 53 of 431; y = 50 - xLegacy/5 within 2 on 431 of 431; along the court within 2 on 431 of 431
+  at the right end (412 attempts): y = 50 + xLegacy/5 within 2 on 412 of 412; y = 50 - xLegacy/5 within 2 on 32 of 412; along the court within 2 on 412 of 412
+  the home team's first-half attempts were mostly at: {"right":3,"left":2} (games, of 5 read)
+  Not measured: how the feed's full court sits against the arena (which end is which bench, which sideline the camera is on).
