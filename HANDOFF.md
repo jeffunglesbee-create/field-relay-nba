@@ -13,6 +13,17 @@
 - **STAGED:** the rule in production. Blocked by the deploy of `124f9e535` and a finished hockey slate after it. Pass when, for that slate, every finished NHL game has exactly one recap row created after the deploy time. The read and its three inputs are the session doc's last section.
 - **Not covered, with sizes:** when the loop stores first (22 of the 96 games) the other two writers skip and the game keeps the loop's shorter text (median 50 words against 81, no three stars); a completion job after the loop's recap and before any recap under the NHL number is still written (0 of 96); a finals-path game with no verified ESPN twin cannot see the loop's row (0 of 96); the capture inside `POST /archive/game` in the moment between the consumer's two writes (not measured); rows written before the deploy stay (50 of the 96 games keep two or three).
 
+## SESSION CLOSE-OUT — 2027-01-02 (the Rose Bowl moved a day) — the archive row, its pre-game brief and its broadcaster moved to 2027-01-02 by four guarded D1 writes; the seed's skip that left it behind is NOT fixed
+
+**HEAD:** `aad143e` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-rose-bowl-moved.md
+
+- **Owner order:** "make sure to account for the weather delay with the Rose Bowl"; "Yes, fix it in the relay's data, picks and write-ups as well."
+- **Done (D1 only, no source change):** `CFB_2027-01-01_e401874321` now has `date` 2027-01-02, `start_time` `2027-01-02T21:00Z`, `streams` ABC; its pre-game brief is dated 2027-01-02; `change_log` 35160 and 35161 record it. Read back on D1, on `/context/date` for both days and on the deployed field-tonight page.
+- **Open, each with its unblock (Rule 74):** (1) the seed skips an event that has a row on any date: the fix and its done condition are in `docs/CC-CMD-2026-10-16-cfl-archive-date-keying.md`, last section; unblocked by an owner yes to a `src/index.js` change. (2) No `field_pick` row exists for 2027-01-02; not investigated. (3) Three stored texts are stale or doubled for this game (session doc, "Write-ups"); each needs the owner's word before stored model text is edited.
+- **Armed:** a read-only check after the final, about 01:30Z on 2027-01-03.
+
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "All approved") — the prepared stored-text corrections are applied and read back: six World Cup recaps, one row day, 319 night write-ups
 
 **HEAD:** `aad143e66` → the commit carrying this entry · **Branch:** main
