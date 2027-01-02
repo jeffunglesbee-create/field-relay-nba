@@ -169,9 +169,8 @@ Bowl row's values as D1 held them this morning.
 - `check-archive-moved-game` and its `--mutate`; `check-archive-event-row` 20 of 20 and 16 of 16 breaks.
 - Every plain check `deploy.yml` names (no `--mutate`, no `mutate-*`, no `--self-test`), with the new files staged:
   **207 of 207 exit 0.**
-- **Not run here:** 4 that need `RELAY_SHARED_SECRET` or arguments (`check-archive-date-keying`,
-  `check-queue-partition --live`, `check-sport-canonicaliser --live`, `check-empty-catches`, `run-mutant-shards`: 5
-  commands), and the workflow's mutation and self-test commands, about 220 (a serial attempt was stopped at the
+- **Not run here:** 5 commands that need `RELAY_SHARED_SECRET` or arguments (`check-archive-date-keying`,
+  `check-queue-partition --live`, `check-sport-canonicaliser --live`, `check-empty-catches`, `run-mutant-shards`), and the workflow's mutation and self-test commands, about 220 (a serial attempt was stopped at the
   10-minute limit about a quarter through; `check-child-verdict --mutate` timed out in it at 240 s). They run on the
   runner.
 - A first parallel run showed `check-route-provenance` failing on a route named `/__stability_probe__`. Run alone it
@@ -183,3 +182,20 @@ Part 1's CC-CMD text said the fix is done when, after deploy, no new row has an 
 another. That is what the fix produces: a moved row keeps its id. Restated in the CC-CMD: after deploy, no event has
 two rows on different dates with one of them unplayed, and `change_log` holds no `archive_moved_game` row for a game
 ESPN did not move.
+
+## Deployed and read back
+
+- **Deploy run 53311277633 on `a9479d3`: success** (deploy job 251 steps, verify job 19). Step 81, this check and its
+  breaks: success. Step 215, "Deploy to Cloudflare Workers": success at 15:17:35Z. Guards run 53311277699 on the same
+  commit: success, this check at step 93. The Worker reports no commit of its own on `/health`; that it runs `a9479d3`
+  rests on the deploy step and its gate, not on a read of the Worker.
+- **After the first cron tick on the new code** (D1 connector, 15:32Z; the cycle ran, its per-game briefs are stamped
+  15:31:10 to 15:31:19):
+  - `change_log` rows with source `archive_moved_game`: 2, both this morning's by hand (35160, 35161). The new code
+    moved nothing.
+  - events since 2026-12-26 with two rows on different dates and one unplayed: 0.
+  - the Rose Bowl row: `CFB_2027-01-01_e401874321`, 2027-01-02, `2027-01-02T21:00Z`, ABC. Unchanged.
+- **Not shown in production:** a move made by the new code. No game has moved since the deploy, and none was staged:
+  that would be a write to the live archive for a test. The cases are the evidence for the move itself.
+- The check at about 01:30Z (trigger `trig_01GnLbyAJUuP7zqdCtgugevS`) stands: one scored row for the event after the
+  final.
