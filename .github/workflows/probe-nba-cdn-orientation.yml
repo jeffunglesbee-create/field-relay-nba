@@ -12,6 +12,10 @@ on:
         description: 'Comma list of 10-digit game ids (empty: the finished games on the scoreboard)'
         required: false
         default: ''
+      scan:
+        description: 'first-last (two 10-digit game ids, at most 249 apart): many games, totals only'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -33,6 +37,7 @@ jobs:
       - name: Read the finished games
         env:
           GAMES: ${{ inputs.games }}
+          SCAN: ${{ inputs.scan }}
         run: node scripts/probe-nba-cdn-orientation.mjs
       - name: Commit the artifact
         if: always()

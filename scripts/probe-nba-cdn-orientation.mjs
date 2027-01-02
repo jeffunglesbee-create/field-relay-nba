@@ -7,6 +7,11 @@
 // the broadcast: nothing in the feed names a bench or a camera.
 // Read-only. No payload is stored or committed: the artifact holds counts and medians. Every count carries its denominator.
 //   node scripts/probe-nba-cdn-orientation.mjs [--self-test]     env: GAMES (comma list of 10-digit ids; default: the scoreboard's finished games)
+//                                                                     SCAN (first-last, two 10-digit ids): many games, totals only
+// SCAN asks what the owner's rule of 2027-01-02 needs from the feed ("teams generally defend the basket in front of their own
+// bench during the first half ... and attack the basket in front of their own bench during the second half"): does a team keep
+// one end for a half and the other end after it, does overtime keep the second half's ends, and is the home team's first-half
+// end the same in every game at one arena? The feed names no bench, so the rule itself is not tested here.
 import { writeFileSync } from 'node:fs';
 
 const NBA_H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', Referer: 'https://www.nba.com/', Origin: 'https://www.nba.com' };
@@ -43,6 +48,38 @@ export function homeTeamId(actions) {
   return ids.length === 1 ? Number(ids[0]) : null;   // two teams raising scoreHome is a feed this probe cannot read
 }
 
+// rows: [{ period, home, side, yl }]. Per period: the end holding most of each team's attempts (null on a tie or none), how many
+// attempts were at the other end, and how many of those the legacy position puts beyond half court (a heave is taken in the far half).
+export function endsByPeriod(rows) {
+  const out = {};
+  for (const p of [...new Set(rows.map((a) => a.period))].sort((a, b) => a - b)) {
+    const team = (h) => {
+      const r = rows.filter((a) => a.period === p && a.home === h); const l = r.filter((a) => a.side === 'left'), rt = r.filter((a) => a.side === 'right');
+      const end = l.length === rt.length ? null : l.length > rt.length ? 'left' : 'right';
+      const minority = end === null ? [] : end === 'left' ? rt : l;
+      return { end, n: r.length, other: minority.length, otherBeyondHalf: minority.filter((a) => a.yl > (LENGTH_FT / 2 - BASKET_FT) * 10).length };
+    };
+    out[p] = { home: team(true), away: team(false) };
+  }
+  return out;
+}
+const opposite = (e) => (e === 'left' ? 'right' : e === 'right' ? 'left' : null);
+// What one game says about the pattern. Each answer is true, false, or null where the game cannot say (a period with no attempts by a team).
+export function pattern(ends) {
+  const e = (p, t) => ends[p]?.[t]?.end ?? null;
+  const all = (...xs) => (xs.some((x) => x === null) ? null : xs.every(Boolean));
+  const same = (a, b) => (a === null || b === null ? null : a === b);
+  const ot = Object.keys(ends).map(Number).filter((p) => p >= 5);
+  return {
+    firstHalfOneEnd: all(same(e(1, 'home'), e(2, 'home')), same(e(1, 'away'), e(2, 'away'))),
+    secondHalfOneEnd: all(same(e(3, 'home'), e(4, 'home')), same(e(3, 'away'), e(4, 'away'))),
+    teamsAtOppositeEnds: all(...[1, 2, 3, 4].map((p) => same(e(p, 'home'), opposite(e(p, 'away'))))),
+    changeAtHalf: all(same(e(2, 'home'), opposite(e(3, 'home'))), same(e(2, 'away'), opposite(e(3, 'away')))),
+    overtimeKeepsSecondHalf: ot.length ? all(...ot.flatMap((p) => [same(e(p, 'home'), e(4, 'home')), same(e(p, 'away'), e(4, 'away'))])) : null,
+    overtimePeriods: ot.length,
+  };
+}
+
 function selfTest() {
   let pass = 0, fail = 0;
   const ok = (name, cond, got) => { if (cond) pass++; else { fail++; console.log(`FAIL ${name}${got === undefined ? '' : ` (got ${JSON.stringify(got)})`}`); } };
@@ -63,6 +100,26 @@ function selfTest() {
   ok('the home team is the one whose made shots raise scoreHome', homeTeamId(acts) === 7, homeTeamId(acts));
   ok('two teams raising scoreHome is unreadable, not a guess', homeTeamId([...acts, { isFieldGoal: 1, shotResult: 'Made', teamId: 9, scoreHome: '7' }]) === null);
   ok('no made shot is unreadable, not a guess', homeTeamId([{ scoreHome: '0' }]) === null);
+  // Made-up game: home at the right end in the first half, ends changed at half-time, one overtime at the second half's ends, and one
+  // away heave in period 2 taken in the far half.
+  const g = [];
+  const put = (period, home, side, n, yl = 100) => { for (let i = 0; i < n; i++) g.push({ period, home, side, yl }); };
+  for (const p of [1, 2]) { put(p, true, 'right', 5); put(p, false, 'left', 5); }
+  for (const p of [3, 4, 5]) { put(p, true, 'left', 5); put(p, false, 'right', 5); }
+  put(2, false, 'right', 1, 600);
+  const e = endsByPeriod(g);
+  ok('the end of a team-period is where most of its attempts were', e[1].home.end === 'right' && e[1].away.end === 'left' && e[3].home.end === 'left', e[1]);
+  ok('an attempt at the other end is counted, and counted as beyond half court when the legacy position says so', e[2].away.other === 1 && e[2].away.otherBeyondHalf === 1 && e[1].away.other === 0, e[2].away);
+  ok('an attempt at the other end from inside the half is not called a heave', endsByPeriod([...g, { period: 1, home: true, side: 'left', yl: 100 }])[1].home.otherBeyondHalf === 0);
+  const pt = pattern(e);
+  ok('the made-up game follows the pattern on every count', pt.firstHalfOneEnd === true && pt.secondHalfOneEnd === true && pt.teamsAtOppositeEnds === true && pt.changeAtHalf === true && pt.overtimeKeepsSecondHalf === true && pt.overtimePeriods === 1, pt);
+  const flipOt = endsByPeriod(g.map((a) => (a.period === 5 ? { ...a, side: a.side === 'left' ? 'right' : 'left' } : a)));
+  ok('an overtime at the first half\'s ends is read as not keeping the second half\'s', pattern(flipOt).overtimeKeepsSecondHalf === false, pattern(flipOt));
+  const noSwap = endsByPeriod(g.map((a) => (a.period >= 3 ? { ...a, side: a.side === 'left' ? 'right' : 'left' } : a)));
+  ok('a game with no change at half-time is read as such', pattern(noSwap).changeAtHalf === false, pattern(noSwap));
+  ok('a game with no overtime says nothing about overtime', pattern(endsByPeriod(g.filter((a) => a.period <= 4))).overtimeKeepsSecondHalf === null);
+  ok('a period with no attempts by a team gives null, not a pass', pattern(endsByPeriod(g.filter((a) => !(a.period === 3 && a.home)))).secondHalfOneEnd === null);
+  ok('a tie between the ends is no end', endsByPeriod([{ period: 1, home: true, side: 'left', yl: 1 }, { period: 1, home: true, side: 'right', yl: 1 }])[1].home.end === null);
   console.log(`self-test: ${pass} of ${pass + fail} checks passed`);
   if (fail) process.exit(1);
 }
@@ -126,5 +183,55 @@ async function measure() {
   return read === ids.length ? 0 : 1;
 }
 
+async function scan(range) {
+  const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  log(`=== NBA CDN shot orientation, scan ${range} (${new Date().toISOString()}) ===`);
+  log('Read-only, finished games. Totals only; no feed text is kept.');
+  const m = /^(\d{10})-(\d{10})$/.exec(range);
+  if (!m || Number(m[2]) < Number(m[1]) || Number(m[2]) - Number(m[1]) > 249) { log('FAILED: SCAN is not first-last with two 10-digit ids at most 249 apart'); return 1; }
+  const statuses = {}; let read = 0, homeRead = 0; const all = [];
+  const tally = { firstHalfOneEnd: {}, secondHalfOneEnd: {}, teamsAtOppositeEnds: {}, changeAtHalf: {}, overtimeKeepsSecondHalf: {} };
+  const arena = {}; let otPeriods = 0, cells = 0, other = 0, otherBeyond = 0, cellsWithOther = 0;
+  for (let n = Number(m[1]); n <= Number(m[2]); n++) {
+    const id = String(n).padStart(10, '0');
+    const r = await get(`${CDN}/playbyplay/playbyplay_${id}.json`);
+    statuses[r.status] = (statuses[r.status] || 0) + 1;
+    await new Promise((res) => setTimeout(res, 200));
+    const actions = r.json?.game?.actions;
+    if (r.status !== 200 || !Array.isArray(actions)) continue;
+    read++;
+    const home = homeTeamId(actions);
+    if (home === null) continue;
+    homeRead++;
+    const rows = actions.filter((a) => a?.isFieldGoal === 1 && [a.x, a.y, a.xLegacy, a.yLegacy].every(Number.isFinite) && (a.side === 'left' || a.side === 'right')).map((a) => ({ side: a.side, x: a.x, y: a.y, xl: a.xLegacy, yl: a.yLegacy, period: a.period, home: a.teamId === home }));
+    all.push(...rows.map((a) => ({ side: a.side, x: a.x, y: a.y, xl: a.xLegacy, yl: a.yLegacy })));
+    const ends = endsByPeriod(rows); const pt = pattern(ends);
+    for (const k of Object.keys(tally)) tally[k][String(pt[k])] = (tally[k][String(pt[k])] || 0) + 1;
+    otPeriods += pt.overtimePeriods;
+    for (const p of Object.keys(ends)) for (const t of ['home', 'away']) { cells++; other += ends[p][t].other; otherBeyond += ends[p][t].otherBeyondHalf; if (ends[p][t].other) cellsWithOther++; }
+    const code = actions.find((a) => a?.teamId === home && typeof a.teamTricode === 'string')?.teamTricode ?? 'unknown';
+    const first = ends[1]?.home?.end ?? null;
+    arena[code] = arena[code] || { left: 0, right: 0, none: 0 }; arena[code][first ?? 'none']++;
+  }
+  const total = Number(m[2]) - Number(m[1]) + 1;
+  log(`\n## Reads: ${JSON.stringify(statuses)} of ${total} game ids; ${read} with a list of actions; home team read from the score in ${homeRead}`);
+  log(`\n## The fold, over ${all.length} field goal attempts with both positions and a side`);
+  const f = fits(all);
+  for (const s of ['left', 'right']) log(`  at the ${s} end (${f[s].n} attempts): y = 50 + xLegacy/5 within 2 on ${f[s].sameWithin2}; y = 50 - xLegacy/5 within 2 on ${f[s].otherWithin2}; along the court within 2 on ${f[s].alongWithin2}`);
+  log(`\n## Ends by period, over ${homeRead} games (true / false / null where a game cannot say)`);
+  for (const k of Object.keys(tally)) log(`  ${k}: ${JSON.stringify(tally[k])}`);
+  log(`  overtime periods seen: ${otPeriods}`);
+  log(`  team-periods: ${cells}; with an attempt at the other end: ${cellsWithOther}; such attempts: ${other}, of which the legacy position puts ${otherBeyond} beyond half court`);
+  log(`\n## The home team's end in period 1, by home team (${Object.keys(arena).length} home teams)`);
+  const codes = Object.keys(arena).sort();
+  for (const c of codes) log(`  ${c}: left ${arena[c].left}, right ${arena[c].right}${arena[c].none ? `, none ${arena[c].none}` : ''}`);
+  const fixed = codes.filter((c) => (arena[c].left === 0) !== (arena[c].right === 0)).length;
+  log(`  home teams with every game at one end: ${fixed} of ${codes.length}; always left ${codes.filter((c) => arena[c].left && !arena[c].right).length}, always right ${codes.filter((c) => arena[c].right && !arena[c].left).length}`);
+  log('  Not measured: which end holds which bench. The feed names no bench, so the rule that a team defends in front of its own bench in the first half is not tested here.');
+  writeFileSync(`outbox/probe-nba-cdn-orientation-scan-${ts}.txt`, lines.join('\n') + '\n');
+  writeFileSync('outbox/probe-nba-cdn-orientation-scan-latest.txt', lines.join('\n') + '\n');
+  return read > 0 ? 0 : 1;
+}
+
 if (process.argv.includes('--self-test')) selfTest();
-else process.exit(await measure());
+else process.exit(process.env.SCAN ? await scan(String(process.env.SCAN).trim()) : await measure());
