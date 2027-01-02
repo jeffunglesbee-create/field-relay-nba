@@ -8,7 +8,7 @@
 
 | repository | branch | from | to |
 |---|---|---|---|
-| field-relay-nba | main | `4dcdba76` (the previous session doc's commit) | `4eee51e8` the survey, `2445e008` ADR-007, `3aae8ed2` + `797e1d37` the probe, `c3fc5be3` the mirror and the route, `b266e925` the pace fix, then the commit carrying this document |
+| field-relay-nba | main | `4dcdba76` (the previous session doc's commit) | `4eee51e8` the survey, `2445e008` ADR-007, `3aae8ed2` + `797e1d37` the probe, `c3fc5be3` the mirror and the route, `b266e925` the pace fix, the commit carrying this document, then `a7676170` the read-back fix |
 | jubilant-bassoon | main | `ca768f75` | `453777a4` (CONTRACTS.md, byte-identical to the relay's) |
 | field-playground | `claude/keen-einstein-bfpeu9` | `cc31261` | `cbcbfa8` (the page reads the second source) |
 
@@ -60,12 +60,33 @@ The full figures are in `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`, a
 
 - **What:** a game's object being removed from R2 when the game ends, on the real store. **Blocked by:** no mirrored game had ended when this was written (the first, ORL @ DET, tipped about 00:41). **Unblocked when:** that game is final on the CDN scoreboard, about 02:50 to 03:10. **Verify:** `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/nba/cdn/shots?game=0022600487` answers 404 `no mirror for this game`; the list reply no longer holds `0022600487`; and the log of the run that was live at that moment holds the line `removed nba/live/shots/0022600487.json (its game is not in play)` (`gh api repos/jeffunglesbee-create/field-relay-nba/actions/jobs/<job id>/logs`). A check-in for this session is scheduled for 03:10 to run exactly that and add the result below.
 
+**Result, read 2027-01-02 03:10 to 03:17 (the scheduled check-in): VERIFIED.**
+
+- The log of run 53239161122 (started by the 03:00:23 tick) holds `removed nba/live/shots/0022600488.json (its game is not in play)` at 03:00:56 and `removed nba/live/shots/0022600487.json (its game is not in play)` at 03:03:05, and ends with 3 objects under the prefix, the three games then in play. Its summary: 2 removed. So Cloudflare answered both DELETEs with a success.
+- `GET /nba/cdn/shots?game=0022600487` and `?game=0022600488` at 03:10:37: 404 `no mirror for this game`. The list reply held 3 games (PHI @ MIL, DAL @ HOU, BOS @ UTA), each 3.7 to 4.7 s old. ESPN's scoreboard called ORL @ DET and LAC @ TOR `post` at the same read.
+- Guards run 53227073752 (on the pace fix): success.
+
+## The evening's runs started by the Worker, and the second failure of mine they showed
+
+A run exists for each of the eight ticks from 01:30 to 03:15 (created at :23 or :24 past each). Six succeeded. **Two failed, at 02:00 and 03:15, both within 15 s of starting, both with `R2 read-back ...: HTTP 200, sha256 ... (wrote ...)`.**
+
+- **Cause, from the timestamps:** the run before each was making its last pass at that moment (53231368814 from 02:00:33 to 02:00:36; 53239161122 until 03:15:36). The new run wrote a key and read it back, and read the other run's object, written in between. The read-back compared bytes and called any difference a bad write.
+- **What it cost:** no run mirrored from 02:00:37 to 02:15:37 (fifteen minutes) or from 03:15:37 to 03:17 (when I started a run by hand). In those gaps the route served the last objects with their true `mirroredAt`; nothing was served as fresh that was not.
+- **Why my check missed it:** its made-up R2 had one writer. The workflow's own header said two overlapping runs "put the same object in the same place", which I wrote and did not test. They do not: each object carries its own read time.
+- **Fix, `a7676170` (pushed 03:16):** a read-back that holds this mirror's object for the same game with a different `mirroredAt` is another run's write; the key stays unverified and its next write is read back. Anything else is still a bad write, and so is a key that reads back another run's object six writes in a row. A removal answered 404 is an object already gone. The check's R2 has a second writer now: 40 of 40 checks, 46 of 46 on-purpose breaks.
+- **On the fixed code, read 03:46:** the hand-started run 53240932558 (03:17) and the Worker's run 53242320937 (03:30) both succeeded, 231 and 182 play-by-play reads all 200, and the first removed PHI @ MIL's object at 03:25:26. The Worker's run 53243873781 (03:45) was still running 70 s after it started, past the point where the two failures happened. **Not shown on the real store:** the new branch itself. Both finished runs report `0 read-back(s) held another run's object`, so neither met the race; it is proven against the made-up R2 only. Each run's summary prints that count, so the first run that meets it will say so. Guards run 53240895664 on the fix was still in progress at 03:46.
+- **A wrong number in that commit's message:** it says "Six other overlaps that evening did not fail". Counted afterwards from the run list, nine overlaps before the fix did not fail (00:40, 00:54, 01:07, 01:19, 01:30, 01:45, 02:30, 02:45, 03:00) and two did. The message stands as pushed; this is the correction.
+
+## Totals for the evening, read from the logs of the eleven runs that finished (dry run apart)
+
+CDN play-by-play 200 on 3,030 of 3,030 reads; CDN scoreboard 200 on 1,002 of 1,002 (the dry run's one included); 3,030 R2 writes; up to five games in play at once (455 reads in one 91-pass run). The two failed runs printed no summary and are not in these counts. Cloudflare's `Ratelimit` header in run 53239161122: on 299 of 299 answers, lowest remaining 1,198, policy `"rtwo_gw_apigw";q=1200;w=300`.
+
 ## Checks (each run plain and with its on-purpose breaks; Rule 90)
 
 | check | result on the pushed code |
 |---|---|
 | `scripts/check-nba-cdn-shots.mjs` (shape, plan, page cut; synthetic fixture) | 23 of 23; 36 of 36 breaks caught |
-| `scripts/check-nba-cdn-mirror.mjs` (the whole run against a made-up CDN, R2 and clock) | 34 of 34; 39 of 39 breaks caught |
+| `scripts/check-nba-cdn-mirror.mjs` (the whole run against a made-up CDN, R2 and clock) | 40 of 40; 46 of 46 breaks caught (at `a7676170`; 34 and 39 at `b266e925`) |
 | `scripts/check-nba-cdn-shots-route.mjs` (the real Worker export over a made-up R2 binding) | 16 of 16; 17 of 17 breaks caught |
 | `scripts/check-nba-live-shots-route.mjs` (the neighbour route, after my edit beside it) | 9 of 9; 9 of 9 breaks caught |
 | every pre-deploy step of `deploy.yml`, run locally on `c3fc5be3` | 207 of 207 (one, the absence-collapse ratchet, needs the checkout directory to be named `field-relay-nba`; it passed there) |
@@ -83,6 +104,8 @@ Coverage stated plainly: the three relay checks use made-up inputs. The real CDN
 6. **After the push:** the code comment and the commit message of `c3fc5be3` said Cloudflare's `Ratelimit` header shows what is left of the account's shared allowance. That was written from Cloudflare's page and not tested (Rule 100: an untested premise, published). The runs' own counts contradict it: never below 1,194 remaining while 165 to 186 requests were made per run and another job wrote through the same token. The comment now says what was measured and that what the count covers is not known (`b266e925`). The commit message of `c3fc5be3` stands as written and is corrected here.
 7. The relay's `CONTRACTS.md identity check` went red on `c3fc5be3` because the client's copy was pushed about a minute later. Green on a re-run (53222459012) once both were pushed; the client's own check was green (53222559782).
 
+8. **After the release:** the read-back race above. Two runs of eight failed and the mirror was dark for fifteen minutes once. Fixed in `a7676170`.
+
 ## Decisions that are mine, for the owner to confirm or overrule
 
 - **The strict reading of "no archive":** a game's object is removed on the pass that first sees the game ended, so the last shots of a game can be missing from the mirror's final state, and a finished game is served by ESPN's feed only. Keeping a finished game for some minutes would show its last shot and would hold a finished game's play-by-play; I did not choose that.
@@ -93,7 +116,7 @@ Coverage stated plainly: the three relay checks use made-up inputs. The real CDN
 
 ## Not verified, and what would verify it
 
-- **A night of eight or more games at once.** The pace is checked against a made-up CDN only. The most seen is three games at once.
+- **A night of eight or more games at once.** The pace is checked against a made-up CDN only. The most seen is five games at once.
 - **Whether GitHub starts a run for every one of the Worker's requests.** One tick was seen. A tick with no run leaves the objects up to fifteen minutes old, which `mirroredAt` shows and the page marks after 90 s.
 - **Playoffs, and any other evening.** Three games on one evening.
 - **What Cloudflare's `Ratelimit` header counts.** The summary of every run from `b266e925` on prints the header's own text and its policy header.

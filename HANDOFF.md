@@ -14,7 +14,7 @@
 
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "Yes" and "Final confirmation given", ADR-007) — a runner mirror of cdn.nba.com play-by-play and `GET /nba/cdn/shots`: built, deployed, read live on three games; the artifact update is HELD on one question
 
-**HEAD:** `5176c6d8` → `c3fc5be3` (the mirror and the route) → `b266e925` (the pace fix) → the commit carrying this entry · **Branch:** main
+**HEAD:** `5176c6d8` → `c3fc5be3` (the mirror and the route) → `b266e925` (the pace fix) → `79f7db03` (this entry) → `a7676170` (the read-back fix) · **Branch:** main
 
 **Session doc:** outbox/cc-session-2027-01-01-nba-cdn-mirror.md
 
@@ -26,7 +26,8 @@
 - **STAGED:** removal of a game's object when the game ends, on the real store; session doc, "STAGED", with the three commands.
 - **Mine, fixed (session doc, "Defects I made and fixed"):** seven, two of them after the push: a request budget that a night of eight games at once would have spent, and a code comment that claimed what Cloudflare's `Ratelimit` header covers without testing it.
 - **Not measured:** eight or more games at once; playoffs; any other evening.
-- **Next:** the owner's answer on the artifact; the removal reading at about 03:10 UTC.
+- **Added 03:20 UTC, the scheduled check-in:** removal VERIFIED (run 53239161122 removed both finished games' objects; the route answers 404 for them). **A second defect of mine showed:** the Worker's runs at 02:00 and 03:15 failed within 15 s, because a new run's read-back read the object the previous run wrote during its last pass; no run mirrored 02:00:37 to 02:15:37. Fixed in `a7676170` (a read-back tells another run's object from a bad write; 40 of 40 checks, 46 of 46 breaks). Session doc, "The evening's runs".
+- **Next:** the owner's answer on the artifact. The fixed read-back has run clean on two finished runs (03:17, 03:30) without meeting the race, so its new branch is proven on a made-up R2 only; a run's summary line `N read-back(s) held another run's object` with N above 0 is the first real sighting. Guards run 53240895664 on the fix was in progress at 03:46 UTC.
 
 ## SESSION CLOSE-OUT — 2027-01-01 (owner: "A2, a misunderstanding of 'do not start plan' the prerequisites were satisfied and this should never have been held.") — player plan step 4, a past season's player rows: DONE, read back 2027-01-02 03:36 UTC (released 2027-01-01 22:08 UTC; the fill finished 02:20 UTC in two runs)
 
