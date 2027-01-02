@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * check-gio-r2-depth.mjs — Tests and mutation checks for Pass 2 GIO journalism:
- *   - src/gio-r2-depth.js (R2 BSD player run, GET /v2/gio/player, R2 process vs. scoreboard, R2 fault lines)
+ *   - src/gio-r2-depth.js (R2 BSD player run, R2 process vs. scoreboard, R2 fault lines)
  *   - Pass 2 team-level (non-rematch) prior brief callbacks & ADR-002-safe formatEditorialPromptPacket
  *   - src/context-assembler.js buildGioArchiveEditorialContext (finalized-only, zero drama_peak leakage)
  *
@@ -14,17 +14,10 @@ import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { register } from 'node:module';
-
-// The worker imports @cloudflare/puppeteer, which only the Workers build resolves (as in scripts/check-shot-figures.mjs).
-register('data:text/javascript,' + encodeURIComponent(
-  "export async function resolve(s, c, next) { if (s === '@cloudflare/puppeteer') return { url: 'data:text/javascript,export default {}', shortCircuit: true }; return next(s, c); }"));
 
 const HERE = fileURLToPath(import.meta.url);
 const R2_SRC = fileURLToPath(new URL('../src/gio-r2-depth.js', import.meta.url));
 const R2_MOD_PATH = process.env.GIO_R2_MODULE || R2_SRC;
-const INDEX_SRC = fileURLToPath(new URL('../src/index.js', import.meta.url));
-const INDEX_MOD_PATH = process.env.GIO_INDEX_MODULE || INDEX_SRC;
 
 const r2Mod = await import(pathToFileURL(R2_MOD_PATH).href);
 const {
@@ -34,7 +27,6 @@ const {
   analyzeSoccerProcessFromR2,
   computeR2FaultLines,
   selectKeyActorIdsFromIncidents,
-  handleV2GioPlayerRoute,
 } = r2Mod;
 
 const journMod = await import(pathToFileURL(fileURLToPath(new URL('../src/gio-journalism.js', import.meta.url))).href);
@@ -560,11 +552,9 @@ check('C1', 'every sentence says only what was counted: one dismissal is said, a
 const asyncFailures = [];
 async function runAsync() {
   try {
-    // P10: GET /v2/gio/player guards & 200 response
-    const r400 = await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa'), env: {} });
-    assert.equal(r400.status, 400);
-    const r503 = await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528'), env: {} });
-    assert.equal(r503.status, 503);
+    // P10: the loader on six stored matches. GET /v2/gio/player was this loader's route until player plan step 6 (2027-01-02); the route is now
+    // src/player-intel.js and its cases are scripts/check-player-intel.mjs. The loader stays, read through actorMemory (P13).
+    const { loadPlayerRunFromArchive } = r2Mod;
 
     const fakeRows = Array.from({ length: 6 }, (_, i) => ({
       id: `epl_${i}`,
@@ -598,24 +588,13 @@ async function runAsync() {
         };
       },
     };
-    const r200 = await handleV2GioPlayerRoute({
-      url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528&name=J.+Gomes'),
-      env: { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket },
-    });
-    assert.equal(r200.status, 200);
-    const body = await r200.json();
+    const body = await loadPlayerRunFromArchive({ db: fakeDb, bucket: fakeBucket, sport: 'epl', teamName: 'Aston Villa', playerId: 528, playerName: 'J. Gomes', assembledAt: ASSEMBLED });
     assert.equal(body.schema, 'field.gio.player.v1');
     assert.equal(body.status, 'found');
     assert.equal(body.counts.appearances, 6);
 
-    // P10b: the deployed worker routes it (src/index.js), with the source stamp the route map gives it.
-    const worker = (await import(pathToFileURL(INDEX_MOD_PATH).href)).default;
-    const routed = await worker.fetch(new Request('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528'),
-      { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket }, { waitUntil() {}, passThroughOnException() {} });
-    assert.equal(routed.status, 200);
-    assert.equal((await routed.json()).schema, 'field.gio.player.v1');
-    assert.equal(routed.headers.get('X-FIELD-Source'), 'd1:ARCHIVE_DB + r2:FIELD_DATA');
-    const lower = await (await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=aston+villa&playerId=528'), env: { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket } })).json();
+    // P10b: the club and the competition are spelled as the archive spells them, whatever the caller's spelling.
+    const lower = await loadPlayerRunFromArchive({ db: fakeDb, bucket: fakeBucket, sport: 'epl', teamName: 'aston villa', playerId: 528, playerName: null, assembledAt: ASSEMBLED });
     assert.match(lower.brief.text, /Aston Villa/, 'the club as the archive spells it');
     assert.match(lower.brief.text, /\bEPL\b/, 'the competition as the archive spells it');
     assert.equal(lower.team, 'Aston Villa');
@@ -665,7 +644,6 @@ async function runAsync() {
 
     // P13: the loader and the journalism route's actor memory. Six finished matches of Aston Villa, player 528 sent off in the sixth (tonight), and one
     // later match that an earlier game's note must not read. Every stored copy is final unless the case says otherwise.
-    const { loadPlayerRunFromArchive } = r2Mod;
     const villa = Array.from({ length: 7 }, (_, i) => ({ id: `epl_m${i + 1}`, date: `2026-10-0${i + 1}`, home: 'Aston Villa', away: 'Chelsea', bsd_event_id: String(2001 + i), finalized_at: `2026-10-0${i + 1} 17:00:00` }));
     const dbOf = (matches) => ({
       prepare(sql) {
@@ -757,7 +735,6 @@ const MUTATIONS = [
   ['M33 a note is written before tonight\'s full-time copy', 'if (db && incObj?.final === true) {', 'if (db && incObj) {'],
   ['M34 a run that does not reach the game is attached', "if (run.status !== 'found' || run.window.to !== gameDay) return;", "if (run.status !== 'found') return;"],
   ['M35 one dismissal is not said', 'if (dismissals >= 1) {', 'if (dismissals >= 2) {'],
-  ['M36 the player route is not wired', "if (pathname === '/v2/gio/player') return handleV2GioPlayerRoute({ url, env, corsHeaders: CORS });", '', 'index'],
   ['M37 the sentence takes the caller\'s spelling of the competition', 'league: league || rows[0]?.league, matchRecords', 'league: league || sport, matchRecords'],
   ['M38 the sentence takes the caller\'s spelling of the club', 'teamName: named, sport', 'teamName, sport'],
   ['M39 a name with a digit goes into the sentence', "const plain = (name, instead) => (/\\d/.test(String(name)) ? instead : name);", 'const plain = (name) => name;'],
@@ -766,10 +743,9 @@ const MUTATIONS = [
 ];
 
 const src = readFileSync(R2_SRC, 'utf8');
-const indexSrc = readFileSync(INDEX_SRC, 'utf8');
 let caught = 0;
-for (const [name, from, to, target] of MUTATIONS) {
-  const [source, file, envName] = target === 'index' ? [indexSrc, INDEX_SRC, 'GIO_INDEX_MODULE'] : [src, R2_SRC, 'GIO_R2_MODULE'];
+for (const [name, from, to] of MUTATIONS) {
+  const [source, file, envName] = [src, R2_SRC, 'GIO_R2_MODULE'];
   const occurrences = source.split(from).length - 1;
   assert.equal(occurrences, 1, `mutation anchor must appear once: ${name}`);
   const tmp = path.join(path.dirname(file), `.gio-r2-mutant-${Date.now()}.mjs`);

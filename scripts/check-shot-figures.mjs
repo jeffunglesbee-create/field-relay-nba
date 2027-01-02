@@ -309,6 +309,8 @@ const mod = await import(pathToFileURL(path.join(SRC, 'shot-figures.js')).href).
     'ambient-do.js': [5, 'the live shot list forwarded to the client as BSD sends it'],
     'gio-r2-depth.js': [3, 'the process finding: the shot list is present, it is read through countsAsShot, and the provenance label names the field'],
     'player-measures.js': [2, 'the player-measure definition, scripts/player-measures.mjs byte for byte: it tests that the shot list is present and keeps the entries countsAsShot keeps. The shot rules are handed to it; it writes none'],
+    'player-intel.js': [1, 'the stored full-time shot list of one match, taken out of the stored file and handed whole to the laboratory\'s built analyses together with countsAsShot and isOnTarget. Nothing is counted in that file'],
+    'player-intel.bundle.js': [1, 'the laboratory\'s built analyses, a byte copy: the provenance label of a shot fact names the field it rests on. The shot lines are kept and marked by countsAsShot and isOnTarget, which the route hands in; the built file writes no shot rule'],
   };
   const found = {};
   for (const name of fs.readdirSync(SRC).filter(n => n.endsWith('.js') && n !== 'shot-figures.js').sort()) {

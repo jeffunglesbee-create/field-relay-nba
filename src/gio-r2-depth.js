@@ -14,14 +14,15 @@
  * SERVED (read from the bucket, verified on real captures): `bsdR2PrefixForSport`, `analyzeSoccerProcessFromR2` (stats.json),
  * `computeR2FaultLines` (incidents.json) and `loadSoccerR2Enrichment`, called by `GET /v2/gio/journalism`; the player run
  * (`parsePlayerMatchLine`, `analyzePlayerRun`, `loadPlayerRunFromArchive`, `selectKeyActorIdsFromIncidents`), which fills that route's
- * `actorMemory`; and `handleV2GioPlayerRoute`, routed as `GET /v2/gio/player`.
+ * `actorMemory`.
  *
  * The player run was held back from 2026-12-27 until `bsd/<prefix>/<bsd_event_id>/lineups.json` was written
  * (docs/CC-CMD-2026-12-27-bsd-lineups-capture.md: runner 12-28, hourly lane 12-29). What it will not say:
  *   - anything from a stored copy the hourly finalize pass has not replaced (`final: 'true'`), so a match can be missing for a while;
  *   - that a player was absent, unused or played to the end where the provider's own sheet or substitutions leave that unknown (its null ids);
  *   - anything about a match before the player is first on that club's sheet.
- * `GET /v2/gio/player` has no client of its own: field-tonight reads the same run through `actorMemory`.
+ * `GET /v2/gio/player` was this run until player plan step 6 (2027-01-02); it is now the record made from the stored player rows
+ * (src/player-intel.js), and this run is read only through `actorMemory`.
  */
 
 const PLAYER_MIN_APPEARANCES = 5;
@@ -614,7 +615,7 @@ export function selectKeyActorIdsFromIncidents(incidentsBody, maxActors = 2) {
   return picked;
 }
 
-// ── 3. R2 fetch helpers & HTTP handler: GET /v2/gio/player ───────────────────
+// ── 3. R2 fetch helpers ───────────────────────────────────────────────────────
 
 async function readR2Json(bucket, key) {
   if (!bucket || !key) return null;
@@ -774,54 +775,4 @@ export async function loadSoccerR2Enrichment({ db, bucket, game, peers, assemble
   }
 
   return { process, actorMemory, r2Threads };
-}
-
-/**
- * HTTP handler: `GET /v2/gio/player?sport=<sport>&team=<team>&playerId=<id>[&name=<name>]`
- */
-export async function handleV2GioPlayerRoute({ url, env, corsHeaders = {} }) {
-  const sport = url.searchParams.get('sport');
-  const team = url.searchParams.get('team');
-  const playerId = url.searchParams.get('playerId');
-  const playerName = url.searchParams.get('name') || null;
-
-  if (!sport || !team || !playerId || finite(playerId) === null) {
-    return new Response(
-      JSON.stringify({ ok: false, error: 'missing or invalid query params: sport, team, playerId' }),
-      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
-  if (!env?.ARCHIVE_DB || !env?.FIELD_DATA) {
-    return new Response(
-      JSON.stringify({ ok: false, error: 'archive or R2 data store unavailable' }),
-      { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
-
-  try {
-    const assembledAt = new Date().toISOString();
-    const payload = await loadPlayerRunFromArchive({
-      db: env.ARCHIVE_DB,
-      bucket: env.FIELD_DATA,
-      sport,
-      teamName: team,
-      playerId: Number(playerId),
-      playerName,
-      assembledAt,
-    });
-    const status = payload.status === 'not_applicable' ? 404 : 200;
-    return new Response(JSON.stringify(payload), {
-      status,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=300',
-      },
-    });
-  } catch (err) {
-    return new Response(
-      JSON.stringify({ ok: false, error: 'archive player read failed', detail: String(err?.message || err) }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
 }

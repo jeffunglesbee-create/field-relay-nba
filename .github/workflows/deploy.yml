@@ -854,6 +854,17 @@ jobs:
           node scripts/check-backfill-bsd-player-files.mjs
           node scripts/check-backfill-bsd-past-season.mjs
 
+      # Player plan step 6 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): GET /v2/gio/player is the record the laboratory's analyses make
+      # from the stored player rows. The route (src/player-intel.js) runs the laboratory's built file (src/player-intel.bundle.js). This check puts saved
+      # made-up matches into the relay's own tables and fails when the route's answer for a player is not the laboratory's expected one, or when the built
+      # file is not the one the route says it runs. Offline: node:sqlite for D1, an in-memory R2. The three shared files are the laboratory's, byte for byte:
+      # its drift-sentinel compares them with its pin every day.
+      - name: The player route gives the laboratory's answers on the saved matches, and the check can fail
+        if: always()
+        run: |
+          node scripts/check-player-intel.mjs
+          node scripts/check-player-intel.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
       # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks

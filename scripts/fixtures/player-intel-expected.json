@@ -1,0 +1,2193 @@
+{
+ "about": "What the saved matches (player-intel-fixture.json) must give for each player asked about: the count of what was read, and the record. Made by field-laboratory scripts/check-player-intel.mjs --write; the same bytes are in field-relay-nba.",
+ "answers": [
+  {
+   "ask": {
+    "playerId": 7001,
+    "name": "Made Up Subject"
+   },
+   "reads": {
+    "version": 1,
+    "seasons": {
+     "eflcup": 121,
+     "epl": 120
+    },
+    "league": "epl",
+    "league_season": 120,
+    "rows": 12,
+    "left_out": {
+     "earlier_seasons": 2,
+     "season_not_settled": 0
+    },
+    "others": {
+     "players": 77,
+     "rows": 770
+    },
+    "points": {
+     "stated": true,
+     "matches": 30,
+     "rows": 10
+    },
+    "sendings_off": {
+     "known": 11,
+     "not_known": 1
+    },
+    "shots": {
+     "event_id": 500029,
+     "listed": 9,
+     "counted": 7,
+     "his": 4,
+     "why": null
+    },
+    "written_to": "2027-01-01T09:30:07.088Z"
+   },
+   "record": {
+    "player": {
+     "id": "7001",
+     "name": "Made Up Subject"
+    },
+    "rules": {
+     "latest": 5,
+     "one_in": 60,
+     "arrangements": 20000,
+     "compare_minutes": 450,
+     "fewest_others": 10,
+     "figures": [
+      "minutes",
+      "start",
+      "position",
+      "shot",
+      "on_target",
+      "xg",
+      "goal",
+      "assist",
+      "pass",
+      "tackle",
+      "interception",
+      "card",
+      "duel"
+     ]
+    },
+    "left_out": [],
+    "entries": [
+     {
+      "analysis": "change",
+      "figure": "minutes",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "minutes a match: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "start",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "share of matches started: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "position",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "position: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "shot",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's shots per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 4.4 shots per 90 minutes (22 in 450 minutes)",
+        "value": 4.4,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 7 matches before: 0.4 shots per 90 minutes (3 in 630 minutes)",
+        "value": 0.42857142857142855,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 7
+       },
+       {
+        "statement": "Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far",
+        "value": 0.0012626262626262627,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 630 in the 7 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "7 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's shots per 90 minutes rose over the last 5 matches. In the last 5 matches: 4.4 shots per 90 minutes (22 in 450 minutes). In the 7 matches before: 0.4 shots per 90 minutes (3 in 630 minutes). Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 630 in the 7 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "on_target",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's shots on target per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes)",
+        "value": 2,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 7 matches before: 0.0 shots on target per 90 minutes (0 in 630 minutes)",
+        "value": 0,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 7
+       },
+       {
+        "statement": "Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far",
+        "value": 0.0012626262626262627,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 630 in the 7 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "7 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's shots on target per 90 minutes rose over the last 5 matches. In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes). In the 7 matches before: 0.0 shots on target per 90 minutes (0 in 630 minutes). Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 630 in the 7 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "xg",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's expected goals per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes)",
+        "value": 0.8360000000000001,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 7 matches before: 0.02 expected goals per 90 minutes (0.15 in 630 minutes)",
+        "value": 0.021428571428571432,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 7
+       },
+       {
+        "statement": "Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far",
+        "value": 0.0012626262626262627,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 630 in the 7 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "7 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's expected goals per 90 minutes rose over the last 5 matches. In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes). In the 7 matches before: 0.02 expected goals per 90 minutes (0.15 in 630 minutes). Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 630 in the 7 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "goal",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: 0.20 goals per 90 minutes (1 in 450 minutes) in the last 5 matches and 0.00 goals per 90 minutes (0 in 630 minutes) in the 7 matches before. Of all 792 ways to choose 5 of the 12 matches, 636 move one of the 7 figures as far, the one that happened among them"
+     },
+     {
+      "analysis": "change",
+      "figure": "assist",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "pass",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's passes per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes)",
+        "value": 64,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 7 matches before: 29.7 passes per 90 minutes (208 in 630 minutes)",
+        "value": 29.714285714285715,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 7
+       },
+       {
+        "statement": "Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far",
+        "value": 0.0012626262626262627,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 630 in the 7 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "7 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's passes per 90 minutes rose over the last 5 matches. In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes). In the 7 matches before: 29.7 passes per 90 minutes (208 in 630 minutes). Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 630 in the 7 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "tackle",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "interception",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "interceptions per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "card",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.00 cards per 90 minutes (0 in 450 minutes) in the last 5 matches and 0.14 cards per 90 minutes (1 in 630 minutes) in the 7 matches before. Of all 792 ways to choose 5 of the 12 matches, 792 move one of the 7 figures as far, the one that happened among them"
+     },
+     {
+      "analysis": "change",
+      "figure": "duel",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's share of duels won rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 67% of duels won (20 of 30)",
+        "value": 0.6666666666666666,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 7 matches before: 50% of duels won (21 of 42)",
+        "value": 0.5,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 7
+       },
+       {
+        "statement": "Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far",
+        "value": 0.0012626262626262627,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 630 in the 7 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "7 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's share of duels won rose over the last 5 matches. In the last 5 matches: 67% of duels won (20 of 30). In the 7 matches before: 50% of duels won (21 of 42). Of all 792 ways to choose 5 of the 12 matches, only the one that happened moves one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 7 matches before. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 630 in the 7 matches before."
+     },
+     {
+      "analysis": "trend",
+      "figure": "shot",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's shots per 90 minutes rose across the 12 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 6 matches: 0.5 shots per 90 minutes (3 in 540 minutes)",
+        "value": 0.5,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "In the last 6 matches: 3.7 shots per 90 minutes (22 in 540 minutes)",
+        "value": 3.6666666666666665,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "Of 10,000 orders of the 12 matches, drawn from a fixed start, 56 move one of the 7 figures as far",
+        "value": 0.005699430056994301,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "540 minutes were played in the last 6 matches and 540 in the first 6 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "7 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's shots per 90 minutes rose across the 12 matches. In the first 6 matches: 0.5 shots per 90 minutes (3 in 540 minutes). In the last 6 matches: 3.7 shots per 90 minutes (22 in 540 minutes). Of 10,000 orders of the 12 matches, drawn from a fixed start, 56 move one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 540 minutes were played in the last 6 matches and 540 in the first 6 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "on_target",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's shots on target per 90 minutes rose across the 12 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 6 matches: 0.0 shots on target per 90 minutes (0 in 540 minutes)",
+        "value": 0,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "In the last 6 matches: 1.7 shots on target per 90 minutes (10 in 540 minutes)",
+        "value": 1.6666666666666667,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far",
+        "value": 0.0029997000299970002,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "540 minutes were played in the last 6 matches and 540 in the first 6 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "7 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's shots on target per 90 minutes rose across the 12 matches. In the first 6 matches: 0.0 shots on target per 90 minutes (0 in 540 minutes). In the last 6 matches: 1.7 shots on target per 90 minutes (10 in 540 minutes). Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 540 minutes were played in the last 6 matches and 540 in the first 6 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "xg",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's expected goals per 90 minutes rose across the 12 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 6 matches: 0.03 expected goals per 90 minutes (0.15 in 540 minutes)",
+        "value": 0.025000000000000005,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "In the last 6 matches: 0.70 expected goals per 90 minutes (4.18 in 540 minutes)",
+        "value": 0.6966666666666668,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far",
+        "value": 0.0029997000299970002,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "540 minutes were played in the last 6 matches and 540 in the first 6 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "7 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's expected goals per 90 minutes rose across the 12 matches. In the first 6 matches: 0.03 expected goals per 90 minutes (0.15 in 540 minutes). In the last 6 matches: 0.70 expected goals per 90 minutes (4.18 in 540 minutes). Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 540 minutes were played in the last 6 matches and 540 in the first 6 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "goal",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: 0.00 goals per 90 minutes (0 in 540 minutes) in the first 6 matches and 0.17 goals per 90 minutes (1 in 540 minutes) in the last 6 matches. Of 10,000 orders of the 12 matches, drawn from a fixed start, 4,167 move one of the 7 figures as far"
+     },
+     {
+      "analysis": "trend",
+      "figure": "assist",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "pass",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's passes per 90 minutes rose across the 12 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 6 matches: 30.0 passes per 90 minutes (180 in 540 minutes)",
+        "value": 30,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "In the last 6 matches: 58.0 passes per 90 minutes (348 in 540 minutes)",
+        "value": 58,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "Of 10,000 orders of the 12 matches, drawn from a fixed start, 33 move one of the 7 figures as far",
+        "value": 0.0033996600339966003,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "540 minutes were played in the last 6 matches and 540 in the first 6 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "7 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's passes per 90 minutes rose across the 12 matches. In the first 6 matches: 30.0 passes per 90 minutes (180 in 540 minutes). In the last 6 matches: 58.0 passes per 90 minutes (348 in 540 minutes). Of 10,000 orders of the 12 matches, drawn from a fixed start, 33 move one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 540 minutes were played in the last 6 matches and 540 in the first 6 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "tackle",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "interception",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "interceptions per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "card",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.17 cards per 90 minutes (1 in 540 minutes) in the first 6 matches and 0.00 cards per 90 minutes (0 in 540 minutes) in the last 6 matches. Of 10,000 orders of the 12 matches, drawn from a fixed start, 6,838 move one of the 7 figures as far"
+     },
+     {
+      "analysis": "trend",
+      "figure": "duel",
+      "matches": 12,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject's share of duels won rose across the 12 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 6 matches: 50% of duels won (18 of 36)",
+        "value": 0.5,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "In the last 6 matches: 64% of duels won (23 of 36)",
+        "value": 0.6388888888888888,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 6
+       },
+       {
+        "statement": "Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far",
+        "value": 0.0029997000299970002,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 12
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "still possible",
+        "by": "A player was sent off in 1 of the 12 matches: 2026-11-24"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "540 minutes were played in the last 6 matches and 540 in the first 6 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 2,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "7 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Made Up Subject's share of duels won rose across the 12 matches. In the first 6 matches: 50% of duels won (18 of 36). In the last 6 matches: 64% of duels won (23 of 36). Of 10,000 orders of the 12 matches, drawn from a fixed start, 29 move one of the 7 figures as far. Not tested: the opponents in those matches were weaker or stronger. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 6 matches and in the first 6 matches. Still possible: a sending-off changed one of the matches. A player was sent off in 1 of the 12 matches: 2026-11-24. Ruled out: too few minutes to go on. 540 minutes were played in the last 6 matches and 540 in the first 6 matches."
+     },
+     {
+      "analysis": "comparison",
+      "figure": "shot",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "shots per 90 minutes: 2.0 shots per 90 minutes (20 in 900 minutes) against 1.3 shots per 90 minutes (289 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 5,028 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "on_target",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "shots on target per 90 minutes: 0.8 shots on target per 90 minutes (8 in 900 minutes) against 0.8 shots on target per 90 minutes (166 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 20,000 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "xg",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "expected goals per 90 minutes: 0.35 expected goals per 90 minutes (3.48 in 900 minutes) against 0.24 expected goals per 90 minutes (48.25 in 18,424 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 12,185 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "goal",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: 0.10 goals per 90 minutes (1 in 900 minutes) against 0.40 goals per 90 minutes (89 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 14,253 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "assist",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: 0.00 assists per 90 minutes (0 in 900 minutes) against 0.11 assists per 90 minutes (22 in 17,520 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 18,143 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "pass",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "passes per 90 minutes: 43.6 passes per 90 minutes (436 in 900 minutes) against 43.4 passes per 90 minutes (9,602 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 20,000 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "tackle",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: 2.0 tackles per 90 minutes (20 in 900 minutes) against 1.6 tackles per 90 minutes (347 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 18,102 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "interception",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject stands above the other midfielders in the league on interceptions per 90 minutes",
+      "reasoning": "The player's matches differ from the others' by more than dealing the same matches out between players explains",
+      "facts": [
+       {
+        "statement": "Made Up Subject: 4.0 interceptions per 90 minutes (40 in 900 minutes)",
+        "value": 4,
+        "how": "summed over the league matches where it is recorded",
+        "rests_on": 10
+       },
+       {
+        "statement": "The 23 other midfielders with 450 minutes or more: 1.1 interceptions per 90 minutes (240 in 19,908 minutes)",
+        "value": 1.0849909584086799,
+        "how": "summed over the league matches where it is recorded",
+        "rests_on": 230
+       },
+       {
+        "statement": "Above 23 and below 0 of the 23 the figure can be counted for",
+        "value": 23,
+        "how": "each player's own figure, set beside this one",
+        "rests_on": 230
+       },
+       {
+        "statement": "Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, none moves one of the 10 figures as far",
+        "value": 0.00004999750012499375,
+        "how": "whole matches dealt between players, each figure in units of its own spread",
+        "rests_on": 230
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the team's strength rather than the player's own play",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "Made Up Subject played 900 minutes in the league, and each of those compared played 450 or more"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "against the same position in the same league",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "Compared with 23 other midfielders in the same league with 450 minutes or more",
+       "Positions are the provider's broad ones, so wide and central players are compared together",
+       "A gap that more than 1 dealing of the same matches in 60 would match is not reported",
+       "10 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The dealings treat every player's matches as interchangeable, so the team around a player is not accounted for"
+      ],
+      "paragraph": "Made Up Subject stands above the other midfielders in the league on interceptions per 90 minutes. Made Up Subject: 4.0 interceptions per 90 minutes (40 in 900 minutes). The 23 other midfielders with 450 minutes or more: 1.1 interceptions per 90 minutes (240 in 19,908 minutes). Above 23 and below 0 of the 23 the figure can be counted for. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, none moves one of the 10 figures as far. Not tested: the team's strength rather than the player's own play. Ruled out: too few minutes to go on. Made Up Subject played 900 minutes in the league, and each of those compared played 450 or more."
+     },
+     {
+      "analysis": "comparison",
+      "figure": "card",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.10 cards per 90 minutes (1 in 900 minutes) against 0.14 cards per 90 minutes (30 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 20,000 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "duel",
+      "matches": 10,
+      "last_match": "2026-11-28",
+      "outcome": "nothing notable",
+      "why": "share of duels won: 57% of duels won (34 of 60) against 50% of duels won (670 of 1,333) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 19,752 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "match",
+      "figure": "",
+      "matches": 1,
+      "last_match": "2026-11-28",
+      "outcome": "found",
+      "claim": "Made Up Subject played 90 minutes on 2026-11-28",
+      "reasoning": "",
+      "facts": [
+       {
+        "statement": "90 minutes, from the start, as a midfielder",
+        "value": 90,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "4 shots, 2 on target",
+        "value": 4,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0.86 expected goals",
+        "value": 0.86,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "1 goal",
+        "value": 1,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0 assists",
+        "value": 0,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "64 passes",
+        "value": 64,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "2 tackles",
+        "value": 2,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "4 interceptions",
+        "value": 4,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "4 of 6 duels won",
+        "value": 4,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0 yellow cards",
+        "value": 0,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "A shot at 12', worth 0.08 expected goals: not on target",
+        "value": 12,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "A shot at 45+2', worth 0.31 expected goals: on target",
+        "value": 45.02,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "A shot at 67', worth 0.42 expected goals: a goal",
+        "value": 67,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "A shot at 88', worth 0.05 expected goals: not on target",
+        "value": 88,
+        "how": "reported",
+        "rests_on": 1
+       }
+      ],
+      "alternatives": [],
+      "standing": "counted",
+      "unsettled": 0,
+      "period": "2026-11-28",
+      "method": {
+       "name": "one match, read off its row",
+       "version": 1,
+       "needs": 1
+      },
+      "as_of": "2027-01-01T09:30:07.088Z",
+      "limits": [
+       "Read off one match's row; it says nothing about any other match"
+      ],
+      "paragraph": "Made Up Subject played 90 minutes on 2026-11-28. 90 minutes, from the start, as a midfielder. 4 shots, 2 on target. 0.86 expected goals. 1 goal. 0 assists. 64 passes. 2 tackles. 4 interceptions. 4 of 6 duels won. 0 yellow cards. A shot at 12', worth 0.08 expected goals: not on target. A shot at 45+2', worth 0.31 expected goals: on target. A shot at 67', worth 0.42 expected goals: a goal. A shot at 88', worth 0.05 expected goals: not on target."
+     }
+    ]
+   }
+  },
+  {
+   "ask": {
+    "playerId": 7002,
+    "name": "Invented Second"
+   },
+   "reads": {
+    "version": 1,
+    "seasons": {
+     "epl": 120
+    },
+    "league": "epl",
+    "league_season": 120,
+    "rows": 10,
+    "left_out": {
+     "earlier_seasons": 1,
+     "season_not_settled": 0
+    },
+    "others": {
+     "players": 77,
+     "rows": 770
+    },
+    "points": {
+     "stated": true,
+     "matches": 30,
+     "rows": 10
+    },
+    "sendings_off": {
+     "known": 10,
+     "not_known": 0
+    },
+    "shots": {
+     "event_id": 500030,
+     "listed": null,
+     "counted": null,
+     "his": null,
+     "why": "no full-time shot list on file for this match"
+    },
+    "written_to": "2027-01-01T09:30:07.088Z"
+   },
+   "record": {
+    "player": {
+     "id": "7002",
+     "name": "Invented Second"
+    },
+    "rules": {
+     "latest": 5,
+     "one_in": 60,
+     "arrangements": 20000,
+     "compare_minutes": 450,
+     "fewest_others": 10,
+     "figures": [
+      "minutes",
+      "start",
+      "position",
+      "shot",
+      "on_target",
+      "xg",
+      "goal",
+      "assist",
+      "pass",
+      "tackle",
+      "interception",
+      "card",
+      "duel"
+     ]
+    },
+    "left_out": [],
+    "entries": [
+     {
+      "analysis": "change",
+      "figure": "minutes",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "minutes a match: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "start",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "share of matches started: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "position",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "position: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "shot",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's shots per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 4.6 shots per 90 minutes (23 in 450 minutes)",
+        "value": 4.6,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 5 matches before: 0.4 shots per 90 minutes (2 in 450 minutes)",
+        "value": 0.4,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them",
+        "value": 0.007936507936507936,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the 5 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "6 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's shots per 90 minutes rose over the last 5 matches. In the last 5 matches: 4.6 shots per 90 minutes (23 in 450 minutes). In the 5 matches before: 0.4 shots per 90 minutes (2 in 450 minutes). Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the 5 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "on_target",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's shots on target per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes)",
+        "value": 2,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 5 matches before: 0.0 shots on target per 90 minutes (0 in 450 minutes)",
+        "value": 0,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them",
+        "value": 0.007936507936507936,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the 5 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "6 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's shots on target per 90 minutes rose over the last 5 matches. In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes). In the 5 matches before: 0.0 shots on target per 90 minutes (0 in 450 minutes). Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the 5 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "xg",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's expected goals per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes)",
+        "value": 0.8360000000000001,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 5 matches before: 0.02 expected goals per 90 minutes (0.10 in 450 minutes)",
+        "value": 0.02,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them",
+        "value": 0.007936507936507936,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the 5 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "6 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's expected goals per 90 minutes rose over the last 5 matches. In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes). In the 5 matches before: 0.02 expected goals per 90 minutes (0.10 in 450 minutes). Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the 5 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "goal",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "assist",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "pass",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's passes per 90 minutes rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes)",
+        "value": 64,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 5 matches before: 29.6 passes per 90 minutes (148 in 450 minutes)",
+        "value": 29.6,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them",
+        "value": 0.007936507936507936,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the 5 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "6 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's passes per 90 minutes rose over the last 5 matches. In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes). In the 5 matches before: 29.6 passes per 90 minutes (148 in 450 minutes). Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the 5 matches before."
+     },
+     {
+      "analysis": "change",
+      "figure": "tackle",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "interception",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "interceptions per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "change",
+      "figure": "card",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.00 cards per 90 minutes (0 in 450 minutes) in the last 5 matches and 0.20 cards per 90 minutes (1 in 450 minutes) in the 5 matches before. Of all 252 ways to choose 5 of the 10 matches, 252 move one of the 6 figures as far, the one that happened among them"
+     },
+     {
+      "analysis": "change",
+      "figure": "duel",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's share of duels won rose over the last 5 matches",
+      "reasoning": "The last matches differ from the ones before by more than rearranging the same matches explains",
+      "facts": [
+       {
+        "statement": "In the last 5 matches: 67% of duels won (20 of 30)",
+        "value": 0.6666666666666666,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the 5 matches before: 50% of duels won (15 of 30)",
+        "value": 0.5,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them",
+        "value": 0.007936507936507936,
+        "how": "whole matches moved together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the 5 matches before"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the last five matches against the ones before",
+       "version": 1,
+       "needs": 9
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "The last 5 matches against the ones before; it does not say when the change came or why",
+       "A change that more than 1 arrangement of the same matches in 60 would match is not reported",
+       "6 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The arrangements treat matches as interchangeable, so a run of weak opponents is not chance; that is for the evidence test",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's share of duels won rose over the last 5 matches. In the last 5 matches: 67% of duels won (20 of 30). In the 5 matches before: 50% of duels won (15 of 30). Of all 252 ways to choose 5 of the 10 matches, 2 move one of the 6 figures as far, the one that happened among them. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the 5 matches before. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the 5 matches before. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the 5 matches before."
+     },
+     {
+      "analysis": "trend",
+      "figure": "shot",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's shots per 90 minutes rose across the 10 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 5 matches: 0.4 shots per 90 minutes (2 in 450 minutes)",
+        "value": 0.4,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the last 5 matches: 4.6 shots per 90 minutes (23 in 450 minutes)",
+        "value": 4.6,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of 10,000 orders of the 10 matches, drawn from a fixed start, 94 move one of the 6 figures as far",
+        "value": 0.009499050094990502,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the first 5 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "6 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's shots per 90 minutes rose across the 10 matches. In the first 5 matches: 0.4 shots per 90 minutes (2 in 450 minutes). In the last 5 matches: 4.6 shots per 90 minutes (23 in 450 minutes). Of 10,000 orders of the 10 matches, drawn from a fixed start, 94 move one of the 6 figures as far. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the first 5 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "on_target",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's shots on target per 90 minutes rose across the 10 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 5 matches: 0.0 shots on target per 90 minutes (0 in 450 minutes)",
+        "value": 0,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes)",
+        "value": 2,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far",
+        "value": 0.008799120087991202,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the first 5 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "6 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's shots on target per 90 minutes rose across the 10 matches. In the first 5 matches: 0.0 shots on target per 90 minutes (0 in 450 minutes). In the last 5 matches: 2.0 shots on target per 90 minutes (10 in 450 minutes). Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the first 5 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "xg",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's expected goals per 90 minutes rose across the 10 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 5 matches: 0.02 expected goals per 90 minutes (0.10 in 450 minutes)",
+        "value": 0.02,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes)",
+        "value": 0.8360000000000001,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far",
+        "value": 0.008799120087991202,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the first 5 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "6 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's expected goals per 90 minutes rose across the 10 matches. In the first 5 matches: 0.02 expected goals per 90 minutes (0.10 in 450 minutes). In the last 5 matches: 0.84 expected goals per 90 minutes (4.18 in 450 minutes). Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the first 5 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "goal",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "assist",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "pass",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's passes per 90 minutes rose across the 10 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 5 matches: 29.6 passes per 90 minutes (148 in 450 minutes)",
+        "value": 29.6,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes)",
+        "value": 64,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of 10,000 orders of the 10 matches, drawn from a fixed start, 90 move one of the 6 figures as far",
+        "value": 0.009099090090990901,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the first 5 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "6 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's passes per 90 minutes rose across the 10 matches. In the first 5 matches: 29.6 passes per 90 minutes (148 in 450 minutes). In the last 5 matches: 64.0 passes per 90 minutes (320 in 450 minutes). Of 10,000 orders of the 10 matches, drawn from a fixed start, 90 move one of the 6 figures as far. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the first 5 matches."
+     },
+     {
+      "analysis": "trend",
+      "figure": "tackle",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "interception",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "interceptions per 90 minutes: no match differs from the others"
+     },
+     {
+      "analysis": "trend",
+      "figure": "card",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.20 cards per 90 minutes (1 in 450 minutes) in the first 5 matches and 0.00 cards per 90 minutes (0 in 450 minutes) in the last 5 matches. Of 10,000 orders of the 10 matches, drawn from a fixed start, 5,690 move one of the 6 figures as far"
+     },
+     {
+      "analysis": "trend",
+      "figure": "duel",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second's share of duels won rose across the 10 matches",
+      "reasoning": "The matches lean one way in the order they were played by more than rearranging that order explains",
+      "facts": [
+       {
+        "statement": "In the first 5 matches: 50% of duels won (15 of 30)",
+        "value": 0.5,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "In the last 5 matches: 67% of duels won (20 of 30)",
+        "value": 0.6666666666666666,
+        "how": "summed over the matches where it is recorded",
+        "rests_on": 5
+       },
+       {
+        "statement": "Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far",
+        "value": 0.008799120087991202,
+        "how": "the match order rearranged, whole matches together, each figure in units of its own spread",
+        "rests_on": 10
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the opponents in those matches were weaker or stronger",
+        "test": "still possible",
+        "by": "The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches"
+       },
+       {
+        "explanation": "a different position on the pitch",
+        "test": "ruled out",
+        "by": "Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches"
+       },
+       {
+        "explanation": "a sending-off changed one of the matches",
+        "test": "ruled out",
+        "by": "No player was sent off in any of the 10 matches"
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "450 minutes were played in the last 5 matches and 450 in the first 5 matches"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "the direction across the matches",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "One straight line through every match; it does not say when the move happened or why",
+       "A direction that more than 1 shuffled order in 60 would match is not reported",
+       "The chance test shuffles the match order, so opponents, venue and who was available are not accounted for",
+       "6 measures of the same matches were checked together, and the bar is for all of them at once",
+       "The line is through what each match adds above or below the rate of all the matches for the minutes played",
+       "A match the player was not in the squad for has no row, so it is not one of the matches counted"
+      ],
+      "paragraph": "Invented Second's share of duels won rose across the 10 matches. In the first 5 matches: 50% of duels won (15 of 30). In the last 5 matches: 67% of duels won (20 of 30). Of 10,000 orders of the 10 matches, drawn from a fixed start, 87 move one of the 6 figures as far. Still possible: the opponents in those matches were weaker or stronger. The opponents took 1.96 points a match in the last 5 matches and 0.96 in the first 5 matches. Ruled out: a different position on the pitch. Most minutes were played as a midfielder in the last 5 matches and in the first 5 matches. Ruled out: a sending-off changed one of the matches. No player was sent off in any of the 10 matches. Ruled out: too few minutes to go on. 450 minutes were played in the last 5 matches and 450 in the first 5 matches."
+     },
+     {
+      "analysis": "comparison",
+      "figure": "shot",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second stands above the other midfielders in the league on shots per 90 minutes",
+      "reasoning": "The player's matches differ from the others' by more than dealing the same matches out between players explains",
+      "facts": [
+       {
+        "statement": "Invented Second: 2.5 shots per 90 minutes (25 in 900 minutes)",
+        "value": 2.5,
+        "how": "summed over the league matches where it is recorded",
+        "rests_on": 10
+       },
+       {
+        "statement": "The 23 other midfielders with 450 minutes or more: 1.3 shots per 90 minutes (284 in 19,908 minutes)",
+        "value": 1.2839059674502713,
+        "how": "summed over the league matches where it is recorded",
+        "rests_on": 230
+       },
+       {
+        "statement": "Above 23 and below 0 of the 23 the figure can be counted for",
+        "value": 23,
+        "how": "each player's own figure, set beside this one",
+        "rests_on": 230
+       },
+       {
+        "statement": "Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 61 move one of the 10 figures as far",
+        "value": 0.0030998450077496125,
+        "how": "whole matches dealt between players, each figure in units of its own spread",
+        "rests_on": 230
+       }
+      ],
+      "alternatives": [
+       {
+        "explanation": "the team's strength rather than the player's own play",
+        "test": "not tested",
+        "by": null
+       },
+       {
+        "explanation": "too few minutes to go on",
+        "test": "ruled out",
+        "by": "Invented Second played 900 minutes in the league, and each of those compared played 450 or more"
+       }
+      ],
+      "standing": "open",
+      "unsettled": 1,
+      "period": "this season",
+      "method": {
+       "name": "against the same position in the same league",
+       "version": 1,
+       "needs": 5
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "Compared with 23 other midfielders in the same league with 450 minutes or more",
+       "Positions are the provider's broad ones, so wide and central players are compared together",
+       "A gap that more than 1 dealing of the same matches in 60 would match is not reported",
+       "10 figures of the same matches were checked together, and the bar is for all of them at once",
+       "The dealings treat every player's matches as interchangeable, so the team around a player is not accounted for"
+      ],
+      "paragraph": "Invented Second stands above the other midfielders in the league on shots per 90 minutes. Invented Second: 2.5 shots per 90 minutes (25 in 900 minutes). The 23 other midfielders with 450 minutes or more: 1.3 shots per 90 minutes (284 in 19,908 minutes). Above 23 and below 0 of the 23 the figure can be counted for. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 61 move one of the 10 figures as far. Not tested: the team's strength rather than the player's own play. Ruled out: too few minutes to go on. Invented Second played 900 minutes in the league, and each of those compared played 450 or more."
+     },
+     {
+      "analysis": "comparison",
+      "figure": "on_target",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "shots on target per 90 minutes: 1.0 shots on target per 90 minutes (10 in 900 minutes) against 0.7 shots on target per 90 minutes (164 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 19,161 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "xg",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "expected goals per 90 minutes: 0.43 expected goals per 90 minutes (4.28 in 900 minutes) against 0.23 expected goals per 90 minutes (47.45 in 18,424 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 909 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "goal",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "goals per 90 minutes: 0.00 goals per 90 minutes (0 in 900 minutes) against 0.41 goals per 90 minutes (90 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 6,843 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "assist",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "assists per 90 minutes: 0.00 assists per 90 minutes (0 in 900 minutes) against 0.11 assists per 90 minutes (22 in 17,520 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 18,134 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "pass",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "passes per 90 minutes: 46.8 passes per 90 minutes (468 in 900 minutes) against 43.3 passes per 90 minutes (9,570 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 19,512 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "tackle",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "tackles per 90 minutes: 2.0 tackles per 90 minutes (20 in 900 minutes) against 1.6 tackles per 90 minutes (347 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 18,093 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "interception",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "interceptions per 90 minutes: 1.0 interceptions per 90 minutes (10 in 900 minutes) against 1.2 interceptions per 90 minutes (270 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 19,953 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "card",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "cards per 90 minutes: 0.10 cards per 90 minutes (1 in 900 minutes) against 0.14 cards per 90 minutes (30 in 19,908 minutes) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 20,000 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "comparison",
+      "figure": "duel",
+      "matches": 10,
+      "last_match": "2026-12-02",
+      "outcome": "nothing notable",
+      "why": "share of duels won: 58% of duels won (35 of 60) against 50% of duels won (669 of 1,333) for the 23 other midfielders. Of 20,000 ways to deal 10 of the 240 player-matches to one player, drawn from a fixed start, 18,593 move one of the 10 figures as far"
+     },
+     {
+      "analysis": "match",
+      "figure": "",
+      "matches": 1,
+      "last_match": "2026-12-02",
+      "outcome": "found",
+      "claim": "Invented Second played 90 minutes on 2026-12-02",
+      "reasoning": "",
+      "facts": [
+       {
+        "statement": "90 minutes, from the start, as a midfielder",
+        "value": 90,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "5 shots, 2 on target",
+        "value": 5,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0.86 expected goals",
+        "value": 0.86,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0 goals",
+        "value": 0,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0 assists",
+        "value": 0,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "62 passes",
+        "value": 62,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "2 tackles",
+        "value": 2,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "1 interception",
+        "value": 1,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "4 of 6 duels won",
+        "value": 4,
+        "how": "reported",
+        "rests_on": 1
+       },
+       {
+        "statement": "0 yellow cards",
+        "value": 0,
+        "how": "reported",
+        "rests_on": 1
+       }
+      ],
+      "alternatives": [],
+      "standing": "counted",
+      "unsettled": 0,
+      "period": "2026-12-02",
+      "method": {
+       "name": "one match, read off its row",
+       "version": 1,
+       "needs": 1
+      },
+      "as_of": "2026-12-30T12:00:00.000Z",
+      "limits": [
+       "Read off one match's row; it says nothing about any other match",
+       "The row counts 5 shots and none was supplied from this match's shot map"
+      ],
+      "paragraph": "Invented Second played 90 minutes on 2026-12-02. 90 minutes, from the start, as a midfielder. 5 shots, 2 on target. 0.86 expected goals. 0 goals. 0 assists. 62 passes. 2 tackles. 1 interception. 4 of 6 duels won. 0 yellow cards."
+     }
+    ]
+   }
+  }
+ ]
+}

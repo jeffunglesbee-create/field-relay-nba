@@ -1088,6 +1088,17 @@ jobs:
           node scripts/check-bsd-past-season-backfill-workflow.mjs
           node scripts/check-bsd-past-season-backfill-workflow.mjs --mutate
 
+      # Player plan step 6 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): GET /v2/gio/player is the record the laboratory's analyses make
+      # from the stored player rows. The route (src/player-intel.js) runs the laboratory's built file (src/player-intel.bundle.js). This check puts saved
+      # made-up matches into the relay's own tables and fails when the route's answer for a player is not the laboratory's expected one, or when the built
+      # file is not the one the route says it runs. Offline: node:sqlite for D1, an in-memory R2. The three shared files are the laboratory's, byte for byte:
+      # its drift-sentinel compares them with its pin every day.
+      - name: The player route gives the laboratory's answers on the saved matches, and the check can fail
+        if: always()
+        run: |
+          node scripts/check-player-intel.mjs
+          node scripts/check-player-intel.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
       # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three
       # upstream answers (a game, no game, upstream down). --mutate breaks src/gio-v1.js six ways, and each break must turn the check red on the rows it declares. Wired on the owner's
