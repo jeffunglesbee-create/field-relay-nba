@@ -142,3 +142,14 @@ curl -s "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dat
 From `feed.json`, take `briefs` with `brief_type` `game_recap`, sport NHL, `source` not `client`, and `created_at` at or after the deploy time. Give each row its NHL number: an id ending `nhl:<number>` or `_<number>` (`20` and eight digits) carries it; an ESPN id gets it from `nhlNumbersByEspnEvent(board, D, events)`. Pass when every game on the board with `gameState` `FINAL` or `OFF` has exactly one such row, and no row is left without a game. The artifact is the per-game table and the three counts (games, rows, games with one row), recorded here.
 
 A game with two rows is a failure of this rule and is investigated first (Rule 77): which two ids, which was stored first, and how far apart.
+
+## After the push (2027-01-02)
+
+Written at 14:12 UTC. The sections above are left as written.
+
+- **Pushed:** the app's contract copy `c0889756` at 13:13:53 UTC, then this repository's `8aefdf863` at 13:14:34 UTC.
+- **Deployed 14:07:55 UTC.** Run 53302401020, success: the deploy job ran 13:14:42 to 14:08:40 UTC, 250 of 250 steps; its step "Deploy to Cloudflare Workers" ran 14:07:33 to 14:07:55 UTC; the post-deploy job, 19 of 19 steps, ended 14:09:17 UTC. That is 54 minutes from push to end. Its three longest steps took 586, 529 and 276 seconds (the college basketball route check, the harness child-verdict check and the final-score pair check); why was not looked into.
+- **Other runs on `8aefdf863`:** Repo guards 53302401073 success (13:14:40 to 13:57:30 UTC); CONTRACTS.md identity check 53302401064 success here, and 53302395516 success in the app; the app's Smoke Test + Live Verify 53302395561 success.
+- **Live, 14:11 UTC:** `GET /v2/games?sport=nhl` answered 200.
+- **The done condition is not read yet.** It needs finished hockey games after 14:07:55 UTC. The NHL board for 2027-01-02 lists 14 games: the first starts 18:00 UTC, the last three 03:00 UTC on 2027-01-03. Two check-ins are set in this session: a look at the first final at 21:20 UTC, and the full read at 06:45 UTC on 2027-01-03. The deploy time to use in the read is 14:07:55 UTC.
+
