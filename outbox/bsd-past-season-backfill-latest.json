@@ -1,8 +1,8 @@
 {
-  "at": "2027-01-01T22:54:06.908Z",
+  "at": "2027-01-01T23:38:40.523Z",
   "mode": "run",
   "partial": false,
-  "maxCalls": 100,
+  "maxCalls": 20000,
   "finished": "finished",
   "seasons": {
     "epl": 337,
@@ -18,9 +18,9 @@
     "ligue1": 317
   },
   "listing": {
-    "storeKeys": 10795,
+    "storeKeys": 10798,
     "storePages": 14,
-    "pastKeys": 0,
+    "pastKeys": 100,
     "pastPages": 1
   },
   "lists": {
@@ -43,19 +43,19 @@
   "counts": {
     "listed": 3916,
     "finished": 3908,
-    "stored": 0,
+    "stored": 25,
     "inStore": 0,
     "givenUp": 0,
     "waiting": 0,
-    "todo": 3908,
+    "todo": 3883,
     "after": {
       "listed": 3916,
       "finished": 3908,
-      "stored": 25,
+      "stored": 3365,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "todo": 3883
+      "todo": 543
     }
   },
   "byCompetition": {
@@ -65,11 +65,11 @@
         "finished": 380
       },
       "finished": 380,
-      "stored": 0,
+      "stored": 3,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 380
+      "toAsk": 377
     },
     "mls": {
       "listed": 540,
@@ -77,11 +77,11 @@
         "finished": 540
       },
       "finished": 540,
-      "stored": 0,
+      "stored": 3,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 540
+      "toAsk": 537
     },
     "ucl": {
       "listed": 281,
@@ -89,11 +89,11 @@
         "finished": 281
       },
       "finished": 281,
-      "stored": 0,
+      "stored": 3,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 281
+      "toAsk": 278
     },
     "europa": {
       "listed": 271,
@@ -101,11 +101,11 @@
         "finished": 271
       },
       "finished": 271,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 271
+      "toAsk": 269
     },
     "conference": {
       "listed": 409,
@@ -113,11 +113,11 @@
         "finished": 409
       },
       "finished": 409,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 409
+      "toAsk": 407
     },
     "eflchamp": {
       "listed": 561,
@@ -126,11 +126,11 @@
         "finished": 557
       },
       "finished": 557,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 557
+      "toAsk": 555
     },
     "eflcup": {
       "listed": 93,
@@ -138,11 +138,11 @@
         "finished": 93
       },
       "finished": 93,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 93
+      "toAsk": 91
     },
     "laliga": {
       "listed": 380,
@@ -150,11 +150,11 @@
         "finished": 380
       },
       "finished": 380,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 380
+      "toAsk": 378
     },
     "seriea": {
       "listed": 382,
@@ -164,11 +164,11 @@
         "postponed": 1
       },
       "finished": 380,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 380
+      "toAsk": 378
     },
     "bundesliga": {
       "listed": 308,
@@ -176,11 +176,11 @@
         "finished": 308
       },
       "finished": 308,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 308
+      "toAsk": 306
     },
     "ligue1": {
       "listed": 311,
@@ -190,122 +190,124 @@
         "cancelled": 1
       },
       "finished": 309,
-      "stored": 0,
+      "stored": 2,
       "inStore": 0,
       "givenUp": 0,
       "waiting": 0,
-      "toAsk": 309
+      "toAsk": 307
     }
   },
   "inStore": [],
   "notStored": [],
   "partialFolders": 0,
   "shadowedFolders": 0,
-  "asked": 25,
-  "calls": 100,
-  "written": 25,
-  "filesWritten": 100,
-  "bytesWritten": 2391538,
+  "asked": 3358,
+  "calls": 13400,
+  "written": 3340,
+  "filesWritten": 13363,
+  "bytesWritten": 336693685,
   "refused": 0,
   "uncounted": 0,
   "refusedByReason": {},
   "refusals": [],
-  "transient": 0,
-  "transientReasons": {},
-  "stoppedBecause": null,
-  "ended": "call-cap",
-  "capReached": true,
+  "transient": 17,
+  "transientReasons": {
+    "timeout": 17
+  },
+  "stoppedBecause": "error: R2 PUT bsd-players/past/epl/355/player-stats.json: HTTP 502: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!",
+  "ended": null,
+  "capReached": false,
   "bsdLatencyMs": {
-    "median": 230,
-    "max": 1273
+    "median": 168,
+    "max": 7379
   },
   "putLatencyMs": {
-    "median": 520,
-    "max": 951
+    "median": 545,
+    "max": 12855
   },
   "statusCounts": {
-    "200": 144
+    "200": 13427
   },
   "facts": {
     "epl": {
-      "written": 3,
-      "fullTimeMark": 3,
-      "scoreRead": 3,
+      "written": 350,
+      "fullTimeMark": 167,
+      "scoreRead": 350,
       "goalsUnrecorded": 0
     },
     "mls": {
-      "written": 3,
-      "fullTimeMark": 3,
-      "scoreRead": 3,
+      "written": 348,
+      "fullTimeMark": 348,
+      "scoreRead": 348,
       "goalsUnrecorded": 0
     },
     "ucl": {
-      "written": 3,
-      "fullTimeMark": 3,
-      "scoreRead": 3,
+      "written": 276,
+      "fullTimeMark": 203,
+      "scoreRead": 276,
       "goalsUnrecorded": 0
     },
     "europa": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 267,
+      "fullTimeMark": 190,
+      "scoreRead": 267,
       "goalsUnrecorded": 0
     },
     "conference": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 351,
+      "fullTimeMark": 351,
+      "scoreRead": 351,
       "goalsUnrecorded": 0
     },
     "eflchamp": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 349,
+      "fullTimeMark": 224,
+      "scoreRead": 349,
       "goalsUnrecorded": 0
     },
     "eflcup": {
-      "written": 2,
-      "fullTimeMark": 0,
-      "scoreRead": 2,
+      "written": 90,
+      "fullTimeMark": 5,
+      "scoreRead": 90,
       "goalsUnrecorded": 0
     },
     "laliga": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 349,
+      "fullTimeMark": 218,
+      "scoreRead": 349,
       "goalsUnrecorded": 0
     },
     "seriea": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 349,
+      "fullTimeMark": 182,
+      "scoreRead": 349,
       "goalsUnrecorded": 0
     },
     "bundesliga": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 306,
+      "fullTimeMark": 151,
+      "scoreRead": 306,
       "goalsUnrecorded": 0
     },
     "ligue1": {
-      "written": 2,
-      "fullTimeMark": 2,
-      "scoreRead": 2,
+      "written": 305,
+      "fullTimeMark": 163,
+      "scoreRead": 305,
       "goalsUnrecorded": 0
     }
   },
   "verified": {
-    "checked": 100,
+    "checked": 13363,
     "missing": [],
     "sizeDiffers": [],
     "unverified": false
   },
   "record": {
     "key": "ledgers/bsd-past-season-fill.json",
-    "bytes": 1836,
+    "bytes": 1845,
     "verified": true
   },
-  "remainingToAsk": 3883,
+  "remainingToAsk": 543,
   "givenUp": {},
-  "coverageLine": "RUN: 44 requests for the season lists, 100 for 25 of 3908 matches to ask (cap 100); stored 25 matches (100 files); refused 0; no answer 0; verified 100 of 100 written keys; record stored; 3883 left to ask"
+  "coverageLine": "RUN: 44 requests for the season lists, 13400 for 3358 of 3883 matches to ask (cap 20000); stored 3340 matches (13363 files); refused 0; no answer 17; verified 13363 of 13363 written keys; record stored; 543 left to ask; STOPPED: error: R2 PUT bsd-players/past/epl/355/player-stats.json: HTTP 502: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!"
 }
