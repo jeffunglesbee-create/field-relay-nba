@@ -15,9 +15,12 @@ name: NBA CDN shots mirror
 # A run with no game in play, and none due before it would end, reads the scoreboard once and stops.
 #
 # NO concurrency group, deliberately: a run watches for 905 seconds and the next is dispatched 900 seconds
-# after it, so two runs overlap for a few seconds rather than leaving a gap in a live game. Two writers put
-# the same object in the same place, so the overlap costs a few extra requests and nothing else. A queue
-# would start each run later than the last and drop the pending ones.
+# after it, so two runs overlap for some seconds rather than leaving a gap in a live game. The two write the
+# same key, and their objects are NOT the same bytes (each carries its own read time). The script's
+# read-back therefore tells another run's object for the same game from a bad write, and a removal the
+# other run made first is not a failure. Before that (run 53232908669, 2027-01-02 02:00 UTC) a run that
+# read back during the other's last pass failed, and no run mirrored for fifteen minutes. A queue would
+# start each run later than the last and drop the pending ones.
 #
 # Writes only R2 objects; commits nothing. The run's own log is the record of what it read and wrote.
 

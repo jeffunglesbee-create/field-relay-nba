@@ -13,7 +13,7 @@
 //
 // No fallback: a CDN read that is not 200 writes nothing over the object, which then shows its age in `mirroredAt`. The run ends as
 // FAILED when the scoreboard, or every play-by-play, goes unread on REFUSALS_STOP passes in a row, when the scoreboard was never read,
-// on any R2 answer that is not a success, and on a read-back that differs.
+// on any R2 answer that is not a success, and on a read-back that differs (another run's object for the same game is tried again, up to six writes).
 //
 // Cloudflare's REST API allows 1,200 requests per five minutes for the whole account, and a 429 blocks every call for five minutes,
 // deploys included (developers.cloudflare.com/r2/platform/limits, read 2027-01-01). That allowance is shared with every other job on
@@ -43,6 +43,7 @@ const BUCKET = 'field-relay-data';
 const REFUSALS_STOP = 6;
 const R2_BUDGET = 1000; // this run's own requests (about 15 minutes): the pace below tops out near 925 (900 writes, a read-back per game, two lists)
 const GAME_S = 1;       // a pass lasts at least this many seconds per game mirrored: at most one R2 write a second, 300 per five minutes
+const READBACK_TRIES = 6; // a key whose read-back holds another run's object this many writes in a row fails the run: an overlap lasts seconds
 const R2_LEAVE = 300;   // when Cloudflare says fewer than this many requests are left in its window, this run makes none until the reset
 // The smallest `r` among the limits a Ratelimit header lists, with its `t`; null when the header is absent or unreadable.
 export function ratelimitLeft(header) {
@@ -101,8 +102,8 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
   const present = new Set(canList ? await listKeys() : []);
   log(canList ? `under ${CDN_SHOTS_PREFIX} at the start: ${present.size} object(s)` : 'no Cloudflare credentials: the prefix was not listed');
 
-  const board = {}, pbp = {}, unreadable = { scoreboard: 0, playByPlay: 0 }, verified = new Set();
-  let passes = 0, writes = 0, removes = 0, boardMissesInARow = 0, playMissesInARow = 0, boardsRead = 0, passesWithGames = 0, lastShots = {}, stopped = 'the duration ended', longestPassMs = 0;
+  const board = {}, pbp = {}, unreadable = { scoreboard: 0, playByPlay: 0 }, verified = new Set(), readbackTries = new Map();
+  let passes = 0, writes = 0, removes = 0, boardMissesInARow = 0, playMissesInARow = 0, boardsRead = 0, passesWithGames = 0, lastShots = {}, stopped = 'the duration ended', longestPassMs = 0, otherWriter = 0, alreadyGone = 0;
   for (;;) {
     const passStart = now();
     let mirroredThisPass = 0;
@@ -141,8 +142,20 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
         if (!verified.has(key)) {
           const back = await r2(`${objectsUrl}/${key}`);
           const backText = await back.text();
-          if (back.status !== 200 || sha(backText) !== sha(body)) throw new Error(`R2 read-back ${key}: HTTP ${back.status}, sha256 ${sha(backText)} (wrote ${sha(body)})`);
-          verified.add(key);
+          if (back.status === 200 && sha(backText) === sha(body)) verified.add(key);
+          else {
+            // Two runs overlap for some seconds at each tick (the workflow's header says why), and the other run writes the same key. A
+            // read-back that holds ANOTHER run's object for this game is that, not a bad write: run 53232908669 failed here at 02:00:35 on
+            // 2027-01-02 while run 53231368814 was making its last pass. It is told apart by what it is: this route's object, for this
+            // game, with a different `mirroredAt`. The key then stays unverified and the next write of it is read back instead. Anything
+            // else is a bad write, and so is a key that never reads back equal in READBACK_TRIES writes.
+            let other = null; try { other = JSON.parse(backText); } catch { /* other stays null: not an object of this mirror */ }
+            const anotherRuns = back.status === 200 && other !== null && typeof other === 'object' && other.source === obj.source && other.game === obj.game && typeof other.mirroredAt === 'string' && other.mirroredAt !== obj.mirroredAt;
+            const tries = (readbackTries.get(key) || 0) + 1;
+            readbackTries.set(key, tries);
+            if (!anotherRuns || tries >= READBACK_TRIES) throw new Error(`R2 read-back ${key}: HTTP ${back.status}, sha256 ${sha(backText)} (wrote ${sha(body)})${anotherRuns ? `; it held another run's object on each of ${tries} read-backs` : ''}`);
+            otherWriter++;
+          }
         }
       }
       playMissesInARow = mirror.length && missedThisPass === mirror.length ? playMissesInARow + 1 : 0;
@@ -151,6 +164,9 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
         if (DRY) { log(`DRY RUN: would remove ${key}`); present.delete(key); continue; }
         const del = await r2(`${objectsUrl}/${key}`, { method: 'DELETE' });
         const delText = await del.text();
+        // A 404 means the object is not there, which is the state wanted: the overlapping run removed it first. What Cloudflare answers
+        // to a DELETE of a missing object had not been observed when this was written, so a success is handled the same way.
+        if (del.status === 404) { alreadyGone++; present.delete(key); log(`${key} was already gone (its game is not in play)`); continue; }
         if (!del.ok) throw new Error(`R2 DELETE ${key}: HTTP ${del.status}: ${delText.slice(0, 300)}`);
         removes++; present.delete(key);
         log(`removed ${key} (its game is not in play)`);
@@ -168,7 +184,7 @@ export async function runMirror({ fetch, sleep, now, env, log }) {
   log(`stopped because ${stopped}; ${passes} passes over ${Math.round((now() - start) / 1000)} s, ${passesWithGames} with a game in play; longest pass ${longestPassMs / 1000} s (${PASS_S} s, or ${GAME_S} s per game mirrored when that is longer)`);
   log(`CDN scoreboard reads by status: ${JSON.stringify(board)}; 200 but unreadable: ${unreadable.scoreboard}`);
   log(`CDN play-by-play reads by status: ${JSON.stringify(pbp)}; 200 but unreadable: ${unreadable.playByPlay}`);
-  log(`R2: ${writes} writes, ${verified.size} read back and equal (the first write of each of ${verified.size} keys; the other ${writes - verified.size} were checked by their answer only), ${removes} removed, ${r2Requests} requests of a budget of ${R2_BUDGET}`);
+  log(`R2: ${writes} writes, ${verified.size} read back and equal (one read-back per key; the other ${writes - verified.size} writes were checked by their answer only); ${otherWriter} read-back(s) held another run's object for the same game and were tried again; ${removes} removed, ${alreadyGone} already gone; ${r2Requests} requests of a budget of ${R2_BUDGET}`);
   log(`Cloudflare's Ratelimit header: read on ${quota.seen} of ${r2Requests} answers; lowest remaining ${quota.lowest === null ? 'not seen' : `${quota.lowest} (with ${quota.lowestT} s to its reset)`}; the last header said ${quota.lastText === null ? 'nothing' : JSON.stringify(quota.lastText.slice(0, 120))}, its policy header ${quota.policyText === null ? 'nothing' : JSON.stringify(quota.policyText.slice(0, 120))}; held back ${quota.holds} time(s), ${quota.passesHeld} pass(es) without an R2 request (the line is ${R2_LEAVE})`);
   log(`field goal attempts at the last read, per game: ${JSON.stringify(Object.values(lastShots))}`);
   if (left) log(`under ${CDN_SHOTS_PREFIX} at the end: ${left.length} object(s) ${JSON.stringify(left.map(k => k.slice(CDN_SHOTS_PREFIX.length)))}`);

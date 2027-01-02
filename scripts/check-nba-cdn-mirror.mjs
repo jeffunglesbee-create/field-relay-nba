@@ -24,7 +24,7 @@ function world({ board, play = () => ({ status: 200 }), keys = [], r2 = {}, env 
   let t = T0, pass = 0;
   const store = new Map(keys.map(k => [k, '{"old":true}'])), calls = [], lines = [];
   // `r2.left(n)` gives the made-up account's remaining requests at its n-th R2 answer (and 30 s to the reset); absent: no Ratelimit header.
-  let r2Answers = 0;
+  let r2Answers = 0, readBacks = 0;
   const json = (o, status = 200, cf = false) => { const h = { 'Content-Type': 'application/json' }; if (cf && r2.left) { const r = r2.left(r2Answers++, t); if (r !== null) h.Ratelimit = `"default";r=${r};t=30`; } return new Response(JSON.stringify(o), { status, headers: h }); };
   const fetch = async (url, init = {}) => {
     t += 40;
@@ -57,7 +57,9 @@ function world({ board, play = () => ({ status: 200 }), keys = [], r2 = {}, env 
     if (method === 'DELETE') { if (r2.delStatus) return json({ success: false }, r2.delStatus); store.delete(key); return json({ success: true }, 200, true); }
     if (!store.has(key)) return json({ success: false }, 404);
     const got = json({}, 200, true); // only for its headers: the body of a GET is the object itself
-    return new Response(store.get(key), { status: 200, headers: got.headers });
+    // `r2.rival(n, body)`: what ANOTHER writer left in the key before this run's n-th read-back (null: nothing, the run's own bytes are there).
+    const rival = r2.rival ? r2.rival(readBacks++, store.get(key)) : null;
+    return new Response(rival === null ? store.get(key) : rival, { status: 200, headers: got.headers });
   };
   return { store, calls, lines, deps: { fetch, sleep: async ms => { t += ms; }, now: () => t, log: m => lines.push(m), env: { CLOUDFLARE_API_TOKEN: 'TOKEN', CLOUDFLARE_ACCOUNT_ID: 'ACCT', PASS_S: '10', DURATION_S: '60', ...env } } };
 }
@@ -100,6 +102,20 @@ async function checks(modPath) {
   check('an R2 write answered 200 without success fails the run', /R2 PUT/.test(err ?? ''), '1 run');
   w = world({ board: inPlay, r2: { corrupt: true } }); err = await run(w);
   check('a read-back that differs from what was written fails the run', /R2 read-back/.test(err ?? ''), '1 run');
+  // Two runs overlap at each tick and write the same key. The other run's object: the same game, another `mirroredAt`.
+  const otherRuns = body => JSON.stringify({ ...JSON.parse(body), mirroredAt: '2026-12-31T23:59:59.000Z' });
+  w = world({ board: inPlay, r2: { rival: (n, body) => (n < 2 ? otherRuns(body) : null) } }); err = await run(w);
+  check("a read-back that holds another run's object for the same game is tried again at the next write, and the run goes on", err === null && count(w, /^R2 GET \/nba/) === 3 && count(w, /^R2 PUT/) === 6 && w.lines.some(l => /1 read back and equal .*; 2 read-back\(s\) held another run's object/.test(l)), '6 passes: read-backs 1 and 2 held the other run, the 3rd was equal, none after');
+  w = world({ board: inPlay, r2: { rival: (n, body) => otherRuns(body) } }); err = await run(w);
+  check("a key that holds another run's object on six read-backs in a row fails the run", /R2 read-back .*held another run's object on each of 6 read-backs/.test(err ?? '') && count(w, /^R2 PUT/) === 6, '1 run');
+  w = world({ board: inPlay, r2: { rival: (n, body) => JSON.stringify({ ...JSON.parse(body), shotsInFeed: 999 }) } }); err = await run(w);
+  check('a read-back with the same mirroredAt and other bytes is a bad write', /R2 read-back/.test(err ?? '') && !/another run/.test(err ?? '') && count(w, /^R2 PUT/) === 1, '1 run');
+  w = world({ board: inPlay, r2: { rival: (n, body) => JSON.stringify({ ...JSON.parse(otherRuns(body)), game: C }) } }); err = await run(w);
+  check("a read-back that holds another game's object is a bad write", /R2 read-back/.test(err ?? '') && !/another run/.test(err ?? '') && count(w, /^R2 PUT/) === 1, '1 run');
+  w = world({ board: inPlay, r2: { rival: (n, body) => JSON.stringify({ ...JSON.parse(otherRuns(body)), source: 'elsewhere' }) } }); err = await run(w);
+  check("a read-back that is not this mirror's object is a bad write", /R2 read-back/.test(err ?? '') && !/another run/.test(err ?? '') && count(w, /^R2 PUT/) === 1, '1 run');
+  w = world({ board: inPlay, keys: [K(C)], r2: { delStatus: 404 } }); err = await run(w);
+  check('a removal answered 404 is an object already gone, not a failure, and is not asked again', err === null && count(w, /^R2 DELETE/) === 1 && count(w, /^R2 PUT/) === 6 && w.lines.some(l => /0 removed, 1 already gone/.test(l)), '6 passes');
   w = world({ board: inPlay, keys: [K(C)], r2: { delStatus: 500 } }); err = await run(w);
   check('a removal that is refused fails the run', /R2 DELETE .*HTTP 500/.test(err ?? ''), '1 run');
   w = world({ board: inPlay, r2: { status429: true } }); err = await run(w);
@@ -176,7 +192,7 @@ const MUTANTS = [
   ['a refused write passes', 'if (!ok) throw new Error(`R2 PUT', 'if (false) throw new Error(`R2 PUT'],
   ['a write is trusted on its status alone', 'ok = put.ok && JSON.parse(putText).success === true;', 'ok = put.ok;'],
   ['no write is read back', 'if (!verified.has(key)) {', 'if (false) {'],
-  ['a read-back is not compared', 'back.status !== 200 || sha(backText) !== sha(body)', 'back.status !== 200'],
+  ['a read-back is not compared', 'if (back.status === 200 && sha(backText) === sha(body)) verified.add(key);', 'if (back.status === 200) verified.add(key);'],
   ['every write is read back', 'verified.add(key);', ''],
   ['a 429 is treated like any answer', "if (res.status === 429) throw new Error", "if (false) throw new Error"],
   ['the remaining count is never acted on', 'if (left.r < R2_LEAVE && now() + left.t * 1000 > holdUntil) {', 'if (false) {'],
@@ -190,6 +206,13 @@ const MUTANTS = [
   ['the pace takes the shorter of the two', 'const passMs = Math.max(PASS_S, mirroredThisPass * GAME_S) * 1000;', 'const passMs = Math.min(PASS_S, mirroredThisPass * GAME_S) * 1000;'],
   ['the games mirrored in a pass are never counted', 'mirroredThisPass = mirror.length;', 'mirroredThisPass = 0;'],
   ['the summary drops the header text', "quota.lastText = res.headers.get('Ratelimit'); quota.policyText", "quota.lastText = null; quota.policyText"],
+  ["another game's object passes for another run's", ' && other.game === obj.game', ''],
+  ["any object passes for this mirror's", ' && other.source === obj.source', ''],
+  ['the same mirroredAt passes for another run', ' && other.mirroredAt !== obj.mirroredAt', ''],
+  ['the read-back is tried without end', '!anotherRuns || tries >= READBACK_TRIES', '!anotherRuns'],
+  ["another run's object counts as this run's read-back", 'otherWriter++;\n', 'otherWriter++; verified.add(key);\n'],
+  ['a removal answered 404 fails the run', 'if (del.status === 404) {', 'if (false) {'],
+  ['the tries are never counted', 'readbackTries.set(key, tries);', ''],
   ['the request budget is not kept', 'if (++r2Requests > R2_BUDGET) throw', 'if (++r2Requests > R2_BUDGET * 100) throw'],
   ['a list in another shape is read as empty', "if (!res.ok || j.success !== true || !Array.isArray(j.result) || j.result.some(o => typeof o?.key !== 'string'))", 'if (!Array.isArray(j.result)) return []; if (false)'],
   ['a truncated list is accepted', 'if (j.result_info?.is_truncated) throw', 'if (false) throw'],
