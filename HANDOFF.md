@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (player plan step 6) — `GET /v2/gio/player` serves the laboratory's record from the player tables: built and checked locally, NOT pushed, no release approval
+
+**HEAD:** `17cfc6d5d` → `664a21241` (the route) → `c877ef5cb` (the contract) → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-player-plan-step-6.md
+
+- **State:** local only. Nothing is pushed, deployed, run on a runner or written to the database. Production still answers the first reader's object on this route.
+- **What changes at release:** the route takes `playerId` and `name` (no `sport`, no `team`) and answers `field.gio.player.v2`: the laboratory's record (change, trend, comparison, one match) made from `bsd_player_match` by the laboratory's built analyses (`src/player-intel.bundle.js`, a byte copy, never edited here). The first reader's object stays as what `actorMemory[]` of `/v2/gio/journalism` is made from.
+- **Held by:** `scripts/check-player-intel.mjs` (13 cases, 40 on-purpose breaks) in `deploy.yml` and `guards.yml`; the laboratory pins the three shared files and compares this repository's copies once a day.
+- **Consumer:** none yet (the plan's step 7, the player view). The route is staged; the session doc has what unblocks it and the commands that verify it.
+- **Needs the owner:** a yes to the release (three pushes, the deploy that follows, the done-read).
+
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "Yes" and "Final confirmation given", ADR-007) — a runner mirror of cdn.nba.com play-by-play and `GET /nba/cdn/shots`: built, deployed, read live on three games; the artifact update is HELD on one question
 
 **HEAD:** `5176c6d8` → `c3fc5be3` (the mirror and the route) → `b266e925` (the pace fix) → the commit carrying this entry · **Branch:** main
