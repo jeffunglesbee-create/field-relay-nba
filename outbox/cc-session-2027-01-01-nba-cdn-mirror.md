@@ -135,6 +135,28 @@ The owner sent a screenshot of the artifact on their tablet with CLE at CHA pick
 
 **Open and the owner's, not scheduled:** whether the field-playground page moves to `main`; which sideline is on the left, against video; ADR-006 OPEN 1.
 
+## The owner's sideline convention (2027-01-02, about 14:33 UTC) and what was measured against it
+
+The owner, on the open item "which sideline is on the left of the drawn court": "Sidelines: traditionally, looking from the broadcast angle the benches would be on the right sideline of the graphic, visiting at the top, home at the bottom".
+
+**Read as:** the broadcast picture turned a quarter-turn clockwise. The far sideline on television (the benches) becomes the graphic's right; the left end on television (the visiting bench's end) becomes the top; the right end (the home bench's end) the bottom. That is a turn, not a mirror, and it describes a FULL court. The reading is mine; the owner's words are above.
+
+**Measured** (`scripts/probe-nba-cdn-orientation.mjs`, relay `7db0a47a`; run 53312020841, a GitHub runner, the five games 0022600487 to 0022600491 after they finished; artifact `outbox/probe-nba-cdn-orientation-20270102T144037Z.txt`; counts and medians only, no feed text kept). 843 field goal attempts, 843 with both of the feed's positions:
+
+- The feed gives each attempt twice: the legacy position the relay serves (relative to the basket attacked) and a full-court position (`x`, `y` in percent of the length and width, and `side`). `side` is `left` exactly when `x` is under 50: 843 of 843.
+- **The legacy position is the full-court position folded onto one basket by a half-turn, not by a mirror.** Along the court it fits at both ends (843 of 843 within 2 percent). Across the court, at the feed's left end `y = 50 - xLegacy/5` on 431 of 431, and at its right end `y = 50 + xLegacy/5` on 412 of 412.
+- **A team attacks one end for a half and the other end after it:** all 40 team-periods (5 games, 4 periods, 2 teams) are at one end only, and each team changes ends between periods 2 and 3.
+- **The feed's full court is not laid out by home and away:** the home team's first-half end is `right` in 3 games and `left` in 2. Why is not known (the arena's bench layout, or the choice of baskets; the feed names neither).
+
+**What that settles about the page's half court** (basket at the top, `25 + xLegacy/10` growing to the right):
+
+- No sideline of it is the bench side for the whole game. A team's attempts are turned half a turn at half-time, so the physical sideline on the page's right in the first half is on its left in the second. This follows from the fold and needs no assumption.
+- IF the feed's full court is the broadcast picture (x from the left of the screen, y from the far sideline down), THEN the page is a true overhead view and, in the owner's frame, attempts at the top end (television's left) are drawn exactly as the owner's graphic draws them, bench side on the right, and attempts at the bottom end are drawn turned half a turn, bench side on the left.
+- **That IF is not verified, and it decides true view against mirror image.** The feed does not say where `y` is measured from or which sideline holds the benches. Two public write-ups found by search point opposite ways about the sign of the legacy x and are not evidence either way. One look at a game decides it: in a first half, an attempt from the corner on the far (bench) side of the LEFT basket on television is drawn in the page's RIGHT corner if the IF holds, and in its left corner if it does not.
+- ESPN's feed has the same handedness as the legacy position (the cadence probe, 160 of 160 pairs within 1 ft), so both sources are drawn alike, right or wrong together.
+
+**What the convention asks that the page does not do:** a full court. The NBA.com feed carries what a full court needs (the end of each attempt); the relay's rows do not carry it (`x`, `y`, `period`, `home` only), and which end a team attacks cannot be worked out from those (3 games one way, 2 the other). Whether ESPN's feed carries an end was not looked at. Put to the owner as a choice, not built.
+
 ## Decisions that are mine, for the owner to confirm or overrule
 
 - **The strict reading of "no archive":** a game's object is removed on the pass that first sees the game ended, so the last shots of a game can be missing from the mirror's final state, and a finished game is served by ESPN's feed only. Keeping a finished game for some minutes would show its last shot and would hold a finished game's play-by-play; I did not choose that.
@@ -149,4 +171,4 @@ The owner sent a screenshot of the artifact on their tablet with CLE at CHA pick
 - **Whether GitHub starts a run on time for every one of the Worker's requests.** Counted from the run list at 14:26 UTC: a run for each of the 52 ticks from 01:30 to 14:15 on 01-02, none missing; 50 green and 2 red (the read-back race, fixed); two of the green ones begun 15 and 30 minutes late. A late or missing run leaves the objects that much older, which `mirroredAt` shows and the page marks after 90 s.
 - **Playoffs, and any other evening.** Three games on one evening.
 - **What Cloudflare's `Ratelimit` header counts.** The summary of every run from `b266e925` on prints the header's own text and its policy header.
-- **Which sideline is on the left** of the drawn court, against video. Carried from the previous session doc; unchanged.
+- **Whether the drawn court is a true view or a mirror image,** against video. Narrowed on 2027-01-02 by the owner's sideline convention and the orientation probe (section above): one corner attempt seen on television decides it.
