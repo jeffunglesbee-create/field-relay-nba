@@ -716,12 +716,19 @@ Cloudflare connector and ESPN's scoreboard and summary, 2027-01-02 12:33Z to 12:
 - **Done on the owner's order** ("Yes, fix it in the relay's data, picks and write-ups as well"): the in-place update
   of 2026-11-15's shape (date and start time, id unchanged, guarded on there being exactly one row), the pre-game
   brief's date, the broadcaster, and two `change_log` rows (35160, 35161; source `archive_moved_game`).
-- **The writer fix, not built.** In the pre-game seed of `handleJournalismCycle`: when the event already has a row
-  with no score and ESPN's kickoff day for it is another day, move that row (its `date`, `start_time` and `streams`)
-  instead of skipping it, and log the move to `change_log`. `planCbbDay` (`src/cbb-archive.js`) already does this for
-  `cbb_games` and is the convention to copy. A scored row is never moved.
-  **Done when:** a test feeds the seed a held, unscored row dated D and an ESPN event for D+1 and reads one row dated
-  D+1 with the new start; the same test with a scored row reads no change; each has been broken on purpose and caught;
-  and after deploy `check-archive-date-keying` is green with no row whose id names one day and whose `date` another
-  created after the deploy.
-
+- **The writer fix, built 2027-01-02 (`f4cc28f`; owner: "Yes, rewrite the stale text and build the seed fix").**
+  `src/archive-moved-game.js`, called from the pre-game seed of `handleJournalismCycle` for a held row dated another
+  day. It moves the event's one unplayed row in `regular_season_games` (its `date`, `start_time` and `streams`; the id
+  is kept, as on 2026-11-15) when ESPN's start for the event has changed to the day being seeded, takes the row's
+  pre-game brief with it, and writes one `change_log` row (source `archive_moved_game`). A played or finalized row, one
+  of two rows, a row whose start ESPN has not changed and a row with no start are never moved. `/archive/game` and
+  `heldRow` are unchanged. `planCbbDay` was the convention read; `cbb_games` is keyed by the event id, so its own code
+  did not carry over.
+  **Check:** `scripts/check-archive-moved-game.mjs` (the real cron, offline, node:sqlite): 23 of 23 cases, 25 of 25
+  on-purpose breaks caught; in `guards.yml` and `deploy.yml`.
+  **Done when (restated; the first wording, "no row whose id names one day and whose `date` another", described what
+  the fix itself produces):** the check and its breaks pass on the runner that deploys it; after the deploy no event has
+  two rows on different dates with one of them unplayed; and `change_log` holds no `archive_moved_game` row for a game
+  ESPN did not move. The results are in the session doc.
+  **Still open, no case seen:** a moved game whose row is in `postseason_games`. A write with a series key is not
+  redirected to a held row, so moving the date there would not stop a second row.

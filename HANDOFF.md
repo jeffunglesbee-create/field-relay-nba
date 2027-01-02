@@ -35,7 +35,8 @@
 
 - **Owner order:** "make sure to account for the weather delay with the Rose Bowl"; "Yes, fix it in the relay's data, picks and write-ups as well."
 - **Done (D1 only, no source change):** `CFB_2027-01-01_e401874321` now has `date` 2027-01-02, `start_time` `2027-01-02T21:00Z`, `streams` ABC; its pre-game brief is dated 2027-01-02; `change_log` 35160 and 35161 record it. Read back on D1, on `/context/date` for both days and on the deployed field-tonight page.
-- **Open, each with its unblock (Rule 74):** (1) the seed skips an event that has a row on any date: the fix and its done condition are in `docs/CC-CMD-2026-10-16-cfl-archive-date-keying.md`, last section; unblocked by an owner yes to a `src/index.js` change. (2) No `field_pick` row exists for 2027-01-02; not investigated. (3) Three stored texts are stale or doubled for this game (session doc, "Write-ups"); each needs the owner's word before stored model text is edited.
+- **Added 14:40 UTC, on the owner's "Yes, rewrite the stale text and build the seed fix":** the two pre-game briefs now say ABC, and the December one says Texas where it said TBD (plan `outbox/rose-bowl-brief-corrections-2027-01-02.json`, apply run 53308505455, read back). The seed fix is `f4cc28f`: `src/archive-moved-game.js`, called from the pre-game seed; check `scripts/check-archive-moved-game.mjs`, 23 cases and 25 of 25 breaks, in `guards.yml` and `deploy.yml`. Its deploy result is in the session doc, Part 2.
+- **Open:** (1) no `field_pick` row exists for 2027-01-02; not investigated. (2) A moved game whose row is in `postseason_games` is not handled; no case seen (the CC-CMD's last section).
 - **Armed:** a read-only check after the final, about 01:30Z on 2027-01-03.
 
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "All approved") — the prepared stored-text corrections are applied and read back: six World Cup recaps, one row day, 319 night write-ups
