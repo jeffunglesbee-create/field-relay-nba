@@ -124,11 +124,11 @@ function stubFetch() {
   };
 }
 
-/** Run `fn` with the clock pinned, the upstreams stubbed and the worker's own logging held back. */
-async function inWorld(fn) {
+/** Run `fn` with the clock pinned (at NOW unless `at` is given), the upstreams stubbed and the worker's own logging held back. */
+async function inWorld(fn, at = NOW) {
   const log = console.log, err = console.error, warn = console.warn;
   try {
-    globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } };
+    globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
     stubFetch();
     console.log = console.error = console.warn = (...a) => { if (process.env.DEBUG_STUB) out('   | ' + a.join(' ').slice(0, 170) + '\n'); };
     return await fn();
@@ -403,6 +403,111 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
     eq('wc sweep: a card that was not restored is still copied into the store', w.env.ARCHIVE_DB.db.prepare("SELECT brief_text FROM briefs WHERE id = 'game_recap_760901_2026-11-08'").get()?.brief_text, 'A newly written recap of the match, long enough for the sweep to take it.');
   }
   board.wc = [];
+}
+
+// ── 2e. the dead-hours World Cup pass lists what the writer would write (2027-01-02) ──
+// The pass asked only "does a recap row carry this match's ESPN id". Five matches have their recap under the api-sports id the
+// card carried in June, so it listed them as unwritten on every tick; the writer knows those rows and returned without writing.
+// Three of them took the three places of every tick, and two matches with no recap under any id (760469, 760477) were never
+// reached. OPEN is wc2026's own seven rows for those matches, read 2027-01-02. A match already tried is passed over before the
+// three places are counted, as the date backfill beside it has always done.
+{
+  const DEAD = RealDate.parse('2027-01-02T05:00:00Z');   // 05:00 UTC, inside the cron's dead hours
+  const OPEN = [
+    ['760454', 'I', 'Norway', 'Senegal', 3, 2, '2026-06-23'],
+    ['760455', 'J', 'Jordan', 'Algeria', 1, 2, '2026-06-23'],
+    ['760459', 'K', 'Colombia', 'Congo DR', 1, 0, '2026-06-24'],
+    ['760465', 'C', 'Scotland', 'Brazil', 0, 3, '2026-06-24'],
+    ['760466', 'A', 'South Africa', 'South Korea', 1, 0, '2026-06-25'],
+    ['760469', 'D', 'Paraguay', 'Australia', 0, 0, '2026-06-26'],
+    ['760477', 'G', 'New Zealand', 'Belgium', 1, 5, '2026-06-27'],
+  ];
+  // [ESPN id, the older row's id, that row's game_id]: the nine the writer keeps (section 2d reads the same nine through a request).
+  const OLDER = [
+    ['760439', 'game_recap_FIFA World Cup_760439', '760439'],
+    ['760448', 'game_recap_FIFA World Cup_760448', '760448'],
+    ['760453', 'game_recap_FIFA World Cup_760453', '760453'],
+    ['760463', 'game_recap_FIFA World Cup_760463', '760463'],
+    ['760454', 'game_recap_wc26_football:1489401', 'football:1489401'],
+    ['760455', 'game_recap_wc26_football:1489400', 'football:1489400'],
+    ['760459', 'game_recap_wc26_football:1539008', 'football:1539008'],
+    ['760465', 'game_recap_wc26_football:1489406', 'football:1489406'],
+    ['760466', 'game_recap_wc26_football:1489407', 'football:1489407'],
+  ];
+  const make = () => {
+    const w = world(); w.env.WC2026_DB = d1(WC_SCHEMA); board.espn = []; board.nhl = []; board.wc = [];
+    w.sent = [];
+    w.env.JOURNALISM_QUEUE = { send: async b => { w.sent.push(JSON.parse(JSON.stringify(b))); }, sendBatch: async () => {} };
+    w.result = ([id, group, home, away, hs, as, day]) =>
+      w.env.WC2026_DB.db.prepare("INSERT INTO wc_results (game_id, group_id, home, away, home_score, away_score, phase, match_date) VALUES (?, ?, ?, ?, ?, ?, 'group', ?)").run(`espn:${id}`, group, home, away, hs, as, day);
+    w.put = (id, gameId, type = 'game_recap', source = 'cron') =>
+      w.env.ARCHIVE_DB.db.prepare("INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, source, created_at) VALUES (?, '2026-06-24', ?, 'FIFA World Cup', ?, ?, ?, '2026-06-24 23:00:00')")
+        .run(id, type, gameId, `The recap stored under ${id}: the winners scored and held on across the ninety minutes.`, source);
+    w.mark = id => { w.env.FIELD_JOURNALISM.m.set(`wc26_sweep:tried:espn:${id}`, '1'); };
+    w.marks = () => [...w.env.FIELD_JOURNALISM.m.keys()].filter(k => k.startsWith('wc26_sweep:tried:espn:')).map(k => k.slice('wc26_sweep:tried:espn:'.length)).sort();
+    // One dead-hours tick of the real cron. What it asks the writer for is what reaches the queue from the World Cup writer.
+    w.tick = async () => {
+      w.sent.length = 0;
+      await inWorld(async () => {
+        const waits = []; const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
+        await worker.scheduled({ cron: '*/15 * * * *', scheduledTime: DEAD }, w.env, ctx);
+        while (waits.length) await Promise.allSettled(waits.splice(0));
+      }, DEAD);
+      return w.sent.filter(j => j.type === 'game-brief' && j.promptSite === 'wc-result');
+    };
+    return w;
+  };
+  const asked = jobs => jobs.map(j => String(j.eventId)).sort();
+  const FIVE = [['760901', '2026-06-12', 'Japan', 'Sweden'], ['760902', '2026-06-13', 'Ghana', 'Panama'], ['760903', '2026-06-14', 'Japan', 'Ghana'], ['760904', '2026-06-15', 'Sweden', 'Panama'], ['760905', '2026-06-16', 'Japan', 'Panama']]
+    .map(([id, day, home, away]) => [id, 'F', home, away, 1, 0, day]);
+
+  // The store as it stood on 2027-01-02: seven matches listed, five of them written under the older id, three already tried.
+  {
+    const w = make(); OPEN.forEach(w.result);
+    for (const [, rowId, gameId] of OLDER.slice(4)) w.put(rowId, gameId);
+    ['760454', '760455', '760459'].forEach(w.mark);
+    const jobs = await w.tick();
+    eq('wc pass, the store of 2027-01-02: the two matches with no recap under any id are asked for', asked(jobs), ['espn:760469', 'espn:760477']);
+    eq('wc pass: those two are now marked as tried, beside the three that were', w.marks(), ['760454', '760455', '760459', '760469', '760477']);
+  }
+  // Each of the nine alone: it is not listed, so it is neither asked for nor marked.
+  for (const [n, rowId, gameId] of OLDER) {
+    const w = make(); w.result([n, 'B', 'Switzerland', 'Canada', 2, 1, '2026-06-24']);
+    w.put(rowId, gameId);
+    eq(`wc pass, older id ${n}: the match is not asked for`, asked(await w.tick()), []);
+    eq(`wc pass, older id ${n}: nor marked as tried, because it was never unwritten`, w.marks(), []);
+  }
+  // The older row counts only where the writer would keep it: a finished recap that is not the app's.
+  {
+    const w = make(); w.result(OPEN[0]); w.result(OPEN[1]);
+    w.put('game_recap_wc26_football:1489401', 'football:1489401', 'game_live');
+    w.put('game_recap_wc26_football:1489400', 'football:1489400', 'game_recap', 'client');
+    eq('wc pass: an older row written during play, or by the app, does not count as the recap', asked(await w.tick()), ['espn:760454', 'espn:760455']);
+  }
+  // A match that was tried and still has no recap does not take one of the three places.
+  {
+    const w = make(); FIVE.forEach(w.result);
+    ['760901', '760902', '760903'].forEach(w.mark);
+    eq('wc pass: three matches already tried do not take the three places', asked(await w.tick()), ['espn:760904', 'espn:760905']);
+  }
+  // Still three at a tick, oldest first.
+  {
+    const w = make(); FIVE.forEach(w.result);
+    eq('wc pass: three at a tick, the three oldest', asked(await w.tick()), ['espn:760901', 'espn:760902', 'espn:760903']);
+    eq('wc pass: the next tick takes the two left', asked(await w.tick()), ['espn:760904', 'espn:760905']);
+    eq('wc pass: a third tick has nothing to ask for', asked(await w.tick()), []);
+  }
+  // A marker that cannot be read is not a reason to stop: the match is asked for (the writer keeps a stored recap anyway).
+  {
+    const w = make(); w.result(FIVE[0]);
+    // The worker reads KV through src/kv-provenance.js, which serves .get() with getWithMetadata() and, when that throws, with
+    // the plain .get(). Both must fail for the pass to see a failed read. Written first against one of them only, this row passed
+    // with the answer to a failed read turned round: the other read answered and nothing reached the pass.
+    const down = (real) => async (k, t) => { if (String(k).startsWith('wc26_sweep:tried:')) throw new Error('KV GET failed: 500'); return real(k, t); };
+    w.env.FIELD_JOURNALISM.getWithMetadata = down(w.env.FIELD_JOURNALISM.getWithMetadata);
+    w.env.FIELD_JOURNALISM.get = down(w.env.FIELD_JOURNALISM.get);
+    eq('wc pass: when the tried mark cannot be read, the match is asked for', asked(await w.tick()), ['espn:760901']);
+  }
 }
 
 // ── the cron, when the card cannot be written ──

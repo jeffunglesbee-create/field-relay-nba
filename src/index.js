@@ -8245,9 +8245,29 @@ async function pickWC26BriefGaps(env, limit) {
     `SELECT DISTINCT game_id FROM briefs WHERE brief_type = 'game_recap' AND COALESCE(source, '') <> 'client'`
   ).all();
   const covered = new Set((br.results || []).map(r => String(r.game_id).replace(/^espn:/, '')));
+  // The writer keeps a recap stored under an older row id (WC_RECAP_UNDER_OLDER_ID, at writeWCResult). Five of those rows carry
+  // an api-sports game_id, which the match above cannot see: the pass listed their matches as unwritten on every tick, the
+  // writer returned without writing, and three of them took the three places for good (read in production 2027-01-02: two
+  // matches with no recap under any id were never reached). A match is written when the writer would keep what is stored.
+  const older = [...WC_RECAP_UNDER_OLDER_ID];
+  const kept = await env.ARCHIVE_DB.prepare(
+    `SELECT id FROM briefs WHERE brief_type = 'game_recap' AND COALESCE(source, '') <> 'client' AND id IN (${older.map(() => '?').join(', ')})`
+  ).bind(...older.map(([, rowId]) => rowId)).all();
+  const keptIds = new Set(kept.results.map(r => r.id));
+  for (const [espnId, rowId] of older) if (keptIds.has(rowId)) covered.add(espnId);
   const gaps = (wr.results || []).filter(r => !covered.has(String(r.game_id).replace(/^espn:/, '')));
   gaps.sort((a, b) => (a.match_date < b.match_date ? -1 : 1));
-  return gaps.slice(0, limit);
+  // A match already tried is passed over BEFORE the places are counted, as pickNextBackfillDate does for its dates. Counted
+  // after, three tried matches that still had no recap held every place. A mark that cannot be read is not a reason to stop.
+  const picked = [];
+  for (const g of gaps) {
+    if (picked.length >= limit) break;
+    const tried = env.FIELD_JOURNALISM
+      ? await env.FIELD_JOURNALISM.get(`wc26_sweep:tried:${g.game_id}`).catch(e => { console.error("[WC26-SWEEP] tried-marker read failed:", e.message); return null; })
+      : null;
+    if (!tried) picked.push(g);
+  }
+  return picked;
 }
 
 async function pickNextBackfillDate(env) {
@@ -9176,7 +9196,8 @@ async function handleJournalismCycle(env, opts = {}) {
         // only catches games nobody re-requested after they went final).
         // Per-game tried-marker (30d TTL, mirrors backfill:tried:{date})
         // prevents burning LLM calls retrying a game that fails
-        // deterministically for a real reason.
+        // deterministically for a real reason. The picker reads it, so a game
+        // already tried takes none of the 3 places; it is written here.
         let wc26SweepResult = null;
         try {
           const gaps = await pickWC26BriefGaps(env, 3);
@@ -9184,8 +9205,6 @@ async function handleJournalismCycle(env, opts = {}) {
             let processed = 0, skipped = 0;
             for (const g of gaps) {
               const triedKey = `wc26_sweep:tried:${g.game_id}`;
-              const tried = await env.FIELD_JOURNALISM.get(triedKey).catch(e => { console.error("[WC26-SWEEP] tried-marker read failed:", e.message); return null; });
-              if (tried) { skipped++; continue; }
               const syntheticGame = {
                 id: g.game_id,
                 home: { name: g.home, score: g.home_score },

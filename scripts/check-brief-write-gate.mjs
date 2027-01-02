@@ -378,9 +378,13 @@ async function cases() {
     h.brief({ id: 'w2', game_id: 'espn:2', source: 'completion-trigger' });
     const fn = /async function pickWC26BriefGaps\(env, limit\) \{[\s\S]*?\n\}/.exec(raw);
     ok('pickWC26BriefGaps is there', !!fn);
-    const pick = new Function(`${fn[0]}; return pickWC26BriefGaps;`)();
+    // The picker also asks for the row ids the writer keeps a recap under (2027-01-02), so it runs beside the source's own list,
+    // and its statements may carry binds.
+    const older = /const WC_RECAP_UNDER_OLDER_ID = new Map\(\[[\s\S]*?\n\]\);/.exec(raw);
+    ok('the writer\'s older-id list is there', !!older);
+    const pick = new Function(`${older[0]}\n${fn[0]}; return pickWC26BriefGaps;`)();
     const wc = { prepare: () => ({ all: async () => ({ results: [{ game_id: 'espn:1', match_date: '2026-06-12' }, { game_id: 'espn:2', match_date: '2026-06-13' }] }) }) };
-    const all = { prepare: (q) => ({ all: async () => ({ results: h.db.prepare(q).all() }) }) };
+    const all = { prepare: (q) => { let args = []; const st = { bind: (...a) => { args = a; return st; }, all: async () => ({ results: h.db.prepare(q).all(...args) }) }; return st; } };
     expect('gaps', (await pick({ WC2026_DB: wc, ARCHIVE_DB: all }, 5)).map((g) => g.game_id), ['espn:1']);
   });
   return results;

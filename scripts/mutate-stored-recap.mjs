@@ -60,6 +60,16 @@ const MUTANTS = [
   M(IX, 'the sweep copies a restored card over another row', 'if (key.metadata?.restored) continue;', 'if (false) continue;'),
   M(IX, 'the sweep copies nothing at all', 'if (key.metadata?.restored) continue;', 'if (true) continue;'),
   M(IX, 'the card route lets an old finished recap be cached for nothing', 'data.isFinal === true ? 3600 : Math.max(0,3600-age)', 'Math.max(0,3600-age)'),
+  // The dead-hours World Cup pass (2027-01-02): what it lists is what the writer would write, and a tried match takes no place.
+  M(IX, 'the pass does not count a recap kept under the older id', 'if (keptIds.has(rowId)) covered.add(espnId);', 'if (false) covered.add(espnId);'),
+  M(IX, 'for the pass, an older row written during play is the recap', "`SELECT id FROM briefs WHERE brief_type = 'game_recap' AND COALESCE(source, '') <> 'client' AND id IN (", "`SELECT id FROM briefs WHERE COALESCE(source, '') <> 'client' AND id IN ("),
+  M(IX, 'for the pass, the app\'s row under the older id is the recap', "`SELECT id FROM briefs WHERE brief_type = 'game_recap' AND COALESCE(source, '') <> 'client' AND id IN (", "`SELECT id FROM briefs WHERE brief_type = 'game_recap' AND id IN ("),
+  M(IX, 'the pass asks for a match it has already tried', 'if (!tried) picked.push(g);', 'picked.push(g);'),
+  M(IX, 'a tried match takes one of the three places again', '    if (!tried) picked.push(g);\n  }\n  return picked;', '    picked.push(tried ? null : g);\n  }\n  return picked.filter(Boolean);'),
+  M(IX, 'the pass has no limit at a tick', 'if (picked.length >= limit) break;', 'if (false) break;'),
+  M(IX, 'the pass takes the newest matches first', 'gaps.sort((a, b) => (a.match_date < b.match_date ? -1 : 1));', 'gaps.sort((a, b) => (a.match_date < b.match_date ? 1 : -1));'),
+  M(IX, 'a tried mark that cannot be read stops the match', 'tried-marker read failed:", e.message); return null; })\n      : null;', 'tried-marker read failed:", e.message); return \'1\'; })\n      : null;'),
+  M(IX, 'the pass never marks a match as tried', `await env.FIELD_JOURNALISM.put(triedKey, '1', { expirationTtl: 30 * 86400 }).catch(e => console.error("[WC26-SWEEP] tried-marker write failed:"`, 'await Promise.resolve(triedKey).catch(e => console.error("[WC26-SWEEP] tried-marker write failed:"'),
 ];
 
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-stored-recap-')));

@@ -334,7 +334,7 @@ const MUTATIONS = [
   ['the sweep names the wrong group', [["round: `Group ${g.group_id}`,", "round: 'Group A',"]]],
   ['the sweep drops the rows of the last groups', [["round: `Group ${g.group_id}`,", "round: g.group_id > 'H' ? '' : `Group ${g.group_id}`,"]]],
   ['the sweep swaps the teams of the synthetic game', [[SWEEP_TEAMS, "home: { name: g.away, score: g.home_score },\n                away: { name: g.home, score: g.away_score },"]]],
-  ['the sweep ignores its tried marker', [["if (tried) { skipped++; continue; }", "if (false) { skipped++; continue; }"]]],
+  ['the sweep ignores its tried marker', [["if (!tried) picked.push(g);", "picked.push(g);"]]],
 ];
 
 function mutate() {
