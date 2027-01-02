@@ -135,4 +135,45 @@ After the two commits are deployed, at the first tick in the dead hours (03:00 t
 1. `SELECT id, date, word_count, created_at FROM briefs WHERE id IN ('game_recap_wc26_espn:760469','game_recap_wc26_espn:760477')` in `field-archive` returns two rows, or `SELECT brief_id, recorded_at FROM prompt_records WHERE site = 'wc-result' AND recorded_at > '2027-01-02 06:00:00'` shows the two requests and the chain refused the text. Either way each new text is read against ESPN and `wc_results` before it is called right.
 2. The pass's list, computed as in "What was read", is empty.
 
-**Not met yet when this was written:** the commits were local.
+**Not met yet when this was written:** the commits were local. **Met on 2027-01-02, read 08:16 to 08:29 UTC:** next heading.
+
+### The done-read of this addition (2027-01-02): met
+
+The three commits went to `main` at 07:31 UTC inside the merge `849e6ae30`. Deploy run 53266552390 published the Worker at 08:13:28 UTC and ended green at 08:14:04 UTC (250 of 250 steps; its verify job green at 08:14:33 UTC). Guards run 53266552418 on the same commit ended green at 08:25 UTC (130 of 130 steps). The first tick after the deploy was 08:15 UTC.
+
+**1. Both rows exist.** Read from `field-archive` at 08:17 UTC with the first query above:
+
+| id | row day | words | written (UTC) |
+|---|---|---|---|
+| `game_recap_wc26_espn:760469` | 2026-06-25 | 90 | 2027-01-02 08:16:05 |
+| `game_recap_wc26_espn:760477` | 2026-06-26 | 96 | 2027-01-02 08:16:08 |
+
+`prompt_records` holds one `wc-result` row for each (08:16:06 and 08:16:09 UTC), two proxy calls each. Both row days are the ET day of the kickoff (02:00 UTC on 06-26, 03:00 UTC on 06-27), as point 2 of "Recorded, not built" said they would be.
+
+**2. Each text read against ESPN's summary and `wc_results`** (ESPN read at 08:17 UTC; all six matches of each group read from `wc_results`; each request's prompt read from `prompt_records`):
+
+| match | statement in the recap | read |
+|---|---|---|
+| 760469 Paraguay 0-0 Australia | a scoreless draw | right: full time, 0-0 |
+| | Irvine and Gómez booked | right: yellow cards at 46' and 77' |
+| | "a 2-1 record for the United States at the top" of "the final group standings" | right: two wins and one defeat, six points, first |
+| | Australia and Paraguay "locked on four points" | right: each has one win, one draw and one defeat |
+| | "on 06-26" | the UTC date; the match kicked off at 22:00 ET on 06-25 |
+| 760477 New Zealand 1-5 Belgium | Trossard scored twice | right: 28' and 50' |
+| | Just's "84th-minute strike" | right |
+| | De Bruyne and Saelemaekers scored | right: 66' and 90'+4' |
+| | "the 2-1 halftime lead" | **false**: Belgium led 1-0 at half-time (ESPN's period scores) |
+| | Belgium "top of Group G" on "five points"; New Zealand "without a win" | right: Belgium and Egypt have five points each and Belgium's goal difference is +4 to Egypt's +2; New Zealand drew one and lost two |
+| | "this 06-27 clash" | the UTC date; the match kicked off at 23:00 ET on 06-26 |
+
+Not checked: the six clubs named in brackets.
+
+**3. The pass's list is empty.** Computed at 08:19 UTC as in "What was read", from the pass's own two reads and its read of the older rows: `wc_results` holds 72 group matches; 67 have a recap row whose `game_id` carries their ESPN number; the other five (760454, 760455, 760459, 760465, 760466) each have the older row the writer keeps, and all nine rows named in `WC_RECAP_UNDER_OLDER_ID` exist. The pass has nothing left to ask for.
+
+**What the read adds.**
+
+- Neither new text carries a "2-3" figure. Three of the four texts written under the old instruction did. Two texts is a small count; the link between the instruction and the figure stays a measured association.
+- "2-1" is in five of the six late texts, and only 760469's is true. The prompt of 760477 holds no "2-1" and no half-time score in its own part (`prompt_records.body`). The voice block both prompts open with (`prompt_blocks` id `4ad1566fe2b632d9`, 7,687 characters, first recorded 2027-01-01 03:01 UTC) holds a worked example that reads "to make it 2-1, which is how it stayed". Read once, an association and no more: no cause is claimed and the block was not changed. Every writer opens with that block, so a change to it is a decision of its own.
+- The prompt's `Date:` line still gives the UTC date (point 3 of "Recorded, not built"), and both new texts quote it. The pass has no match left to write, so nothing was built for it.
+
+**Stored texts.** `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` now holds six rows: the four of "The four recaps the pass wrote on 2027-01-01", unchanged byte for byte, and these two. 760469 loses " on 06-26" (90 words to 88). 760477 loses "06-27 " and "2-1 " (96 to 94), which leaves "the halftime lead had already signaled a long afternoon", true of a side 1-0 up. Deletions only. **Not applied**; it waits for the owner's yes, as does the one-row date move.

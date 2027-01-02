@@ -10,18 +10,18 @@
 - **Result:** the Clippers led in the fourth quarter or overtime in 6 of their 7 earlier close losses. Vegas led in the third period in 5 of 12 one-goal losses, and 11 of the 12 were lost after regulation. None of the three phrases is false, so nothing is cut. No source change, nothing written to the database.
 - **Left with the owner:** a two-word change to the first Vegas text if it is wanted exact (that game lost no lead). Not recommended by me.
 
-## SESSION CLOSE-OUT — 2027-01-02 (World Cup recap pass) — the dead-hours pass had stalled on five matches whose recap sits under an older row id: repaired locally, NOT pushed
+## SESSION CLOSE-OUT — 2027-01-02 (World Cup recap pass) — the dead-hours pass had stalled on five matches whose recap sits under an older row id: repaired, deployed 08:13 UTC, both missing recaps written 08:16 UTC
 
 **HEAD:** `ee4b5737a` → `fdc398f8a` (the pass) → `efbc46af6` (the writer's instruction) → the commit carrying this entry · **Branch:** main
 
 **Session doc:** outbox/cc-session-2027-01-02-wc-sweep-stall.md
 
-- **State when written (07:18 UTC, 2027-01-02):** committed locally, not pushed, not deployed. The push is approved (owner: "All open decision pushes approved"); the deploy run of `041395477` it waited for ended at 06:55 UTC.
+- **State at 08:31 UTC, 2027-01-02:** pushed at 07:31 UTC (merge `849e6ae30`), deploy run 53266552390 green at 08:14 UTC, guards run 53266552418 green at 08:25 UTC. At the 08:15 UTC tick the pass wrote `game_recap_wc26_espn:760469` and `game_recap_wc26_espn:760477`; its list is now empty (72 group matches, all written). When first written (07:18 UTC) this entry said committed locally, not pushed.
 - **What was wrong:** the pass that asks for missing World Cup group recaps listed seven matches. Five have their recap under an older row id the pass could not match, the writer kept them and returned, and three of them held all three places at every tick. 760469 and 760477, with no recap at all, were never asked for.
 - **What changed:** `pickWC26BriefGaps` counts a match as written when the row the writer would keep exists, and reads the tried mark before it counts the three places. The writer's instruction gives the length in words. No route, binding, cron entry or contract changed.
 - **Checked here:** `check-stored-recap` 114 of 114 (29 new rows, 12 of them red before), 48 of 48 on-purpose breaks caught; `check-brief-write-gate` 24 of 24 and 35 of 35. Full local run of the deploy and guards steps: 254 of 255 green on `efbc46af6` (06:48 to 07:16 UTC); the one red is the guards step "Every archived game is dated on the ET day of its own kickoff", which needs the relay secret and is green in CI.
-- **STAGED:** the pass in production. Unblocked by the push and the first cron tick between 03:00 and 09:59 UTC after the deploy. Verify with the two queries in the work order's section "ADDED 2027-01-02" (`docs/CC-CMD-2026-07-15-queue-dlq-wc26-sweep-gap.md`).
-- **Needs the owner:** a yes or no on two prepared changes to stored rows, neither applied: `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (four recaps written on 2027-01-01 with table facts of the final table; deletions only) and `outbox/column-corrections-2027-01-02-wc-late-recap-day.json` (one recap's day, 2026-06-18 to 2026-06-19).
+- **Read after the deploy:** each sentence of the two new recaps against ESPN and `wc_results`. One statement is false (760477: "the 2-1 halftime lead"; Belgium led 1-0) and both give the UTC date of a match played the evening before in ET. The table is in the work order's section "The done-read of this addition" (`docs/CC-CMD-2026-07-15-queue-dlq-wc26-sweep-gap.md`).
+- **Needs the owner:** a yes or no on two prepared changes to stored rows, neither applied: `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (six rows, deletions only: four recaps written on 2027-01-01 with table facts of the final table, and the two written on 2027-01-02) and `outbox/column-corrections-2027-01-02-wc-late-recap-day.json` (one recap's day, 2026-06-18 to 2026-06-19).
 
 ## SESSION CLOSE-OUT — 2027-01-02 (banned-provider guard) — the guard reaches a named repository by its directory: the laboratory's new copy of `scripts/check-no-bdl.mjs`
 

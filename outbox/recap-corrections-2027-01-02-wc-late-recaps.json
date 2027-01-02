@@ -30,5 +30,21 @@
     "word_count": 70,
     "old_text": "Egypt secured a vital 3-1 victory over New Zealand to climb into the second spot in Group G, proving that their clinical edge in the final third remains their greatest asset. Mohamed Salah (Liverpool) provided the decisive moment with a composed left-footed finish in the 67th minute, effectively keeping his side level on points with Belgium at the top of the table. While New Zealand fought hard to stay competitive, this result leaves them with a steep climb ahead, while Egypt now looks firmly positioned to dictate their own path into the knockout rounds.",
     "new_text": "Egypt secured a vital 3-1 victory over New Zealand, proving that their clinical edge in the final third remains their greatest asset. Mohamed Salah (Liverpool) provided the decisive moment with a composed left-footed finish in the 67th minute. While New Zealand fought hard to stay competitive, this result leaves them with a steep climb ahead, while Egypt now looks firmly positioned to dictate their own path into the knockout rounds."
+  },
+  {
+    "id": "game_recap_wc26_espn:760469",
+    "old_sha256": "e8c146b730f0350b72d3c907ee7e3ebbee6f492762e352080db097a3892c3e11",
+    "new_sha256": "5d8fca43bf73c6bd570dc6e66a9bdb21ebbae9d37150a915451be91a727b58f4",
+    "word_count": 88,
+    "old_text": "Paraguay and Australia played out a scoreless stalemate on 06-26 that leaves Group D in a fascinating state of gridlock. While Jackson Irvine (St. Pauli) and Diego Gómez (Inter Miami) both found their way into the referee’s book for aggressive challenges, neither side could manufacture the quality needed to break the deadlock. With the final group standings showing a 2-1 record for the United States at the top, Australia and Paraguay now find themselves locked on four points, forcing both squads to sweat the tiebreakers as the knockout stage looms.",
+    "new_text": "Paraguay and Australia played out a scoreless stalemate that leaves Group D in a fascinating state of gridlock. While Jackson Irvine (St. Pauli) and Diego Gómez (Inter Miami) both found their way into the referee’s book for aggressive challenges, neither side could manufacture the quality needed to break the deadlock. With the final group standings showing a 2-1 record for the United States at the top, Australia and Paraguay now find themselves locked on four points, forcing both squads to sweat the tiebreakers as the knockout stage looms."
+  },
+  {
+    "id": "game_recap_wc26_espn:760477",
+    "old_sha256": "b9ac77f696f2ae899c4a06db27aa3a3835775fcacf3299d48f750c4e3163c427",
+    "new_sha256": "fedd6d02cd4810ddc4ba56e9931a0a7e686fcc3ddf83d954cb1418231f9b7b04",
+    "word_count": 94,
+    "old_text": "Belgium finally found their clinical edge in this 06-27 clash, as Leandro Trossard (Arsenal) bagged a brace to dismantle New Zealand and push his side to the top of Group G. While Elijah Just (St. Pölten) offered a brief glimmer of hope with his 84th-minute strike, the 2-1 halftime lead had already signaled a long afternoon for the All Whites as Kevin De Bruyne (Manchester City) and Alexis Saelemaekers (AC Milan) eventually turned the screws. Belgium now sits comfortably at five points, leaving New Zealand to reflect on a difficult campaign that ends without a win.",
+    "new_text": "Belgium finally found their clinical edge in this clash, as Leandro Trossard (Arsenal) bagged a brace to dismantle New Zealand and push his side to the top of Group G. While Elijah Just (St. Pölten) offered a brief glimmer of hope with his 84th-minute strike, the halftime lead had already signaled a long afternoon for the All Whites as Kevin De Bruyne (Manchester City) and Alexis Saelemaekers (AC Milan) eventually turned the screws. Belgium now sits comfortably at five points, leaving New Zealand to reflect on a difficult campaign that ends without a win."
   }
 ]

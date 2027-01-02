@@ -4,6 +4,7 @@
 **Repo:** field-relay-nba, branch `main`.
 **HEAD progression:** `ee4b5737a` → `fdc398f8a` (the pass) → `efbc46af6` (the writer's instruction) → the commit carrying this note.
 **State when written:** all three commits are local. Nothing is pushed, nothing is deployed, no stored text was changed.
+**State at 08:31 UTC:** pushed at 07:31 UTC (merge `849e6ae30`), deployed at 08:13 UTC (run 53266552390, green), both missing recaps written at 08:16 UTC, the pass's list empty. No stored text was changed by hand. See "After the push".
 **Work order:** `docs/CC-CMD-2026-07-15-queue-dlq-wc26-sweep-gap.md`, section "ADDED 2027-01-02". The finding was added there, not filed again (BUILD-ON-A).
 
 ## What the owner asked for
@@ -97,6 +98,24 @@ Both files wait for the owner's yes: each is a change to stored rows, and each r
 
 ## Open
 
-1. The push of the three commits and the deploy it starts (approved; held until the deploy run of `041395477` has ended).
-2. The owner's yes or no on the two plan files.
-3. The read of the two new recaps after the first dead-hours tick that follows the deploy.
+1. Done: the three commits were pushed at 07:31 UTC and the deploy they started ended green at 08:14 UTC.
+2. The owner's yes or no on the two plan files. The recap plan now holds six rows (see "After the push").
+3. Done: the two new recaps were read at 08:17 UTC.
+
+## After the push (added 2027-01-02, 08:31 UTC)
+
+| what | read |
+|---|---|
+| push | `main` at 07:31:15 UTC, merge `849e6ae30` (it brought in four record commits made on `main` meanwhile) |
+| deploy | run 53266552390: Worker published 08:13:28 UTC, deploy job green 08:14:04 UTC (250 of 250 steps), verify job green 08:14:33 UTC |
+| guards | run 53266552418 on `849e6ae30`: green 08:25 UTC, 130 of 130 steps |
+| first tick after the deploy | 08:15 UTC; `game_recap_wc26_espn:760469` written 08:16:05 and `game_recap_wc26_espn:760477` written 08:16:08, one `wc-result` prompt record each |
+| the pass's list | empty at 08:19 UTC (72 group matches; 67 matched by `game_id`, five by the older row the writer keeps) |
+
+Each sentence of the two new texts was read against ESPN's summary and `wc_results`; the table is in the work order, under "The done-read of this addition". One statement is false: 760477's "the 2-1 halftime lead" (Belgium led 1-0). Both texts give the UTC date of a match played the evening before in ET. Everything else read is right; the six clubs in brackets were not checked.
+
+The recap plan file gained those two rows and its first four are unchanged byte for byte: 760469 loses " on 06-26", 760477 loses "06-27 " and "2-1 ". Still deletions only, still not applied.
+
+Seen in this read and left alone: the voice block every prompt opens with holds a worked example with a 2-1 score, and "2-1" is in five of the six late texts (true in one). Recorded in the work order as an association; the block was not changed.
+
+STAGED (Rule 74): the six recap corrections and the one date move. Blocked by the owner's yes (a change to stored rows, run on a runner). Unblocked by that yes. Verify: `apply-recap-shot-corrections.yml` with `mode=check` and `plan_file=outbox/recap-corrections-2027-01-02-wc-late-recaps.json` must report 6 of 6 rows as planned before `mode=apply`, and the apply run must report 6 of 6; `apply-column-corrections.yml` likewise for `outbox/column-corrections-2027-01-02-wc-late-recap-day.json`, 1 of 1.
