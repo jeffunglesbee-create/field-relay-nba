@@ -1,5 +1,21 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (owner: "Yes" and "Final confirmation given", ADR-007) — a runner mirror of cdn.nba.com play-by-play and `GET /nba/cdn/shots`: built, deployed, read live on three games; the artifact update is HELD on one question
+
+**HEAD:** `5176c6d8` → `c3fc5be3` (the mirror and the route) → `b266e925` (the pace fix) → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-01-nba-cdn-mirror.md
+
+- **State:** live. `nba-cdn-mirror.yml` (dispatch only) is started by the Worker on every `*/15` tick; each run reads the CDN scoreboard and the play-by-play of every game in play every 10 s for 15 minutes and overwrites one R2 object per game under `nba/live/shots/` in `field-relay-data`. `GET /nba/cdn/shots` lists the games held; `?game=<ten-digit NBA id>&from=` serves one game's rows in the row shape of `/nba/live/shots`. Contract in `CONTRACTS.md` (identical in jubilant-bassoon `453777a4`).
+- **Decision record:** `outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md`. Its limits bind any change: games in play only, one object per game, removed when the game is not in play, one route, one consumer, "NBA.com" named wherever drawn, nothing else from the CDN, no stats.nba.com. Its "TAKING IT OFF" section has the exact names.
+- **Measured (one evening, three games, GitHub-hosted runners):** the CDN showed a shot before ESPN on 48 of 50 attempts seen in both feeds, median 20 s; 200 on 597 of 597 mirror play-by-play reads and 204 of 204 probe reads; positions within 1 ft of ESPN's on 160 of 160 pairs. Figures: `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`, addendum 2027-01-02.
+- **Released:** deploy run 53222458944 green (249 of 249 steps; verify 19 of 19). The route read directly and through `probe_relay_route` with three games in play; the Worker's own dispatch seen at the 01:30:23 UTC tick (run 53229763009).
+- **HELD, the owner's:** the claude.ai artifact "NBA live shots" now reads `public` (it read `owner` at every save before). ADR-007's facts say "private to the owner", so the NBA.com source was not put on it; ADR-007 OPEN item 3. The page itself is field-playground `cbcbfa8` on `claude/keen-einstein-bfpeu9`.
+- **STAGED:** removal of a game's object when the game ends, on the real store; session doc, "STAGED", with the three commands.
+- **Mine, fixed (session doc, "Defects I made and fixed"):** seven, two of them after the push: a request budget that a night of eight games at once would have spent, and a code comment that claimed what Cloudflare's `Ratelimit` header covers without testing it.
+- **Not measured:** eight or more games at once; playoffs; any other evening.
+- **Next:** the owner's answer on the artifact; the removal reading at about 03:10 UTC.
+
 ## SESSION CLOSE-OUT — 2027-01-01 (owner: "A2, a misunderstanding of 'do not start plan' the prerequisites were satisfied and this should never have been held.") — player plan step 4, a past season's player rows: RELEASED 22:08 UTC; plan run and 25-match pilot green; the full fill is running; the count is not read back yet
 
 **HEAD:** `f84938378` → the commits carrying step 4 and this entry · **Branch:** main

@@ -1,0 +1,100 @@
+# CC session 2027-01-01 / 01-02: a runner mirror of cdn.nba.com play-by-play, and `GET /nba/cdn/shots`
+
+**Owner's words that authorize it:** "Prioritize non-espn sources but prioritize live above everything if possible. Use gh runner if/when needed"; "Check docs on drive and on repos for using nba/cdn with runner"; "Yes" (to "Do you accept storing cdn.nba.com play-by-play in R2 for the relay to serve, as a recorded Rule 45 decision?"); "Final confirmation given" (with section 9 clauses (i), (ii), (vi), (vii) and section 1 of NBA.com's terms in view). The decision record is `outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md`. No legal reading is made here or there (Rule 45).
+
+**Times are UTC.** The evening measured is 2027-01-01 in the United States.
+
+## HEAD progression
+
+| repository | branch | from | to |
+|---|---|---|---|
+| field-relay-nba | main | `4dcdba76` (the previous session doc's commit) | `4eee51e8` the survey, `2445e008` ADR-007, `3aae8ed2` + `797e1d37` the probe, `c3fc5be3` the mirror and the route, `b266e925` the pace fix, then the commit carrying this document |
+| jubilant-bassoon | main | `ca768f75` | `453777a4` (CONTRACTS.md, byte-identical to the relay's) |
+| field-playground | `claude/keen-einstein-bfpeu9` | `cc31261` | `cbcbfa8` (the page reads the second source) |
+
+Other sessions' commits landed on relay main between these; they are not described here.
+
+## What was built
+
+1. **`src/nba-cdn-shots.js`** (pure). Turns one CDN play-by-play and its scoreboard entry into the compact object the mirror stores, in the row shape `/nba/live/shots` already serves (`LIVE_SHOTS_FIELDS`), with `x = 25 + xLegacy/10` and `y = yLegacy/10` (feet, ESPN's frame). Also the pass plan (which games to mirror, which stored keys to remove), the keep-watching rule, and the page cut to 11,000 bytes.
+2. **`scripts/nba-cdn-mirror.mjs`** and **`.github/workflows/nba-cdn-mirror.yml`** (dispatch only, no schedule, no concurrency group, commits nothing). One run lasts 905 s. Each pass reads the CDN scoreboard, reads the play-by-play of every game in play, and overwrites one R2 object per game, `nba/live/shots/<ten-digit NBA game id>.json` in `field-relay-data`. A game's object is removed on the first pass that sees the game is not in play. Nothing else is written: no index object, no payload, no archive.
+3. **The Worker asks GitHub to start a run on every `*/15` tick** (`dispatchNbaCdnMirror` in `src/index.js`, the copy of `dispatchEspnCoreMirror`). No cron frequency changed. With nothing in play or due, a run reads the scoreboard once, removes what is left and ends.
+4. **`GET /nba/cdn/shots`** (the games the mirror holds) and **`GET /nba/cdn/shots?game=<id>&from=<0..9999>`** (one game's rows), read from R2, `Cache-Control: no-store`, `attribution: "NBA.com"` on every reply. 404 when the mirror holds no such game, 400 on an unreadable `game` or `from`. Added to the `/mcp` probe allow-list. Contract: `CONTRACTS.md`, both repositories.
+5. **The page** (field-playground `prototypes/nba-live-shots/index.html`): draws NBA.com while the mirror holds the picked game and ESPN otherwise, unless the viewer chooses under Source; names the source under the score; shows how long ago the runner read NBA.com. A chosen NBA.com source with no mirror object shows a notice and draws nothing; it never draws ESPN in its place.
+
+## HELD: the artifact was not updated, and why
+
+The claude.ai artifact "NBA live shots" read `owner` (private) at each of my saves on 2026-12-31 and 2027-01-01. At 2027-01-02 01:20 UTC the artifact service answers `public` for it, at the same version. My tools cannot change an artifact's sharing, so that was done outside this session. ADR-007 lists "private to the owner" among the facts the owner's confirmation was read against, so I did not put the NBA.com source on a public page on my own. The page is built, browser-tested and pushed as a file (`cbcbfa8`); the public artifact still draws ESPN only. ADR-007 OPEN item 3 holds the question. **Unblocked by:** the owner's answer. **Then:** save `prototypes/nba-live-shots/index.html` to the artifact (its connector declaration needs no change: the same tool, `probe_relay_route`), open it during a game, and see "Source: NBA.com" under the score with dots drawn.
+
+## ADR-007's limits, as built
+
+- Only the play-by-play of games in play and the scoreboard that finds them are read. No box score, standings, odds or other CDN file; no stats.nba.com.
+- One R2 object per game, overwritten in place, removed when the game is no longer in play. The prefix is empty when nothing is in play.
+- One route, one consumer (the page). The relay computes nothing from the rows beyond the unit change and the cut to size (RELAY-IS-DUMB: a neutral vendor publishes shot positions).
+- "NBA.com" is named in every reply and on the page whenever that feed is drawn.
+- Taking it off: the ADR's "TAKING IT OFF" section now holds the exact names (disable the workflow, delete the prefix).
+
+## Measured (Rule 73: GitHub-hosted runners, 2027-01-01 23:33 to 2027-01-02 01:10 UTC, regular-season games in play)
+
+The full figures are in `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`, addendum 2027-01-02. In short:
+
+- CDN play-by-play with nba.com `Referer` and `Origin`: 200 on 204 of 204 probe reads (three games, two runs) and on 597 of 597 mirror reads (runs 53222787782, 53224308444, 53225892058, 53227282865: 1, 161, 182 and 253). Scoreboard: 200 on 365 of 365 mirror reads (those four runs, 91 each, and the dry run's one).
+- First seen: of 50 attempts that appeared in both feeds during a watch, the CDN showed 48 first, 2 in the same pass, ESPN none first; median gap 20 s at a 10 s resolution.
+- Position: 160 of 160 matched pairs within 1 ft on both axes after the unit change.
+- R2: 597 writes over four runs; the first write of each key in a run was read back and equal by sha256 (8 read-backs), the other 589 were checked by Cloudflare's answer only. Up to three games in play at once.
+- Cloudflare's `Ratelimit` header, printed by run 53227282865 (the first with `b266e925`): on 258 of 258 answers; the last one read `"rtwo_gw_apigw";r=1196;t=1` under the policy header `"rtwo_gw_apigw";q=1200;w=300`; the lowest remaining in the run was 1,194 with 2 s to its reset. That is the header's text. I do not read more into it than this: the limit it names is not the one called `default` on Cloudflare's limits page, and its remaining count was near its quota throughout a run of 258 requests.
+
+## Released: what ran and what was read
+
+- **Pushed** 2027-01-02 00:23 (relay `c3fc5be3`) and 00:24 (client `453777a4`); the pace fix `b266e925` at 01:05, a runner script and `guards.yml` only, so no Worker deploy.
+- **Deploy run 53222458944:** green, 249 of 249 steps in the deploy job and 19 of 19 in the verify job, finished about 01:18. **Repo guards 53222458993** (on `c3fc5be3`): green.
+- **The deployed route, read directly at 01:18:51** (three games in play):
+  - `GET /nba/cdn/shots`: 200, `Cache-Control: no-store`, `X-FIELD-Proxy: relay-nba-cdn-shots`, keys `attribution, games, servedAt, source`, `attribution` "NBA.com", 3 games, each mirrored 2.2 to 3.2 s before the read.
+  - `GET /nba/cdn/shots?game=<id>` for each of the 3: 200; 65, 61 and 14 rows, equal to `shotsInFeed` in each; `fields` equal to the ten names of `/nba/live/shots`; x from 1.3 to 49.1 and y from -2.1 to 26.9 (feet); `&from=<rows - 3>` returned 3 rows and echoed `from`.
+  - `?game=0022600486` (a finished game): 404 `no mirror for this game`. `?game=abc`, `?from=3`, `&from=-1`, `&from=10000`: 400 with the reason each.
+- **Against `/nba/live/shots` at the same minute** (a shot named by period, clock and made or missed): 65 of 65 NBA.com rows had an ESPN twin in one game (ESPN held one row more), 61 of 61 and 14 of 14 in the other two. One moment, three games; the probe's first-seen figures above are the measurement of which is ahead.
+- **Through the connector the page uses** (`probe_relay_route`, 01:19:55): 200, the same list, 908 bytes.
+- **The Worker starts the mirror itself.** Run 53229763009 of `nba-cdn-mirror.yml` was created at 01:30:23, the same second as the ESPN core mirror's run 53229763154, which the same cron tick starts. I dispatched nothing at that time (my last hand dispatch was 01:19:51). There was no such run at 01:15:23, before the deploy finished. Until then I kept the objects current with five hand-dispatched runs (00:26, 00:40, 00:54, 01:07, 01:19).
+
+## STAGED (Rule 74)
+
+- **What:** a game's object being removed from R2 when the game ends, on the real store. **Blocked by:** no mirrored game had ended when this was written (the first, ORL @ DET, tipped about 00:41). **Unblocked when:** that game is final on the CDN scoreboard, about 02:50 to 03:10. **Verify:** `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/nba/cdn/shots?game=0022600487` answers 404 `no mirror for this game`; the list reply no longer holds `0022600487`; and the log of the run that was live at that moment holds the line `removed nba/live/shots/0022600487.json (its game is not in play)` (`gh api repos/jeffunglesbee-create/field-relay-nba/actions/jobs/<job id>/logs`). A check-in for this session is scheduled for 03:10 to run exactly that and add the result below.
+
+## Checks (each run plain and with its on-purpose breaks; Rule 90)
+
+| check | result on the pushed code |
+|---|---|
+| `scripts/check-nba-cdn-shots.mjs` (shape, plan, page cut; synthetic fixture) | 23 of 23; 36 of 36 breaks caught |
+| `scripts/check-nba-cdn-mirror.mjs` (the whole run against a made-up CDN, R2 and clock) | 34 of 34; 39 of 39 breaks caught |
+| `scripts/check-nba-cdn-shots-route.mjs` (the real Worker export over a made-up R2 binding) | 16 of 16; 17 of 17 breaks caught |
+| `scripts/check-nba-live-shots-route.mjs` (the neighbour route, after my edit beside it) | 9 of 9; 9 of 9 breaks caught |
+| every pre-deploy step of `deploy.yml`, run locally on `c3fc5be3` | 207 of 207 (one, the absence-collapse ratchet, needs the checkout directory to be named `field-relay-nba`; it passed there) |
+| page in Chromium against a stubbed connector (the relay's own modules build the replies) | 10 scenarios, 0 page errors (listed in the playground commit `cbcbfa8`) |
+
+Coverage stated plainly: the three relay checks use made-up inputs. The real CDN, the real R2 and the deployed route are shown only by the runs and probes in the next sections.
+
+## Defects I made and fixed in this work
+
+1. The new route repeated a source line that `check-nba-live-shots-route.mjs` uses as a mutation anchor ("anchor found 2 times, not once"). Found by the local run of the deploy steps before any push; the route's test is now written differently and says why.
+2. A dry run exited 0 although every scoreboard read had thrown. A run that never reads the scoreboard now fails.
+3. The contract's example carried a real player's name and id written from memory. Replaced with a made-up entry, and the section says its example values are made up.
+4. The first cadence probe compared shots by ordinal, which is confounded when the feeds differ by one row. Its figures were never reported as a finding; the probe now names a shot by period, clock and result (`797e1d37`).
+5. **After the push:** the run's request budget (700) and fixed 10 s pass would have failed a run on a night with eight or more games in play at once. Found by arithmetic on the second real run's counts, before such a night. A pass is now at least one second per game mirrored and the budget is 1,000 (`b266e925`).
+6. **After the push:** the code comment and the commit message of `c3fc5be3` said Cloudflare's `Ratelimit` header shows what is left of the account's shared allowance. That was written from Cloudflare's page and not tested (Rule 100: an untested premise, published). The runs' own counts contradict it: never below 1,194 remaining while 165 to 186 requests were made per run and another job wrote through the same token. The comment now says what was measured and that what the count covers is not known (`b266e925`). The commit message of `c3fc5be3` stands as written and is corrected here.
+7. The relay's `CONTRACTS.md identity check` went red on `c3fc5be3` because the client's copy was pushed about a minute later. Green on a re-run (53222459012) once both were pushed; the client's own check was green (53222559782).
+
+## Decisions that are mine, for the owner to confirm or overrule
+
+- **The strict reading of "no archive":** a game's object is removed on the pass that first sees the game ended, so the last shots of a game can be missing from the mirror's final state, and a finished game is served by ESPN's feed only. Keeping a finished game for some minutes would show its last shot and would hold a finished game's play-by-play; I did not choose that.
+- **No index object:** the list reply is built from the game objects at request time.
+- **The Worker dispatches on every tick**, as the ESPN core mirror does, and does not read the scoreboard itself (the CDN refuses the Worker for long stretches).
+- **The page picks NBA.com by default** when the mirror holds the game, because it was ahead on 48 of 50 shots.
+- **10 s passes.** The probe's 20 s median gap was measured at 10 s resolution.
+
+## Not verified, and what would verify it
+
+- **A night of eight or more games at once.** The pace is checked against a made-up CDN only. The most seen is three games at once.
+- **Whether GitHub starts a run for every one of the Worker's requests.** One tick was seen. A tick with no run leaves the objects up to fifteen minutes old, which `mirroredAt` shows and the page marks after 90 s.
+- **Playoffs, and any other evening.** Three games on one evening.
+- **What Cloudflare's `Ratelimit` header counts.** The summary of every run from `b266e925` on prints the header's own text and its policy header.
+- **Which sideline is on the left** of the drawn court, against video. Carried from the previous session doc; unchanged.

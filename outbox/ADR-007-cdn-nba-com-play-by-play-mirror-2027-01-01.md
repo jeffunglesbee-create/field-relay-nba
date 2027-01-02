@@ -36,7 +36,7 @@ The text of section 9 is the same as ADR-006's reading of 2026-12-09.
 ## FACTS OF THIS PROPOSAL THE CLAUSES CAN BE READ AGAINST (stated without a reading of them)
 
 - What would be copied is the play-by-play of each NBA game in play: every action with its clock, players, result and shot position, rewritten every 20 to 30 seconds while the game is on.
-- Its use is a page that draws each shot of a game during play, and the list of the newest attempts. The page exists today on ESPN's data (`/nba/live/shots`, claude.ai artifact "NBA live shots", private to the owner).
+- Its use is a page that draws each shot of a game during play, and the list of the newest attempts. The page exists today on ESPN's data (`/nba/live/shots`, claude.ai artifact "NBA live shots", private to the owner). **Changed since, recorded 2027-01-02 01:20 UTC:** that artifact's sharing now reads `public` (the artifact service's own answer; it read `owner` at each of Claude's saves on 2026-12-31 and 2027-01-01). Claude's tools cannot change an artifact's sharing, so the change was made outside this session. "Private to the owner" was one of the facts the owner's confirmation was read against, so Claude did NOT put the NBA.com source on that artifact and asked the owner first (OPEN item 3). The page with the NBA.com source exists only as a file on the field-playground branch `claude/keen-einstein-bfpeu9` (`cbcbfa8`). The public artifact still draws ESPN's feed only. What a visitor without the owner's "FIELD Handoff" connector sees on it was not tested.
 - The copy would sit in R2 and be served by the relay to any caller (the relay's CORS is `*`).
 - The runner sends `Referer` and `Origin` of nba.com and a desktop-browser `User-Agent`; without them the CDN answers 403 (7 of 7 reads). This is the relay's existing `NBA_HEADERS` practice and is not assessed here.
 - The page shows no "NBA.com" attribution today, because it shows ESPN's data.
@@ -55,11 +55,22 @@ Only: the `playbyplay_<gameId>.json` file of games in play and the scoreboard fi
 ## OPEN, THE OWNER'S (item 1 answered 2027-01-01: "Final confirmation given")
 
 1. **Does "Yes" stand with section 9 clauses (i), (ii), (vi) and (vii) and section 1 above in view**, for the scope above? A yes confirms it; a no, or a change, replaces it. **Answered: confirmed, see Status.**
-2. If yes: the "NBA.com" attribution on the shot page is a condition of clause (i) and is built with the mirror.
+2. If yes: the "NBA.com" attribution on the shot page is a condition of clause (i) and is built with the mirror. **Built 2027-01-02:** every reply of `/nba/cdn/shots` carries `"attribution":"NBA.com"`, and the page shows "Source: NBA.com" under the score whenever it draws that feed (field-playground `prototypes/nba-live-shots/index.html`).
+
+3. **OPEN, asked 2027-01-02:** the artifact "NBA live shots" is now shared publicly (see the facts section). Does the owner want the NBA.com source on the public artifact, on a private one, or not on an artifact at all? Until answered, the mirror and the route run and the only reader of the route is a person who asks the relay for it.
 
 ## TAKING IT OFF (ADR-003's default response to a trigger is a fast flip to disabled)
 
-Disable the mirror workflow (it then writes nothing), and delete the objects under its R2 prefix. The relay route then answers that it holds no mirror for the game. The exact names are added here when they exist.
+Disable the mirror workflow (it then writes nothing), and delete the objects under its R2 prefix. The relay route then answers that it holds no mirror for the game.
+
+The exact names (added 2027-01-02, built in `c3fc5be3`):
+
+1. **Stop the writing:** disable the workflow `nba-cdn-mirror.yml` ("NBA CDN shots mirror") in this repository's Actions settings. The Worker's `*/15` cron keeps asking GitHub to start it (`dispatchNbaCdnMirror` in `src/index.js`); what GitHub answers to a dispatch of a disabled workflow has NOT been tested here; the Worker logs any answer that is not a success under `[NBA-CDN-MIRROR]` and goes on, and a disabled workflow runs nothing. No deploy is needed.
+2. **Remove what is stored:** delete every object under the prefix `nba/live/shots/` in the R2 bucket `field-relay-data` (the Worker's `FIELD_DATA` binding). There is one object per game in play, `nba/live/shots/<ten-digit NBA game id>.json`, and nothing else is written by the mirror.
+3. **What a reader then gets:** `GET /nba/cdn/shots` answers `{"games":[]}` and `GET /nba/cdn/shots?game=<id>` answers 404 `no mirror for this game`. The shot page then draws ESPN's feed and its NBA.com choice is off.
+4. **To remove the code as well** (a deploy): the route block and `dispatchNbaCdnMirror` in `src/index.js`, `src/nba-cdn-shots.js`, `scripts/nba-cdn-mirror.mjs`, the workflow, the three `scripts/check-nba-cdn-*.mjs` and their step in `deploy.yml`, the allow-list entry `/nba/cdn/shots`, and the section of `CONTRACTS.md` in both repositories.
+
+Left alone, the mirror removes a game's object on the first pass that sees the game is no longer in play, so with no game in play the prefix is empty.
 
 ## MEASURED FIRST
 
