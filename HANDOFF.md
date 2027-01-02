@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (open decision B3) — "late-game leaks" in three stored write-ups, checked against the play-by-play: nothing false, no row changed
+
+**HEAD:** `970f65e9d` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-late-game-leaks.md
+
+- **What was checked:** the phrase in two Vegas texts and one Clippers text, against ESPN's play-by-play of every close loss the archive holds for each team from 2026-10-01 (20 games). The pick I had put to the owner: check the Clippers, then cut only the false phrases (owner, 2027-01-01 UTC: "B1-B5, picks approved").
+- **Result:** the Clippers led in the fourth quarter or overtime in 6 of their 7 earlier close losses. Vegas led in the third period in 5 of 12 one-goal losses, and 11 of the 12 were lost after regulation. None of the three phrases is false, so nothing is cut. No source change, nothing written to the database.
+- **Left with the owner:** a two-word change to the first Vegas text if it is wanted exact (that game lost no lead). Not recommended by me.
+
 ## SESSION CLOSE-OUT — 2027-01-02 (World Cup recap pass) — the dead-hours pass had stalled on five matches whose recap sits under an older row id: repaired locally, NOT pushed
 
 **HEAD:** `ee4b5737a` → `fdc398f8a` (the pass) → `efbc46af6` (the writer's instruction) → the commit carrying this entry · **Branch:** main
