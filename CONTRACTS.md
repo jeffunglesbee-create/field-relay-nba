@@ -1648,6 +1648,55 @@ the two teams and the score; a row without that mark is kept whatever it holds. 
 their finished recap under an older row id (`WC_RECAP_UNDER_OLDER_ID` in `src/index.js`); the writer puts that row back too.
 It looks under no other row id.
 
+**One hockey game, one recap (2027-01-02, open decision B5; owner 2027-01-01: "B1-B5, picks approved"; `src/stored-recap.js`
+`restoreTwinRecap`).** One NHL game's final recap can be stored under three row ids, by three writers that do not read each
+other's rows (`src/nhl-final-recap.js` `nhlRecapRowIds`): the NHL finals path of `GET /v2/games` files
+`game_recap_nhl_nhl:{NHL number}`, `POST /journalism/game-complete` (GameDO) files `game_recap_nhl_{NHL number}`, and the cron's
+per-game loop files `game_recap_nhl_{ESPN event id}`. The first two share the stored value `brief:game:{NHL number}`; the loop's
+is `brief:game:{ESPN event id}`. Measured 2027-01-02 from the relay's day feed for the 13 days with games from 2026-12-18 to
+2027-01-01: 96 finished games, 164 recap rows; 46 games had one recap, 32 had two, 18 had three.
+
+The rule: a writer that has no recap row of its own for a finished game, and finds a recap stored under another of the game's
+ids, writes nothing. The oldest stored text among those ids is put on that writer's stored value, with `cycleId: null`,
+`isFinal: true`, `generatedAt` = when that row's text was written, KV metadata `restored: true`, for 3600 s. Its `contextHash`
+is the asking writer's own hash where that writer compares its stored value by hash (the cron's loop, and the queue consumer
+with `job.gameHash`), and the stored row's `context_hash` at the NHL finals path's enqueue site, whose rule for a stored value
+is that it exists. A writer whose own row is stored is not a second writer: "A finished game's recap is written once" above
+decides for it as before, so the NHL finals path still writes its recap again once when the three stars arrive, and a changed
+score still writes. No row is deleted or changed: a game written two or three times before this rule keeps its rows.
+
+Where it is asked: at the NHL finals path's enqueue site; at the cron loop's enqueue site, for a finished NHL event; and twice
+in the queue consumer, for a job with `isFinal: true` that carries `twinRecapIds` (below), before the writer is called and once
+more before the text is stored. A job dropped at the second ask has made its proxy calls, stores nothing and leaves no
+`prompt_records` row, as a refused in-play brief does. `POST /journalism/game-complete` still queues every time (the ruling of
+`docs/CC-CMD-2026-07-12-completion-trigger-close.md`, kept); the consumer decides.
+
+How the loop learns the NHL number: from ESPN's event (finished, the two clubs' `shortDisplayName`, the loop's day) and the
+NHL's score board for that day (`/v1/score/{date}`, served from a copy up to 300 s old, read at most once a tick and only when
+a finished hockey game is about to be asked for), by the two clubs and the date alone (`nhlNumbersByEspnEvent`). The NHL's
+state and score are not asked, so a copy of the board that still shows the game in play names the same game. An event that
+cannot be paired (the board was not read, no game of that date fits, two fit) is asked for as before.
+
+Two other readers of the stored value leave a `restored` value alone, so a copy is never filed as a new row: the recap capture
+inside `POST /archive/game`, which also files no `game_recap_nhl_{NHL number}` row while `game_recap_nhl_nhl:{NHL number}` is
+stored, and `GET /integrity/game-briefs`.
+
+```
+job (queue message, type 'game-brief')   twinRecapIds?: string[]   /* the other briefs row ids this game's final recap can be stored under; optional */
+```
+
+Who sends `twinRecapIds`: `nhl-final` (always: the bare-number id, and ESPN's id when the game has a verified ESPN twin),
+`cron-game` (a finished NHL event whose NHL number was found), `game-complete` (sport `nhl` and a game id of the NHL's form,
+`20` and eight digits). No other job carries it, and the consumer asks nothing of a job without it.
+
+Not covered, with the measured size of each: (1) when the loop writes first (22 of the 96 games), the NHL finals path and GameDO
+skip, and the game keeps the loop's text (median 50 words against 81, and no three stars); (2) a completion job that arrives
+after the loop's recap and before any recap under the NHL number is still written, because GameDO names the game by the NHL
+number only (0 of 96); (3) an NHL finals game with no verified ESPN twin cannot see the loop's row (0 of 96); (4) the capture
+inside `POST /archive/game` can still file a second row in the moment between the consumer's write of the stored value and its
+write of the row (not measured). Verification: `scripts/check-stored-recap.mjs` (200 rows) and
+`scripts/mutate-stored-recap.mjs` (98 breaks, each caught). The client's copy of this file must be synced.
+
 **A game that has not started is written again only when the writer would be given other facts (2026-12-29, approved by the
 owner; `src/stored-pre-game.js`).** For a game whose ESPN state is `pre`, the cron's per-game `contextHash` is the state hash,
 then `|f:`, then 16 hex digits of a SHA-256 of the whole prompt, with the odds provider's name reduced to lower-case letters and
@@ -2806,7 +2855,7 @@ promptSite: 'wc-result' | 'nhl-final' | 'golf-round' | 'cron-game' | 'game-compl
 
 | `promptSite` | the prompt builder | static blocks it carries |
 |---|---|---|
-| `cron-game` | the journalism cron's per-game `gamePrompt` (every sport that is not NHL, World Cup or golf) | style rules only |
+| `cron-game` | the journalism cron's per-game `gamePrompt` (every sport that is not World Cup or golf; NHL games too, under ESPN's event id: corrected 2027-01-02, see "One hockey game, one recap") | style rules only |
 | `game-complete` | `buildGameCompletePrompt`, via `POST /journalism/game-complete` | voice register and style rules |
 | `nhl-final` | the NHL post-game pipeline | voice register (`voiceRegisterFor('NHL')`) |
 | `wc-result` | `writeWCResult` | voice register (`voiceRegisterFor('WC26')`) |
