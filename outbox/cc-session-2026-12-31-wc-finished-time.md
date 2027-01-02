@@ -206,3 +206,69 @@ Not verified, and not changed by this write:
 
 One time in the commit message of `499b03685`'s neighbour is wrong: `cb2bd2f1a` says ESPN was read again at 21:34 UTC. The file
 was written at 21:28:04 UTC. I wrote the time without reading the clock. The Man City v Chelsea record carries the right time.
+
+## The sweep, read 2027-01-01 (23:01 to 23:07 UTC)
+
+"Not verified" left two things open: whether the sweep would be held back, and a read of each recap it wrote against ESPN.
+
+**What the sweep did.** Seven writer calls in three cron ticks, one `bracket_delta` row each (03:00:40, 03:00:40, 03:00:41,
+03:15:29, 03:15:30, 03:15:30 and 03:30:36 UTC). Four left a recap row, three did not:
+
+| event | match (ESPN) | recap row |
+|---|---|---|
+| 760441 | Mexico 1-0 South Korea | `game_recap_wc26_espn:760441`, 03:01:11 |
+| 760445 | Scotland 0-1 Morocco | `game_recap_wc26_espn:760445`, 03:01:14 |
+| 760443 | Türkiye 0-1 Paraguay | `game_recap_wc26_espn:760443`, 03:01:17 |
+| 760452 | New Zealand 1-3 Egypt | `game_recap_wc26_espn:760452`, 03:16:12 |
+| 760454 | Norway 3-2 Senegal | none |
+| 760455 | Jordan 1-2 Algeria | none |
+| 760459 | Colombia 1-0 DR Congo | none |
+
+So 4 of the 11 group games have a recap now. Why three calls left none was not read. The day's prompt record holds four World
+Cup recap prompts, the four that were written.
+
+**It has stopped, and the cause is in the picker.** `pickWC26BriefGaps` returns the first three uncovered games by date, and
+the tried marker is looked at afterwards. The three games that were tried and left uncovered are the first three on every tick,
+so every tick skips all three and the other four of the 11 are never reached. The marker lives 30 days. Read from the source
+and from the times above (no row after 03:30:36); the markers themselves (KV) were not read.
+
+**The four recaps against ESPN's summary** (`site.api.espn.com`, `fifa.world`, read 23:02 UTC; 4 of 4 read):
+
+| | result |
+|---|---|
+| score | 4 of 4 match |
+| scorer named, and the minute | 4 of 4 match (50', 2', 2', 67'); the sending-off in Türkiye v Paraguay (45'+3') matches |
+| venue | named in none |
+
+What does not hold. The prompts of 760441 and 760443 were read whole; the other two were not.
+
+1. **The table is the finished group table, labelled as this match's.** The prompt's block is headed "GROUP A STANDINGS (after
+   this result)" and shows every team with three matches played (Mexico on 9 points from 3 wins) for a match of 18 June. Each
+   of the four winners has a later group match on record in the archive (events 760467, 760464, 760469 and 760476, dated 24 to
+   26 June), so none of the four was its group's last. All four texts state the group from that table: "a perfect group stage"
+   and "with nine points" (760441), "a 2-1-0 record in Group C" and "level on points with Brazil at the top of the table"
+   (760445), "a 2-1 record for the leaders" (760443), "the second spot in Group G" and "level on points with Belgium at the
+   top of the table" (760452). The sweep writes months later, so the table it reads is the finished one.
+2. **A figure with nothing behind it, in three of four.** "the 2-1 and 2-3 scorelines in other group affairs" (760441), "a 2-3
+   record in their recent competitive outings" (760445), "a 2-3 goal differential spread across the bottom half" (760443). In
+   the two prompts read, the only "2-3" is the instruction "Write a 2-3 sentence post-match brief".
+3. **Club names the prompt does not carry.** The prompt's rule for international matches says "Include club affiliation on
+   first mention of each goalscorer or key player" and gives no club: the three clubs named in 760441 and 760443 are not in
+   their prompts. The four texts name five clubs in all. None was checked (ESPN's summary gives no club).
+4. **The date.** Two texts give the UTC date, a day after the local one: "on 06-19" for a match played on the evening of 18
+   June (760441) and "on 06-20" for 19 June (760443). The prompt's line is `Date: 2026-06-19`, the stored match date.
+5. **One row is filed a day early.** The sweep builds the start as midnight UTC of the stored match date, and each of the four
+   rows is filed the day before the UTC date of its match: right for the three late kick-offs, and 2026-06-18 for Scotland v
+   Morocco, played 2026-06-19 (22:00 UTC).
+
+**The two structural checks.** The 37 re-filed rows: 37 of 37 still carry the planned type (14 `game_live`, 23 `pre_game`),
+read from all 648 World Cup brief rows (`GET /archive/query`, 13 pages of 50). The game rows: 103 of 103 have a finished time
+(`GET /archive/sport/FIFA World Cup`).
+
+**A side effect.** Each of the seven calls told the bracket object, so seven `bracket_delta` rows dated 2027-01-01 now sit
+among the World Cup rows (each says nothing moved).
+
+**Not changed.** No stored text is corrected by this read. For the owner: whether the four texts get the smallest edits (cut
+the table claims, the figure with nothing behind it and the unchecked clubs; correct the two dates), and whether the sweep is
+repaired or switched off before its markers run out (about 2027-01-31), since a recap written months later reads the finished
+table.
