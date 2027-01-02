@@ -1,0 +1,23 @@
+{
+  "mode": "apply",
+  "at": "2027-01-02T12:25:08.741Z",
+  "plan_file": "outbox/column-corrections-2027-01-02-wc-late-recap-day.json",
+  "planned": 1,
+  "before": {
+    "briefs.date": {
+      "pending": 1
+    }
+  },
+  "refused_before_writing": false,
+  "blocked_rows": [],
+  "id_collisions": [],
+  "updates_sent": 1,
+  "rows_changed": 1,
+  "after": {
+    "briefs.date": {
+      "done": 1
+    }
+  },
+  "write_errors": [],
+  "not_as_planned": []
+}
