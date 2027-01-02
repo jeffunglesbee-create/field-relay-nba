@@ -538,8 +538,10 @@ export function computeBeatNotebook(teamName, game, peers, assembledAt) {
 
 // ── 2. Nimble & well-spoken editorial shaping + click-for-claim assembly ─────
 
+// The two labels that once read the drama peak are chosen without it (open decision B1; owner, 2027-01-01: "B1-B5, picks approved"). This function reads
+// no drama figure: "Late heist" is a market upset the row says went past regulation, and "Wire to wire" is a win by 15 or more with the winner ahead
+// after every period. The archive row carries `went_to_ot` and no period scores, so today it can show the first and not the second.
 export function classifyStoryShape(game, { rematchFlipped = false, marketUpset = false, threads = [] } = {}) {
-  const drama = finite(game.drama_peak ?? game.dramaPeak) ?? 0;
   const hsRead = finite(game.home_score ?? game.homeScore);
   const asRead = finite(game.away_score ?? game.awayScore);
   const hs = hsRead ?? 0;
@@ -549,6 +551,8 @@ export function classifyStoryShape(game, { rematchFlipped = false, marketUpset =
   // above reads a missing score as 0, and a row with no score is not a draw.
   const level = hsRead !== null && asRead !== null && hsRead === asRead;
   const broken = threads.some((t) => t.verdict === 'broken');
+  // "Late" is what the row stores: `went_to_ot` is 1. A row that says 0, or does not say, proves nothing.
+  const pastRegulation = finite(game.went_to_ot ?? game.wentToOt) === 1;
 
   const hls = Array.isArray(game.homeLinescores) ? game.homeLinescores : [];
   const als = Array.isArray(game.awayLinescores) ? game.awayLinescores : [];
@@ -560,14 +564,23 @@ export function classifyStoryShape(game, { rematchFlipped = false, marketUpset =
     const a2 = als.slice(2).reduce((s, n) => s + n, 0);
     secondHalfSurge = Math.abs((h2 - a2) - (h1 - a1)) >= 14;
   }
+  // "Ahead after every period" is read from the period scores. A row without them, with lists of different lengths, or with a period score that is
+  // not a number, proves nothing (a running total that is not a number is never greater).
+  let aheadAfterEveryPeriod = false;
+  if (hls.length > 0 && hls.length === als.length) {
+    const [winner, loser] = hs > as ? [hls, als] : [als, hls];
+    let w = 0;
+    let l = 0;
+    aheadAfterEveryPeriod = winner.every((n, i) => { w += finite(n) ?? NaN; l += finite(loser[i]) ?? NaN; return w > l; });
+  }
 
   // The level label takes only the default's place: any other label still wins, so a draw that ends a habit of close wins stays a quiet crack.
   let key = level ? 'level_finish' : 'routine_hold';
-  if (marketUpset && drama >= 65) key = 'late_heist';
+  if (marketUpset && pastRegulation) key = 'late_heist';
   else if (rematchFlipped) key = 'rematch_flip';
   else if (secondHalfSurge) key = 'second_half_separation';
   else if (broken && margin <= 6) key = 'quiet_crack';
-  else if (margin >= 15 && drama < 35) key = 'wire_to_wire';
+  else if (margin >= 15 && aheadAfterEveryPeriod) key = 'wire_to_wire';
 
   return { key, label: SHAPE_LABELS[key] };
 }
@@ -904,7 +917,7 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {}, f
 
   try {
     const game = await env.ARCHIVE_DB.prepare(
-      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, bsd_event_id, finalized_at
+      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, bsd_event_id, finalized_at, went_to_ot
        FROM regular_season_games
        WHERE (espn_event_id = ? OR id = ?) AND date = ?
        LIMIT 1`
