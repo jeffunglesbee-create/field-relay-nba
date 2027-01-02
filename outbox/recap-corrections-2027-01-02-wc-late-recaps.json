@@ -1,0 +1,34 @@
+[
+  {
+    "id": "game_recap_wc26_espn:760441",
+    "old_sha256": "c801ebbf0c09a3bc51c13a11b14522c0d10761f23454ec1709f0fd22cc55115e",
+    "new_sha256": "b5f7cce1d3a7ac2a536af912e4b92ca7e289939bc5827414692221eb1a18c5de",
+    "word_count": 39,
+    "old_text": "Mexico secured a perfect group stage with a 1-0 victory over South Korea on 06-19, as Luis Romo (Cruz Azul) hammered home the decisive strike just five minutes after the restart. While the 2-1 and 2-3 scorelines in other group affairs kept the tension high, Mexico’s clinical efficiency ensures they march into the knockout rounds with nine points and a clean sheet. South Korea fought with grit, but they now face the reality of a third-place finish and an early exit from the tournament.",
+    "new_text": "Mexico secured a 1-0 victory over South Korea, as Luis Romo (Cruz Azul) hammered home the decisive strike just five minutes after the restart. Mexico’s clinical efficiency ensures they march into the knockout rounds. South Korea fought with grit."
+  },
+  {
+    "id": "game_recap_wc26_espn:760443",
+    "old_sha256": "cc536974beb68458c752921c5d966edcace4e7f5a38077ec84171c6262f9b613",
+    "new_sha256": "3605693a22837bb13f4555026467f290bbbd7210eeb785de2ea94d401c54eda9",
+    "word_count": 64,
+    "old_text": "Paraguay secured a gritty 0-1 victory over Türkiye on 06-20, anchored by an early strike from Matías Galarza (Talleres) in the 2nd minute. The match turned into a defensive test of wills after Miguel Almirón (Newcastle) saw red in first-half stoppage time, leaving his side to protect their narrow lead for the duration. With the group now sitting at a 2-1 record for the leaders and a 2-3 goal differential spread across the bottom half, the final round of fixtures promises to be a tactical scramble for survival.",
+    "new_text": "Paraguay secured a gritty 0-1 victory over Türkiye, anchored by an early strike from Matías Galarza (Talleres) in the 2nd minute. The match turned into a defensive test of wills after Miguel Almirón (Newcastle) saw red in first-half stoppage time, leaving his side to protect their narrow lead for the duration. The final round of fixtures promises to be a tactical scramble for survival."
+  },
+  {
+    "id": "game_recap_wc26_espn:760445",
+    "old_sha256": "e82e34b2439b948efe29849cf108a30a843bb7049e8590853d17d9b94ba933ed",
+    "new_sha256": "244bef678c83527023e94f939c317e1e276948cc021b11b9a1dbeacd7088929a",
+    "word_count": 65,
+    "old_text": "Ismael Saibari (PSV Eindhoven) opened the scoring in the 2nd minute of this 06-19 fixture, and that early strike held up as Morocco secured a vital win to move into a 2-1-0 record in Group C. Scotland fought to find an equalizer but ultimately slipped to a 2-3 record in their recent competitive outings, leaving them with work to do as the group stage concludes. Morocco now sits level on points with Brazil at the top of the table, proving they have the tactical discipline to navigate a tournament pressure cooker.",
+    "new_text": "Ismael Saibari (PSV Eindhoven) opened the scoring in the 2nd minute of this 06-19 fixture, and that early strike held up as Morocco secured a vital win. Scotland fought to find an equalizer, leaving them with work to do as the group stage concludes. Morocco now sits at the top of the table, proving they have the tactical discipline to navigate a tournament pressure cooker."
+  },
+  {
+    "id": "game_recap_wc26_espn:760452",
+    "old_sha256": "97b25846af4353676ec23fe1396b89361d757f1185cb1c425e16dcc8a87d95ff",
+    "new_sha256": "c5dd20f38955250aaac1badd9d4465b3ad384ecc5e04d049885f1df2b401824a",
+    "word_count": 70,
+    "old_text": "Egypt secured a vital 3-1 victory over New Zealand to climb into the second spot in Group G, proving that their clinical edge in the final third remains their greatest asset. Mohamed Salah (Liverpool) provided the decisive moment with a composed left-footed finish in the 67th minute, effectively keeping his side level on points with Belgium at the top of the table. While New Zealand fought hard to stay competitive, this result leaves them with a steep climb ahead, while Egypt now looks firmly positioned to dictate their own path into the knockout rounds.",
+    "new_text": "Egypt secured a vital 3-1 victory over New Zealand, proving that their clinical edge in the final third remains their greatest asset. Mohamed Salah (Liverpool) provided the decisive moment with a composed left-footed finish in the 67th minute. While New Zealand fought hard to stay competitive, this result leaves them with a steep climb ahead, while Egypt now looks firmly positioned to dictate their own path into the knockout rounds."
+  }
+]

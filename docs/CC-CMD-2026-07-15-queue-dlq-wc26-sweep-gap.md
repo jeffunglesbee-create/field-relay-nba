@@ -60,3 +60,79 @@ Bound the sweep's blast radius explicitly: decide and document how many missing 
 - TASK 2 (20 pts): real tests for both fixes, real live coverage-gap query before and after, real confirmation of no redundant regeneration
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop. Automate follow-ups. No fallbacks, only fixes.
+
+---
+
+## ADDED 2027-01-02: the pass had stalled. Cause, repair, and three things recorded but not built
+
+Added to this work order because it built the pass (BUILD-ON-A). Session doc: `outbox/cc-session-2027-01-02-wc-sweep-stall.md`.
+
+### What was read
+
+Production, 2027-01-02 at about 06:05 UTC, by running the pass's own two reads by hand (`wc_results` in `wc2026`, recap rows in `field-archive`):
+
+| listed as unwritten | group | match (UTC date) | recap under its own id | recap under the older id the writer keeps |
+|---|---|---|---|---|
+| 760454 | I | Norway 3-2 Senegal (06-23) | no | yes, `game_recap_wc26_football:1489401` |
+| 760455 | J | Jordan 1-2 Algeria (06-23) | no | yes, `game_recap_wc26_football:1489400` |
+| 760459 | K | Colombia 1-0 Congo DR (06-24) | no | yes, `game_recap_wc26_football:1539008` |
+| 760465 | C | Scotland 0-3 Brazil (06-24) | no | yes, `game_recap_wc26_football:1489406` |
+| 760466 | A | South Africa 1-0 South Korea (06-25) | no | yes, `game_recap_wc26_football:1489407` |
+| 760469 | D | Paraguay 0-0 Australia (06-26) | no | none |
+| 760477 | G | New Zealand 1-5 Belgium (06-27) | no | none |
+
+Coverage of this table: all seven rows the pass listed, of 72 group matches in `wc_results`.
+
+### Cause
+
+Two things together.
+
+1. The pass matched recap rows to matches on `game_id`. Five finished recaps sit under a row whose `game_id` is an api-sports id, so the pass listed their matches as unwritten at every tick. The writer (`writeWCResult`) keeps those recaps through its own list, `WC_RECAP_UNDER_OLDER_ID`, and returns without writing, so the five never left the list.
+2. The pass took the three oldest listed matches and only then read the tried mark. Once the three oldest were matches of the first kind and carried the mark, all three places were held at every tick.
+
+The two matches with no recap under any id, 760469 and 760477, are sixth and seventh by date and were never asked for.
+
+Not read: the tried marks themselves (this session has no read path to the production KV). Which matches carry one is derived from the pass's order and from the four `prompt_records` rows of 2027-01-01 (03:01:11, 03:01:15, 03:01:17 and 03:16:12 UTC), not observed.
+
+Why it started on 2027-01-01: the archive correction of 2026-12-31 moved 37 texts written during play out of the recap type (owner: "Mid game text is not a recap but should be kept."). Matches that had only such a text became unwritten, and the pass began on them in the next dead hours.
+
+### Repair
+
+Two commits on `main`, one concern each.
+
+- `fdc398f8a`: in `pickWC26BriefGaps`, a match counts as written when the row the writer would keep exists (read from the writer's own list, with the type and source conditions the writer's restore uses), and the tried mark is read before the places are counted, as `pickNextBackfillDate` does for its dates. The caller no longer reads the mark and still writes it after each attempt.
+- `efbc46af6`: the writer's instruction gives the brief's length in words ("two or three sentences"), not as a figure.
+
+Kept as this work order set them: three matches a tick, inside the existing cron, no new binding, no second safety net on top of the pass (Rule 76: the pass itself was repaired), and no request for a match that already has a recap (Rule 78: the five older rows now count).
+
+Checks: `scripts/check-stored-recap.mjs` runs the real scheduled handler over SQLite with the seven result rows above and the nine older row ids, 114 of 114 (29 rows new; 12 of them were red on the source as it was). `scripts/mutate-stored-recap.mjs`, 48 of 48 on-purpose breaks caught (11 new). Not covered by either: the live deploy, the real KV, a real model's answer.
+
+### The four recaps the pass wrote on 2027-01-01
+
+`game_recap_wc26_espn:760441`, `:760443`, `:760445` and `:760452` were written six months after their matches. Read against `wc_results` and ESPN's match summaries:
+
+- Each states table facts that are true of the final table and false after that match (for example Mexico on nine points after their second match; Morocco level on points with Brazil before Brazil had played a second match).
+- Three of the four carry a 2-3 figure (a scoreline, a goal difference, a record) that the prompt did not hold. The prompt's only 2-3 was the instruction's "2-3 sentence": once in each prompt body, in no static block (`prompt_records` and `prompt_blocks`, read 2027-01-02). This is an association, not a proven cause: the line has read that way since 2026-06-13 and no World Cup match recap stored before carries a 2-3.
+- The goals, minutes and the sending-off they name agree with ESPN (760441 Romo 50'; 760443 Galarza 2', Almirón sent off 45'+3'; 760445 Saibari 2'; 760452 Salah 67', left foot, for 1-2).
+- The club named beside each player is not in the prompt and was not checked against anything. Nothing here says any of them is wrong.
+
+A before-and-after for the four texts, deletions only plus one capital letter, is in `outbox/recap-corrections-2027-01-02-wc-late-recaps.json` (the format `scripts/apply-recap-shot-corrections.mjs` reads; the file is also the saved copy). **Not applied.** It is a stored-text change and waits for the owner's yes.
+
+### Recorded, not built
+
+Each with the condition that would make it worth building. None of them is waiting on anything today: after 760469 and 760477 there is no open group match.
+
+1. **The table shown to the writer is the table of the day the pass runs.** The prompt labels it "after this result". True when the recap is written right after the match, false for a late write. Build when: a group recap has to be written after a later match of its group is stored. For 760469 and 760477 the label is true, because both are final-matchday matches and the other match of each group that day is stored. A build would compute the table as of the match from `wc_results`; my estimate is about 1.5 hours.
+2. **The day the pass gives a recap row.** The pass sends the match's UTC date at 00:00 UTC as the start, and the row's day is the ET day of that instant, which is the UTC date minus one. Right for a match that kicked off in the ET evening, a day early for one that kicked off earlier in the ET day: the row of 760445 is dated 2026-06-18 and the match was played on 2026-06-19 ET (kickoff 22:00 UTC). For the two open matches the rule gives the right day (760469 kicked off 2026-06-26 02:00 UTC, 760477 2026-06-27 03:00 UTC). A one-row date move for 760445 is in `outbox/column-corrections-2027-01-02-wc-late-recap-day.json`. **Not applied**; it waits for the owner's yes.
+3. **The prompt's `Date:` line is the UTC date, and recaps quote it.** 760441 says "on 06-19" of a match played on the evening of 06-18 ET, and 760443 says "on 06-20" of a match played on 06-19 ET. 29 of the 161 World Cup match recaps in the archive carry a month-day token (counted 2027-01-02); which of the other 27 are a day late was not checked.
+
+Also seen and left alone: the same "2-3 sentence" form in the NHL, generic, golf-round and pre-game writers. Two of those lines are pinned by other checks and none of their stored texts was read for this.
+
+### Done condition of this addition
+
+After the two commits are deployed, at the first tick in the dead hours (03:00 to 09:59 UTC):
+
+1. `SELECT id, date, word_count, created_at FROM briefs WHERE id IN ('game_recap_wc26_espn:760469','game_recap_wc26_espn:760477')` in `field-archive` returns two rows, or `SELECT brief_id, recorded_at FROM prompt_records WHERE site = 'wc-result' AND recorded_at > '2027-01-02 06:00:00'` shows the two requests and the chain refused the text. Either way each new text is read against ESPN and `wc_results` before it is called right.
+2. The pass's list, computed as in "What was read", is empty.
+
+**Not met yet when this was written:** the commits were local.
