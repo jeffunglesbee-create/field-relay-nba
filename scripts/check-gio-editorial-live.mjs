@@ -10,6 +10,8 @@
  *   L4  the NHL final writer, run for real through /v2/games: the same, found by the archive twin's ESPN id, and none without a twin
  *   L5  GameDO asks for the recap only after its /archive/game write has answered, and still asks when that write is refused or throws
  *   L6  no drama figure or watch wording reaches a writer by any line of the block, a quoted older brief included
+ *   L9  the archive read hands the row's `went_to_ot` to the story label: a market upset past regulation is served and written as a late
+ *       heist, and the same row at 0 or NULL is not, whatever its drama peak (open decision B1)
  *
  * The backfills and the shooting rule are check-gio-editorial-wiring.mjs.
  *   node scripts/check-gio-editorial-live.mjs [--mutate]
@@ -264,6 +266,23 @@ async function cases() {
     } finally { console.warn = quiet; }
   });
 
+  await row('L9', 'a market upset is served and written as a late heist only when the stored row says the game went past regulation', async () => {
+    // The Knicks (home, +240) beat the Spurs (-290): a market upset. Every row here carries a drama peak of 88.5, which the old rule read as
+    // "late" whatever the row said about regulation.
+    const odds = JSON.stringify({ moneyline: { home: 240, away: -290 } });
+    for (const [ot, want] of [[1, 'late_heist'], [0, 'routine_hold'], [null, 'routine_hold']]) {
+      const w = fresh();
+      w.db.prepare('UPDATE regular_season_games SET went_to_ot = ?, opening_odds = ? WHERE id = ?').run(ot, odds, 'NBA_f');
+      const r = await worker.fetch(new Request(`https://relay.test/v2/gio/journalism?sport=nba&date=${DAY}&event=401000001`), w.env, { waitUntil() {} });
+      expect(`status (went_to_ot ${ot})`, r.status, 200);
+      const served = await r.json();
+      expect(`upset (went_to_ot ${ot})`, served.analyses.delivery.upset, true);
+      expect(`label (went_to_ot ${ot})`, served.storyShape.key, want);
+      const packet = await ca.buildFinishedGameEditorialBlock(w.env, '401000001', DAY);
+      expect(`packet (went_to_ot ${ot})`, packet.includes('Story shape: Late heist'), want === 'late_heist');
+    }
+  });
+
   Object.assign(console, real);
   globalThis.fetch = realFetch;
   return results;
@@ -293,6 +312,8 @@ const MUTANTS = [
   ['the finished-game writer has no cap', 'context-assembler.js', "return editorialBlockWithinCap(block, 'finished game');", 'return block;', 'L8'],
   ['a block left out says nothing', 'context-assembler.js', 'console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, over', 'void (`[context-assembler] editorial block left out: ${tokens} estimated tokens, over', 'L8'],
   ['GameDO stops waiting for the archive write', 'game-do.js', "await fetch(relayBase + '/archive/game', {", "fetch(relayBase + '/archive/game', {", 'L5'],
+  ['the archive read leaves the overtime flag out', 'gio-journalism.js', 'bsd_event_id, finalized_at, went_to_ot\n', 'bsd_event_id, finalized_at\n', 'L9'],
+  ['the label reads the drama peak instead of the flag', 'gio-journalism.js', "if (marketUpset && pastRegulation) key = 'late_heist';", "if (marketUpset && (finite(game.drama_peak ?? game.dramaPeak) ?? 0) >= 65) key = 'late_heist';", 'L9'],
 ];
 
 const results = await cases();

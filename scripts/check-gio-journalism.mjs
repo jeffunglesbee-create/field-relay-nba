@@ -79,6 +79,8 @@ const tonightUpset = makeGame('nba_tonight', '2026-12-26', 'Brooklyn Nets', 'Bos
   drama: 88,
   odds: JSON.stringify({ moneyline: { home: 240, away: -290 } }),
   espn: '401910999',
+  // The row says the game went past regulation: with the market upset above, that is what makes it a late heist (J6).
+  went_to_ot: 1,
 });
 
 const homeRoadPeers = [
@@ -147,10 +149,27 @@ check('J5', 'beat notebook detects a broken home/road split when a road-weak tea
   assert.equal(hr.sample, 6);
 });
 
-check('J6', 'story shape classifies high-drama upset as late_heist', () => {
-  const s = classifyStoryShape(tonightUpset, { rematchFlipped: true, marketUpset: true, threads: [] });
-  assert.equal(s.key, 'late_heist');
-  assert.equal(s.label, 'Late heist');
+// The two labels that once read the drama peak are chosen without it (open decision B1; owner, 2027-01-01: "B1-B5, picks approved"). Measured on
+// the deployed relay's 470 finished games of 2026-12-18 to 2027-01-01 (read 2027-01-02): 21 carried "Late heist" under the drama rule, and of
+// the 15 that ESPN's period scores could check, the underdog led going into the last period in 5.
+check('J6', 'a market upset is a late heist only when the row says the game went past regulation, and the drama peak is not read', () => {
+  const upset = { rematchFlipped: false, marketUpset: true, threads: [] };
+  // went_to_ot as D1 hands it over (1, 0 or NULL), and the camelCase spelling.
+  assert.deepEqual(classifyStoryShape({ ...tonightUpset, went_to_ot: 1 }, upset), { key: 'late_heist', label: 'Late heist' });
+  assert.equal(classifyStoryShape({ ...tonightUpset, went_to_ot: undefined, wentToOt: true }, upset).key, 'late_heist');
+  // A row that says the game ended in regulation, or does not say, is not late, however high its drama peak (88 here).
+  assert.equal(classifyStoryShape({ ...tonightUpset, went_to_ot: 0 }, upset).key, 'routine_hold');
+  assert.equal(classifyStoryShape({ ...tonightUpset, went_to_ot: null }, upset).key, 'routine_hold');
+  const { went_to_ot: _notSaid, ...unsaid } = tonightUpset;
+  assert.equal(classifyStoryShape(unsaid, upset).key, 'routine_hold');
+  // The drama peak is not read: an upset past regulation with no peak, or a low one, is still a late heist.
+  assert.equal(classifyStoryShape({ ...tonightUpset, drama_peak: null }, upset).key, 'late_heist');
+  assert.equal(classifyStoryShape({ ...tonightUpset, drama_peak: 10 }, upset).key, 'late_heist');
+  // Past regulation without a market upset is not a heist.
+  assert.equal(classifyStoryShape(tonightUpset, { ...upset, marketUpset: false }).key, 'routine_hold');
+  // It outranks a rematch flip, as it did; without the flag the flip is what is left.
+  assert.equal(classifyStoryShape(tonightUpset, { ...upset, rematchFlipped: true }).key, 'late_heist');
+  assert.equal(classifyStoryShape({ ...tonightUpset, went_to_ot: 0 }, { ...upset, rematchFlipped: true }).key, 'rematch_flip');
 });
 
 check('J7', 'assembled field.gio.journalism.v1 obeys numeral budget and equips every clause with a click-for-claim receipt', () => {
@@ -446,6 +465,58 @@ check('J17', 'a level final score is labelled "Level finish" and never a hold: o
   assert.ok(formatEditorialPromptPacket(decided).includes('Story shape: Routine hold'));
 });
 
+check('J20', 'a win by 15 or more is wire to wire only when the period scores show the winner ahead after every period, and the drama peak is not read', () => {
+  // Made-up games: a 120-100 final (or 110-100) with period scores that add up to it. The drama peak of 88 is there on purpose: under the old
+  // rule a peak of 35 or more kept the label off.
+  const blowout = (hls, als, extras = {}) => ({
+    ...makeGame('b', '2026-12-26', 'Brooklyn Nets', 'Boston Celtics', 120, 100, { drama: 88, ...extras }), homeLinescores: hls, awayLinescores: als,
+  });
+  assert.deepEqual(classifyStoryShape(blowout([30, 30, 30, 30], [25, 25, 25, 25])), { key: 'wire_to_wire', label: 'Wire to wire' });
+  // The loser ahead after the first period, or level after it, is not the winner ahead throughout.
+  assert.equal(classifyStoryShape(blowout([20, 40, 30, 30], [25, 25, 25, 25])).key, 'routine_hold');
+  assert.equal(classifyStoryShape(blowout([25, 35, 30, 30], [25, 25, 25, 25])).key, 'routine_hold');
+  // No period scores (what the archive row has), or lists of different lengths, prove nothing, whatever the drama peak.
+  assert.equal(classifyStoryShape(blowout(undefined, undefined, { drama: null })).key, 'routine_hold');
+  assert.equal(classifyStoryShape(blowout([], [], { drama: 10 })).key, 'routine_hold');
+  assert.equal(classifyStoryShape(blowout([30, 30, 30, 30], [25, 25, 25])).key, 'routine_hold');
+  assert.equal(classifyStoryShape(blowout([30, 30, 30], [25, 25, 25, 25])).key, 'routine_hold');
+  // Period scores are read as numbers: the same scores as text give the same answer.
+  assert.equal(classifyStoryShape(blowout(['30', '30', '30', '30'], ['25', '25', '25', '25'])).key, 'wire_to_wire');
+  // A period score that is not there proves nothing, on either side. (These two lists cannot add up to the final score; each half's margin is
+  // kept equal so that the second-half rule, which is asked first, stays out of it.)
+  assert.equal(classifyStoryShape(blowout([30, 30, 30, 30], [null, 25, 25, 0])).key, 'routine_hold');
+  assert.equal(classifyStoryShape(blowout([60, null, 35, 25], [25, 25, 25, 25])).key, 'routine_hold');
+  // The winner's period scores are the ones read, home or away.
+  const away = { ...makeGame('b', '2026-12-26', 'Brooklyn Nets', 'Boston Celtics', 100, 120), homeLinescores: [25, 25, 25, 25], awayLinescores: [30, 30, 30, 30] };
+  assert.equal(classifyStoryShape(away).key, 'wire_to_wire');
+  assert.equal(classifyStoryShape({ ...away, homeLinescores: [35, 15, 25, 25] }).key, 'routine_hold');
+  // The margin of 15 stays.
+  const ten = { ...makeGame('b', '2026-12-26', 'Brooklyn Nets', 'Boston Celtics', 110, 100), homeLinescores: [30, 30, 25, 25], awayLinescores: [25, 25, 25, 25] };
+  assert.equal(classifyStoryShape(ten).key, 'routine_hold');
+});
+
+check('J21', 'two real rows of one night: the upset that went past regulation is served and written as a late heist, and the 5-1 upset the drama rule also called one is not', () => {
+  // Both rows whole, as the deployed relay served them on 2027-01-02. Islanders 3, Golden Knights 2 went past regulation (went_to_ot 1, peak 95);
+  // Blackhawks 5, Senators 1 did not (went_to_ot 0, peak 70). Each away side was the market's underdog, and the deployed route labelled both
+  // "Late heist" that day.
+  const fx = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-archive-rows-story-label-2026-12-18.json', import.meta.url)), 'utf8'));
+  const late = fx.past_regulation;
+  const early = fx.regulation;
+  assert.deepEqual([late.id, late.home_score, late.away_score, late.went_to_ot, late.drama_peak], ['NHL_2026-12-18_e401892960', 2, 3, 1, 95]);
+  assert.deepEqual([early.id, early.home_score, early.away_score, early.went_to_ot, early.drama_peak], ['NHL_2026-12-18_e401891810', 1, 5, 0, 70]);
+  const docLate = assembleGioJournalism({ game: late, peers: [], priorBriefs: [], assembledAt: ASSEMBLED });
+  const docEarly = assembleGioJournalism({ game: early, peers: [], priorBriefs: [], assembledAt: ASSEMBLED });
+  // The market's underdog won both, read from each row's own opening odds.
+  assert.equal(docLate.analyses.delivery.upset, true);
+  assert.equal(docEarly.analyses.delivery.upset, true);
+  assert.deepEqual(docLate.storyShape, { key: 'late_heist', label: 'Late heist' });
+  assert.deepEqual(docEarly.storyShape, { key: 'routine_hold', label: 'Routine hold' });
+  assert.ok(formatEditorialPromptPacket(docLate).includes('Story shape: Late heist'));
+  const packetEarly = formatEditorialPromptPacket(docEarly);
+  assert.ok(packetEarly.includes('Story shape: Routine hold'), packetEarly);
+  assert.ok(!packetEarly.includes('Late heist'), packetEarly);
+});
+
 // The texts in J18 and J19 are stored write-ups, whole, read from the deployed relay's slates on 2026-12-31 (the game id and day of each is
 // beside it). In the rows that go through `quoted`, only the text is real: the two game rows around it are this file's helper rows.
 const quoted = (text) => computeRematchMemory(
@@ -558,6 +629,21 @@ const MUTATIONS = [
   ['M23 a word in capitals counts as an initial', "const AN_INITIAL = /(?:^|[^\\p{L}\\p{N}_])\\p{Lu}\\.$/u;", "const AN_INITIAL = /\\p{Lu}\\.$/u;"],
   ['M24 Serie A is read as an initial', "(?:Group|Serie)\\s\\p{Lu}", "(?:Group)\\s\\p{Lu}"],
   ['M25 Group C is read as an initial', "(?:Group|Serie)\\s\\p{Lu}", "(?:Serie)\\s\\p{Lu}"],
+  ['M26 the late heist reads the drama peak again', "if (marketUpset && pastRegulation) key = 'late_heist';", "if (marketUpset && (finite(game.drama_peak ?? game.dramaPeak) ?? 0) >= 65) key = 'late_heist';"],
+  ['M27 any market upset is a late heist', "if (marketUpset && pastRegulation) key = 'late_heist';", "if (marketUpset) key = 'late_heist';"],
+  ['M28 a game past regulation is a late heist without a market upset', "if (marketUpset && pastRegulation) key = 'late_heist';", "if (pastRegulation) key = 'late_heist';"],
+  ['M29 a row that does not say counts as past regulation', 'const pastRegulation = finite(game.went_to_ot ?? game.wentToOt) === 1;', 'const pastRegulation = finite(game.went_to_ot ?? game.wentToOt) !== 0;'],
+  ['M30 the camelCase spelling of the flag is not read', 'const pastRegulation = finite(game.went_to_ot ?? game.wentToOt) === 1;', 'const pastRegulation = finite(game.went_to_ot) === 1;'],
+  ['M31 wire to wire reads the drama peak again', "else if (margin >= 15 && aheadAfterEveryPeriod) key = 'wire_to_wire';", "else if (margin >= 15 && (finite(game.drama_peak ?? game.dramaPeak) ?? 0) < 35) key = 'wire_to_wire';"],
+  ['M32 a wide margin alone is wire to wire', "else if (margin >= 15 && aheadAfterEveryPeriod) key = 'wire_to_wire';", "else if (margin >= 15) key = 'wire_to_wire';"],
+  ['M33 wire to wire on any margin', "else if (margin >= 15 && aheadAfterEveryPeriod) key = 'wire_to_wire';", "else if (margin >= 1 && aheadAfterEveryPeriod) key = 'wire_to_wire';"],
+  ['M34 a row with no period scores reads as ahead throughout', 'if (hls.length > 0 && hls.length === als.length) {', 'if (hls.length === als.length) {'],
+  ['M35 period lists of different lengths are compared anyway', 'if (hls.length > 0 && hls.length === als.length) {', 'if (hls.length > 0) {'],
+  ['M36 level after a period counts as ahead', 'return w > l; });', 'return w >= l; });'],
+  ['M37 wire to wire always reads the home side', 'const [winner, loser] = hs > as ? [hls, als] : [als, hls];', 'const [winner, loser] = [hls, als];'],
+  ['M38 a missing period score of the losing side counts as nothing scored', 'l += finite(loser[i]) ?? NaN;', 'l += finite(loser[i]) ?? 0;'],
+  ['M39 a missing period score of the winning side is skipped', 'w += finite(n) ?? NaN;', 'w += finite(n) ?? 30;'],
+  ['M40 period scores given as text are not read', 'w += finite(n) ?? NaN;', "w += typeof n === 'number' ? n : NaN;"],
 ];
 
 const src = readFileSync(SRC_PATH, 'utf8');
