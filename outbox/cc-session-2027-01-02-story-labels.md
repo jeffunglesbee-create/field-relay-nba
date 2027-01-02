@@ -46,7 +46,7 @@ One premise was tested and dropped. A 130-95 game showed `routine_hold` although
 - The function reads no drama value. The order of the rules and the other five keys are as they were.
 - The route's archive read selects `went_to_ot` as well. It passes no period scores, because the row has none, so the route serves no `wire_to_wire`: the same as before (0 of 470).
 
-What it costs, by the stored flags of the 470 rows (computed from the saved read, not yet read on the deployed relay): `late_heist` goes from 21 games to 2, both NHL and both past regulation. Of the 19 that lose it, 8 rows say regulation and 11 do not say (NFL 4, CFB 1, EFL leagues 6). By ESPN's period scores 8 of the 19 were regulation comebacks; the row cannot prove them.
+What it costs, by the stored flags of the 470 rows (computed from the saved read before the deploy; what the deployed relay then served is under "Done condition"): `late_heist` goes from 21 games to 2, both NHL and both past regulation. Of the 19 that lose it, 8 rows say regulation and 11 do not say (NFL 4, CFB 1, EFL leagues 6). By ESPN's period scores 8 of the 19 were regulation comebacks; the row cannot prove them.
 
 ## Relay contract (Rule 65)
 
@@ -54,7 +54,7 @@ What it costs, by the stored flags of the 470 rows (computed from the saved read
 - **CONTRACTS.md** (`dfbe65110`; the client's copy is byte-identical, jubilant-bassoon `8b28fccb`): one sentence added to the object's description.
 - **Client consumer:** field-tonight `src/GioJournalism.fs` decodes `storyShape.key` and `storyShape.label`, and `src/DossierView.fs` prints the label as served. The page does not compute a label. No client code reads either rule.
 - **Writer:** `formatEditorialPromptPacket` prints "Story shape: <label>" into the finished-game editorial block. The block's size limit and its other lines are untouched.
-- **Integration status:** STAGED until deployed (below). **Known mismatches:** none.
+- **Integration status:** VERIFIED on the deployed relay, 2027-01-02 ("Done condition" below). It was STAGED until the deploy. **Known mismatches:** none.
 
 ## Errors during the build, with cause and fix
 
@@ -78,7 +78,9 @@ J21 runs the assembler over two real rows of 2026-12-18, saved whole as the depl
 
 Nothing ran against the live deploy except the reads named above.
 
-## STAGED (Rule 74)
+## STAGED (Rule 74): lifted 2027-01-02, 14:57 UTC
+
+The deploy run ended green and both verifies below were run; their results are under "Done condition". The section is kept as it was written before the deploy.
 
 - **What is staged:** the rule in production.
 - **Blocked by:** the push and the deploy of `99203d608`.
@@ -106,6 +108,26 @@ curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio/journalism?spo
 - When a break survives, the `--mutate` harness of `scripts/check-gio-journalism.mjs` leaves its mutant copy under `src/`. Seen once (error 1 above); I looked at the file and removed it by hand.
 - 26 market upsets carried `routine_hold` before this change (their drama peak was under 65, or not stored for 2 of them). This change does not touch them.
 
-## Done condition (Rule 87, Rule 89)
+## Done condition (Rule 87, Rule 89): MET 2027-01-02
 
-The 470-game re-read on the deployed relay, as under STAGED: `late_heist` only where `went_to_ot` is 1, `wire_to_wire` 0, no other key changed. The artifact is the before-and-after table of keys, written under this section after the deploy.
+The 470-game re-read on the deployed relay, as under STAGED: `late_heist` only where `went_to_ot` is 1, `wire_to_wire` 0, no other key changed. The artifact is the before-and-after table of keys.
+
+- **Deploy:** run 53309184680 on `ddf2f97b1`, 14:16:00 to 14:58:38 UTC, success: the deploy job 250 of 250 steps, its "Deploy to Cloudflare Workers" step ended 14:57:31 UTC, the post-deploy `verify` job 19 of 19.
+- **Two rows (15:00 UTC):** `NHL_2026-12-18_e401892960` serves `late_heist`; `NHL_2026-12-18_e401891810` serves `routine_hold`. Both served `late_heist` at 13:45 UTC, before the deploy.
+- **All 470 (15:01:22 to 15:04:47 UTC, one game at a time, the same ids in the same order as the "before" read):** 470 of 470 answered 200.
+
+| key | before (12:49 to 12:54 UTC) | after |
+|---|---|---|
+| `routine_hold` | 325 | 336 |
+| `level_finish` | 47 | 47 |
+| `quiet_crack` | 40 | 44 |
+| `rematch_flip` | 37 | 41 |
+| `late_heist` | 21 | 2 |
+| `wire_to_wire` | 0 | 0 |
+| `second_half_separation` | 0 | 0 |
+
+- **What changed:** 19 games, every one a `late_heist` before. They now serve `routine_hold` (11), `quiet_crack` (4) and `rematch_flip` (4). Their rows say regulation (8) or do not say (11). By league: NHL 5, NFL 4, NBA 3, EFL Championship 3, EFL League One 2, EFL League Two 1, CFB 1.
+- **What did not:** 0 games that were not a `late_heist` before changed their key. The market-upset flag is the same on all 470 (56 upsets before and after), and so are the delivery and rematch statuses.
+- **The two that keep it:** `NHL_2026-12-18_e401892960` and `NHL_2026-12-22_e401892983`, both market upsets whose row says `went_to_ot` 1. They are the only two market upsets past regulation among the 470.
+- **Artifact:** `outbox/story-label-before-after-2027-01-02.json` (the totals, the checks, the 19 changed rows and the 2 kept rows, each with its id, league, day, overtime flag and both keys).
+- **Not covered by this read:** one read of each game on one day; what a recap writer then writes with the changed label; the laboratory's and field-tonight's copies of the rule, which no served value depends on (the page prints the label the relay serves).

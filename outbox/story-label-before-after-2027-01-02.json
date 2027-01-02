@@ -1,0 +1,269 @@
+{
+ "what": "The story label (storyShape.key) of the same 470 finished regular-season games, read one game at a time from the deployed relay before and after the change that stops the label reading the drama peak (99203d608).",
+ "route": "GET /v2/gio/journalism?sport=&date=&event=",
+ "games": 470,
+ "dates": [
+  "2026-12-18",
+  "2027-01-01"
+ ],
+ "before": {
+  "read_utc": "2027-01-02 12:49 to 12:54",
+  "last_finished_deploy_run_before_the_read": 53266552390,
+  "answered_200": 470,
+  "keys": {
+   "routine_hold": 325,
+   "level_finish": 47,
+   "quiet_crack": 40,
+   "rematch_flip": 37,
+   "late_heist": 21,
+   "wire_to_wire": 0,
+   "second_half_separation": 0
+  },
+  "market_upsets": 56
+ },
+ "after": {
+  "read_utc": "2027-01-02 15:01:22 to 15:04:47",
+  "deploy_run": 53309184680,
+  "worker_deploy_step_ended_utc": "2027-01-02T14:57:31Z",
+  "relay_commit": "ddf2f97b189c87a411b2886373b2ae863c4bfaa1",
+  "answered_200": 470,
+  "keys": {
+   "routine_hold": 336,
+   "level_finish": 47,
+   "quiet_crack": 44,
+   "rematch_flip": 41,
+   "late_heist": 2,
+   "wire_to_wire": 0,
+   "second_half_separation": 0
+  },
+  "market_upsets": 56
+ },
+ "went_to_ot_on_the_rows": {
+  "0": 212,
+  "1": 24,
+  "not_stated": 234
+ },
+ "checks": {
+  "late_heist_after_only_where_went_to_ot_is_1": true,
+  "market_upsets_past_regulation": 2,
+  "of_those_late_heist_after": 2,
+  "wire_to_wire_after": 0,
+  "games_changed": 19,
+  "games_changed_that_were_not_late_heist_before": 0,
+  "market_upset_flag_changed": 0,
+  "delivery_or_rematch_status_changed": 0
+ },
+ "changed_by_new_key": {
+  "quiet_crack": 4,
+  "routine_hold": 11,
+  "rematch_flip": 4
+ },
+ "changed_by_sport": {
+  "NBA": 3,
+  "NHL": 5,
+  "CFB": 1,
+  "NFL": 4,
+  "EFL League Two": 1,
+  "EFL Championship": 3,
+  "EFL League One": 2
+ },
+ "changed_by_went_to_ot": {
+  "0": 8,
+  "not_stated": 11,
+  "1": 0
+ },
+ "late_heist_after": [
+  {
+   "id": "NHL_2026-12-18_e401892960",
+   "sport": "NHL",
+   "date": "2026-12-18",
+   "went_to_ot": 1,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "late_heist"
+  },
+  {
+   "id": "NHL_2026-12-22_e401892983",
+   "sport": "NHL",
+   "date": "2026-12-22",
+   "went_to_ot": 1,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "late_heist"
+  }
+ ],
+ "changed": [
+  {
+   "id": "NBA_2026-12-18_e401910144",
+   "sport": "NBA",
+   "date": "2026-12-18",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "quiet_crack"
+  },
+  {
+   "id": "NHL_2026-12-18_e401891810",
+   "sport": "NHL",
+   "date": "2026-12-18",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "CFB_2026-12-19_e401874296",
+   "sport": "CFB",
+   "date": "2026-12-19",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "NBA_2026-12-20_e401910150",
+   "sport": "NBA",
+   "date": "2026-12-20",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "rematch_flip"
+  },
+  {
+   "id": "NFL_2026-12-20_e401873127",
+   "sport": "NFL",
+   "date": "2026-12-20",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "quiet_crack"
+  },
+  {
+   "id": "NFL_2026-12-20_e401873138",
+   "sport": "NFL",
+   "date": "2026-12-20",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "quiet_crack"
+  },
+  {
+   "id": "NBA_2026-12-21_e401910164",
+   "sport": "NBA",
+   "date": "2026-12-21",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "rematch_flip"
+  },
+  {
+   "id": "NFL_2026-12-21_e401873139",
+   "sport": "NFL",
+   "date": "2026-12-21",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "quiet_crack"
+  },
+  {
+   "id": "NHL_2026-12-21_e401892979",
+   "sport": "NHL",
+   "date": "2026-12-21",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "NFL_2026-12-26_e401873147",
+   "sport": "NFL",
+   "date": "2026-12-26",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "NHL_2026-12-26_e401893001",
+   "sport": "NHL",
+   "date": "2026-12-26",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "rematch_flip"
+  },
+  {
+   "id": "EFL League Two_2026-12-26_e401880692",
+   "sport": "EFL League Two",
+   "date": "2026-12-26",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "NHL_2026-12-27_e401893009",
+   "sport": "NHL",
+   "date": "2026-12-27",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "rematch_flip"
+  },
+  {
+   "id": "NHL_2026-12-27_e401893010",
+   "sport": "NHL",
+   "date": "2026-12-27",
+   "went_to_ot": 0,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "EFL Championship_2026-12-29_e401879666",
+   "sport": "EFL Championship",
+   "date": "2026-12-29",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "EFL Championship_2026-12-29_e401879677",
+   "sport": "EFL Championship",
+   "date": "2026-12-29",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "EFL League One_2026-12-29_e401880034",
+   "sport": "EFL League One",
+   "date": "2026-12-29",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "EFL League One_2026-12-29_e401880026",
+   "sport": "EFL League One",
+   "date": "2026-12-29",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  },
+  {
+   "id": "EFL Championship_2027-01-01_e401880564",
+   "sport": "EFL Championship",
+   "date": "2027-01-01",
+   "went_to_ot": null,
+   "market_upset": true,
+   "before": "late_heist",
+   "after": "routine_hold"
+  }
+ ],
+ "not_covered": "One read of each game on one day. The stored flag was compared with ESPN for NBA and NHL only. Soccer lateness was not measured. What a writer then writes was not read."
+}
