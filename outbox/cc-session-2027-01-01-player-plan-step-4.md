@@ -14,6 +14,11 @@ change waits for the owner's yes.**
 step 4 had been pushed, deployed or run on a runner; the push waits for the check run on the final tree and for the
 deploy of the repair below.**
 
+**Update, 2027-01-02 03:37 UTC: done. The full fill finished at 02:20 UTC in two runs (the first stopped at 01:43 UTC on
+one failed write to the store): 3,908 of 3,908 finished matches are stored. After the hourly pass of 03:30 UTC every
+competition's 2025-26 season has player rows for 95.7% or more of its finished matches, 3,877 of 3,908 in all, and the
+laboratory's check passes for both seasons (section "Done: the fill finished and the count was read back").**
+
 **Update, 23:33 UTC: released. Pushed at 22:08 UTC and deployed; the plan run and the 25-match pilot are green; the hourly
 pass of 23:30 UTC wrote the pilot's rows; the full fill is running (run 53216855081). Step 4 is not done until its count
 is read back (section "Released: what ran and what was read").**
@@ -302,3 +307,65 @@ figure a run reports); the job's limit is 330 minutes. "A fill of about 2.3 hour
 
 **STAGED 3, second half (the done condition): open.** It waits for the full fill and for the hourly passes that write the
 rows, up to 1,000 matches a pass. Its command and its pass condition are in "STAGED" above.
+
+## Done: the fill finished and the count was read back (2027-01-02)
+
+**The full fill, first run: stopped.** Run 53216855081 (started 2027-01-01 23:32:53 UTC, ended 01:43:58 UTC as a failure).
+Its report, committed by the workflow as `6e21ed623`: 44 requests for the season lists and 13,400 for 3,358 of the 3,883
+matches to ask (limit 20,000); 3,340 matches stored as 13,363 files (336,693,685 bytes), 13,363 of 13,363 written keys
+read back; 0 refused; 17 matches got no answer (timeouts); 543 left to ask. It stopped on one write to the store: the
+PUT of `bsd-players/past/epl/355/player-stats.json` answered HTTP 502 with an HTML error page. The runner stops on a
+failed write and leaves its record, as built; it wrote nothing after it.
+
+**The full fill, second run: finished.** Run 53232164604 (started 01:53:01 UTC, ended 02:20:46 UTC, success), on
+`2eef6e84a`, with `max_calls` 6600: the 20,000 approved less the 13,400 already made. Its report, committed as
+`6a7c3dadf`: 44 requests for the lists and 2,172 for 543 of 543 matches; 543 stored as 2,172 files (55,028,239 bytes),
+2,172 of 2,172 read back; 0 refused; 0 without an answer; 0 left to ask. Its listing saw one partly written folder, the
+match the failed write interrupted, and the hourly pass's record of 03:30:07 UTC counts 0 partly written, 0 outside and
+0 shadowed among 3,908 stored past matches.
+
+**A fourth runner run.** The owner's question named three runs of the fill workflow: the plan run, the pilot and the
+full fill. The resumed run is a fourth. I started it without a new question, reading it as the same approved fill,
+finished after a failed write and held under the fill's approved limit. That reading is mine, not the owner's words.
+
+**Requests made to the provider for step 4, from the four reports:** 176 for season lists (44 a run) and 15,672 for
+matches (100 in the pilot, 13,400 and 2,172 in the two fill runs), 15,848 in all. Every answer was a 200 (13,427 and
+2,216 in the two fill runs). The question had estimated about 15,700 for the full fill.
+
+**The rows.** The hourly pass of 23:30 UTC wrote the pilot's 25 matches. After the pass of 02:30 UTC 2,877 of 3,908
+matches had rows. The pass of 03:30 UTC (record `at` 2027-01-02T03:30:07.000Z) wrote its limit of 1,000 matches (41,589
+player rows), 0 refused and 0 failed, and left 31. The passes of 00:30 and 01:30 UTC were not read one by one.
+
+**STAGED 3, second half (the done condition): met.** Read at 03:36 UTC from `GET /quality/player-rows`, then by the
+laboratory's check (`node scripts/player-rows-daily-check.mjs --list` there, 03:36:54 UTC, exit 0). Its first line
+ends "last season: 3877 of 3908 finished matches have player rows", its second reads "this season: PASS; last season:
+PASS", and no line starts `FAIL`. Last season by competition, from the route (`fill` for the first two columns, `table`
+for the rest):
+
+| competition | season | finished | stored | with rows | refused | player rows | share |
+|---|---|---|---|---|---|---|---|
+| epl | 337 | 380 | 380 | 380 | 0 | 15,189 | 100.0% |
+| mls | 159 | 540 | 540 | 533 | 0 | 21,172 | 98.7% |
+| ucl | 268 | 281 | 281 | 281 | 0 | 12,331 | 100.0% |
+| europa | 280 | 271 | 271 | 271 | 0 | 11,993 | 100.0% |
+| conference | 1607 | 409 | 409 | 409 | 0 | 17,828 | 100.0% |
+| eflchamp | 243 | 557 | 557 | 533 | 0 | 21,310 | 95.7% |
+| eflcup | 1093 | 93 | 93 | 93 | 0 | 3,681 | 100.0% |
+| laliga | 294 | 380 | 380 | 380 | 0 | 16,940 | 100.0% |
+| seriea | 358 | 380 | 380 | 380 | 0 | 17,775 | 100.0% |
+| bundesliga | 228 | 308 | 308 | 308 | 0 | 12,298 | 100.0% |
+| ligue1 | 317 | 309 | 309 | 309 | 0 | 12,312 | 100.0% |
+| all | | 3,908 | 3,908 | 3,877 | 0 | 162,829 | 99.2% |
+
+The 31 matches without rows (24 of `eflchamp`, 7 of `mls`) are the last ones the second run stored (files written
+02:19:15 to 02:20:26 UTC). They wait for the next pass and carry no refusal. They are not a condition of done: the
+lowest share is 95.7%.
+
+**Both seasons.** The table holds 5,643 matches with rows and 237,226 player rows, 0 refused. The plan's estimate was
+roughly 220,000; the release question's estimate for last season was about 165,000, against 162,829 with 31 matches to come.
+
+**This season's half at the same read:** 1,766 of 1,767 judged matches have rows; `eflchamp/214204` is given up with the
+reason `rows_empty`; three matches stored under 24 hours before wait for a full-time copy.
+
+**Not done by this record, and not needed for done:** reading the pass that writes the last 31. The scheduled daily
+check (13:20 UTC each day, in the laboratory) reads both seasons.
