@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (banned-provider guard) — the guard reaches a named repository by its directory: the laboratory's new copy of `scripts/check-no-bdl.mjs`
+
+**HEAD:** `bcc47ff06` → `0507cf48c` (the guard) → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-guard-scratch-repos.md
+
+- **State when written (05:38 UTC, 2027-01-02):** committed locally, not pushed. The push is approved (owner: "All open decision pushes approved") and follows the end of the deploy run of `041395477`.
+- **What changed:** one file, the guard, byte for byte the laboratory's. Its self-test made scratch repositories with the git variables of whoever ran it; under a commit hook in a linked worktree that wrote into the repository being committed (measured in the laboratory, not here). A repository named by its directory is now reached with every `GIT_*` variable removed. A run with no `--root`, which is how `guards.yml` and `deploy.yml` run it, is unchanged.
+- **Checked here:** self-test 46 of 46 (was 42 of 42); the guard on this repository PASS with 0 hits.
+- **Needs the owner:** nothing.
+
 ## SESSION CLOSE-OUT — 2027-01-02 (player plan step 6) — `GET /v2/gio/player` serves the laboratory's record from the player tables: built and checked locally, NOT pushed, no release approval
 
 **HEAD:** `17cfc6d5d` → `664a21241` (the route) → `c877ef5cb` (the contract) → the commit carrying this entry · **Branch:** main
