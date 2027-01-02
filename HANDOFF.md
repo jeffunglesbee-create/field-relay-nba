@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-02 (open decision B4) — 319 stored night write-ups give a drawn match a winner: corrections prepared and checked, NOT applied
+
+**HEAD:** `d9fe17af6` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2027-01-02-night-writeup-draws.md
+
+- **State when written (08:35 UTC, 2027-01-02):** a plan file and a readable list are committed. Nothing is written to the database and no source file changed.
+- **What was found:** of 530 app night write-ups read on matches that ended level with no decider, 319 (on 213 matches) say a side won, advanced, or went to extra time or penalties. All were written before the app fix of 2026-12-30 02:52 UTC; none since. The app shows none of them; field-tonight lists each one under "Desk Briefs" when its day is opened. The count of 157 from 2026-12-29 had no recorded rule or list and cannot be reproduced.
+- **What is prepared:** `outbox/night-writeup-corrections-2027-01-02.json` (the tool's format, every row whole before and after) and `outbox/night-writeup-corrections-2027-01-02-rows.md` (the same rows for reading). Cuts only, except 46 first sentences replaced by the app's own result line with ESPN's names. 5,128 words fewer, 205 added.
+- **Checked here:** every changed row's match against ESPN (full time, no winner, no shootout, level score); a second script that shares no code with the rule, 319 rows and 0 faults, with 8 of 8 on-purpose breaks caught; the reading listed in the session doc. Not run: the tool's check mode (a runner, the relay secret).
+- **STAGED:** the apply. Blocked by the owner's yes. Verify and undo steps are in the session doc.
+- **Left as they are, listed in the session doc:** 90 "series record" sentences, other soft phrasings, and every figure and player name not named there.
+
 ## SESSION CLOSE-OUT — 2027-01-02 (open decision B3) — "late-game leaks" in three stored write-ups, checked against the play-by-play: nothing false, no row changed
 
 **HEAD:** `970f65e9d` → the commit carrying this entry · **Branch:** main
