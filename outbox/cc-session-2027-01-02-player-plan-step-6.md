@@ -7,6 +7,9 @@ and the route's section of `CONTRACTS.md`.
 
 **HEAD progression:** `17cfc6d5d` → `664a21241` (the route) → `c877ef5cb` (the contract) → the commit carrying this note.
 
+**Later (07:00 UTC the same day): released, deployed, and the done condition read and met. The last section has it; what follows
+is as written at 04:27 UTC.**
+
 **State when this was written (04:27 UTC): built and checked here, committed locally on `main`, nothing pushed.** Step 6 of the
 laboratory's `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md` has no release approval. That plan's line stands: "Every push,
 runner run and database change needs your yes." Nothing was run on a runner and nothing was written to the database or the
@@ -168,3 +171,58 @@ green: "No absence-collapse site appears beyond the baseline" and "a recap write
 named by sport". Not run here, as before: the deploy itself, the 47 command texts after it, and 3 that the run's own
 safety filter leaves out. This section was added after the run, so the run did not read it; the record guards were run
 again on the note as it stands.
+
+## Added 2027-01-02 07:00 UTC: released, deployed, and the done condition read
+
+**HEAD progression since this note was written:** `db2e7f09e` (this note) → `041395477` (the merge that brought in three newer record
+commits of `main`; pushed 05:01 UTC and deployed) → the commit carrying this section.
+
+**The release.** Owner, 2027-01-02 about 04:56 UTC: "Yes to all, for all", in reply to one question that named the three pushes (here,
+the app's contract copy, the laboratory), the record pushes after the live comparison, and one run of the laboratory's full break
+table. Pushed 05:01 to 05:02 UTC: `664a21241`, `c877ef5cb`, `db2e7f09e` as the merge `041395477`; the app's `6eb9a8ce`; the
+laboratory's `243376ad`.
+
+**The deploy: run 53251551913, two attempts.**
+
+| attempt | what happened |
+|---|---|
+| 1 | Started 05:01:56 UTC. The step "Layer 2d-score flags a pair only when it claims this game's final score, and the check can fail" (`scripts/check-score-claims.mjs`, then the same with `--mutate`) started at 05:30:11 and was still running 24 minutes later. It took 161, 174 and 285 seconds in the three deploys before and 255 seconds in the guards run on this same commit. I asked for the cancel at 05:54:12; the job ended cancelled at 05:59:12, 300 seconds later (`outbox/workflow-cancel-rule-probe-2026-12-15.json` measured 301 seconds on its probe workflow). The deploy step never ran. |
+| 2 | The same run and commit, started 05:59:34 UTC. That step took 279 seconds. 250 of 250 steps passed. `Deploy to Cloudflare Workers` ran 06:54:16 to 06:54:37. The job ended 06:55:15; the run's `verify` job passed after it (19 of 19 steps, ended 06:55:42). |
+
+I cancelled and re-ran without a separate yes, reading both as a follow-up of the approved release: the same run, the same commit,
+nothing new deployed. When this was written the owner had not yet been told; it belongs in the first report after it. **What stopped the first attempt is not established.** A running
+job's log cannot be read, and the cancelled attempt's log is not there to read (asked 06:59 UTC: the job's log answers 404, the
+attempt's log archive is empty). The hang of a check harness's child is the subject of
+`docs/CC-CMD-2026-12-31-retired-harness-child-flag.md`, another session's work order, which I did not change; this is one more dated
+sighting for it: deploy run 53251551913, attempt 1, the score-claims step, 2027-01-02 05:30 UTC, no output readable. The second
+attempt ran about 1.5 times slower than the green deploy before it (run 53201995562) over the same steps: 2,023 seconds against
+1,308 for the first 96.
+
+**The done-read, 06:55 UTC** (the four points of "Verify after the deploy" above).
+
+| point | result |
+|---|---|
+| 1. shape and mark | HTTP 200, `field.gio.player.v2`, `ok` true, `status` `ok`, `analysis.mark` `65571c66b18d`, `Cache-Control: public, max-age=300`, 34 record entries |
+| 2. refusals | no name 400 ("name is required: the player tables hold no names"); `playerId=999999999999&name=x` 404 with `status: "no_rows"`; an id that is not a number 400; no id 400 |
+| 3. the done condition | the route's own statements were run against the database and the record made from their rows by the laboratory's fresh build and by the built file: `record` equal to the live one (34 entries, byte-equal as text, sha256 begins `75432a66`) and equal to the laboratory's record committed at its step 5; `reads` equal once the laboratory side is given the full-time shot list this route reads from its stored file (28 shots listed, none the player's). The store read before (06:55:01) and after (06:55:35): 238,466 player rows and 5,674 match statuses, both last written 04:30:07 UTC, as when the laboratory's record was made |
+| 4. the time | 11 players of one match, each asked twice, 22 calls from the session's container: 0.52 to 1.15 seconds, median about 0.9, every answer 200 and `ok`. On 2026-12-31 the first reader took 0.37 to 0.91. About 0.2 seconds slower at both ends; the route now reads the league's rows too (7,199 for this league and season) |
+
+The plan's step 6 condition ("Done when the live answer for that player equals the laboratory's record, and that test has been seen
+to fail on purpose") is met. The comparison is one player on one day.
+
+**Integration status now (Rule 65).** The relay half is VERIFIED against the laboratory's record. End to end is still STAGED: nothing
+reads the route. Unblocked by the plan's step 7 (the player view on field-tonight); verified when, in that step's words, "a runner
+reads the public page and finds that player's claims".
+
+**One red run from the release.** "CONTRACTS.md identity check" 53251551921 failed at 05:02:51 UTC. It compares this repository's
+`CONTRACTS.md` with the app's, and this push landed seconds before the app's. The app's check of the same pair passed, and the two
+files are identical now (one sha256 for both `main` branches, read 06:59 UTC). The run stays red until it is run again, which needs
+the owner's yes.
+
+**What the laboratory's full break-table run cost.** It was started at 05:03 UTC, a minute after the pushes, and with this
+repository's deploy and guards 20 jobs were in progress at once. Two ticks of the quarter-hour mirror runs here (another session's)
+ran late: "NBA CDN shots mirror" created 05:15:23 finished 05:45:28 and created 05:30:23 finished 05:45:47; "ESPN core API mirror"
+created 05:15:23 finished 05:25:16 and created 05:30:23 finished 05:42:57. They take 12 to 16 seconds otherwise, and did again from
+05:45:23. The laboratory's note of the same name has the table.
+
+**Still not verified.** Whether any real name would be refused by the name rule. Any player but this one against the laboratory.

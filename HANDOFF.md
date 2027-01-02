@@ -24,17 +24,18 @@
 - **Checked here:** self-test 46 of 46 (was 42 of 42); the guard on this repository PASS with 0 hits.
 - **Needs the owner:** nothing.
 
-## SESSION CLOSE-OUT — 2027-01-02 (player plan step 6) — `GET /v2/gio/player` serves the laboratory's record from the player tables: built and checked locally, NOT pushed, no release approval
+## SESSION CLOSE-OUT — 2027-01-02 (player plan step 6) — `GET /v2/gio/player` serves the laboratory's record from the player tables: released, deployed, and the done condition read and met
 
-**HEAD:** `17cfc6d5d` → `664a21241` (the route) → `c877ef5cb` (the contract) → the commit carrying this entry · **Branch:** main
+**HEAD:** `17cfc6d5d` → `664a21241` (the route) → `c877ef5cb` (the contract) → `db2e7f09e` (this entry as first written) → `041395477` (the merge that was released) → the commit carrying this entry · **Branch:** main
 
 **Session doc:** outbox/cc-session-2027-01-02-player-plan-step-6.md
 
-- **State:** local only. Nothing is pushed, deployed, run on a runner or written to the database. Production still answers the first reader's object on this route.
-- **What changes at release:** the route takes `playerId` and `name` (no `sport`, no `team`) and answers `field.gio.player.v2`: the laboratory's record (change, trend, comparison, one match) made from `bsd_player_match` by the laboratory's built analyses (`src/player-intel.bundle.js`, a byte copy, never edited here). The first reader's object stays as what `actorMemory[]` of `/v2/gio/journalism` is made from.
+- **State (07:20 UTC, 2027-01-02):** live. Released on the owner's word (2027-01-02, about 04:56 UTC: "Yes to all, for all", in reply to my question that named the pushes, the deploy that follows and the done-read). Pushed 05:01 UTC. Deploy run 53251551913: its first attempt stopped moving at one check and I cancelled it at 05:54 UTC and ran the same run again, without a separate yes; the second attempt deployed at 06:54 UTC (250 of 250 steps, then the post-deploy job's 19 of 19). What stopped the first attempt is not established: its log could not be read.
+- **Done condition, read 06:55 UTC:** the live answer for the plan's one real player equals the laboratory's committed record, all 34 entries. Four refused requests answer 400, 400, 400 and 404 `no_rows`. Timed on 11 players of one match, each asked twice: 0.52 to 1.15 seconds a call.
+- **What changed at release:** the route takes `playerId` and `name` (no `sport`, no `team`) and answers `field.gio.player.v2`: the laboratory's record (change, trend, comparison, one match) made from `bsd_player_match` by the laboratory's built analyses (`src/player-intel.bundle.js`, a byte copy, never edited here). The first reader's object stays as what `actorMemory[]` of `/v2/gio/journalism` is made from.
 - **Held by:** `scripts/check-player-intel.mjs` (13 cases, 40 on-purpose breaks) in `deploy.yml` and `guards.yml`; the laboratory pins the three shared files and compares this repository's copies once a day.
-- **Consumer:** none yet (the plan's step 7, the player view). The route is staged; the session doc has what unblocks it and the commands that verify it.
-- **Needs the owner:** a yes to the release (three pushes, the deploy that follows, the done-read).
+- **Consumer:** none yet (the plan's step 7, the player view). The relay half is verified live; end to end stays STAGED until step 7 reads it on the page (the session doc has the commands).
+- **Open:** the "CONTRACTS.md identity check" run 53251551921 on the release push is red: this repository's push landed seconds before the app's copy did. The two copies were identical when read at 06:59 UTC. A re-run needs the owner's yes.
 
 ## SESSION CLOSE-OUT — 2027-01-02 (owner: "Yes" and "Final confirmation given", ADR-007) — a runner mirror of cdn.nba.com play-by-play and `GET /nba/cdn/shots`: built, deployed, read live on three games; the artifact update is HELD on one question
 
