@@ -1,0 +1,14 @@
+{
+  "mode": "check",
+  "at": "2027-01-02T14:09:42.212Z",
+  "planned": 2,
+  "before": {
+    "pending": 2
+  },
+  "updates_sent": 0,
+  "after": {
+    "pending": 2
+  },
+  "write_errors": [],
+  "not_as_planned": []
+}
